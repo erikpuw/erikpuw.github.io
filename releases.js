@@ -22,12 +22,43 @@ async function resolveLatestRelease(repo) {
           url.pathname.startsWith(`/erikpuw/${repo}/releases/download/`);
       } catch { return false; }
     });
+    const downloads = release.assets.reduce((sum, asset) => (
+      sum + (typeof asset?.download_count === 'number' && asset.download_count > 0 ? asset.download_count : 0)
+    ), 0);
     const executable = files.find(asset => asset.name.toLowerCase() === `${repo}.exe`.toLowerCase());
     const file = executable || (files.length === 1 ? files[0] : null);
-    if (!file) return { status: 'manual', version: release.tag_name };
-    return { status: 'download', version: release.tag_name, filename: file.name, url: file.browser_download_url };
+    if (!file) return { status: 'manual', version: release.tag_name, downloads };
+    return { status: 'download', version: release.tag_name, filename: file.name, url: file.browser_download_url, downloads };
   } catch {
     return { status: 'unavailable' };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function resolveTotalDownloads(repo) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(`https://api.github.com/repos/erikpuw/${encodeURIComponent(repo)}/releases?per_page=100`, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    const releases = await response.json();
+    if (!Array.isArray(releases)) return null;
+    let total = 0;
+    for (const rel of releases) {
+      if (!rel || rel.draft || !Array.isArray(rel.assets)) continue;
+      for (const asset of rel.assets) {
+        if (typeof asset?.download_count === 'number' && asset.download_count > 0) {
+          total += asset.download_count;
+        }
+      }
+    }
+    return total;
+  } catch {
+    return null;
   } finally {
     clearTimeout(timeout);
   }

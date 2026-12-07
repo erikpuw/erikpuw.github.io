@@ -20,6 +20,7 @@
   const reveals = new Map();
   const artworkCache = new Map();
   const releaseCache = new Map();
+  const statsCache = new Map();
   let revealObserver = null;
   let dialogAnimation = null;
   let activeCard = null;
@@ -56,6 +57,10 @@
       viewGithub: 'Xem trên GitHub',
       checkingRelease: 'Đang tìm bản phát hành mới nhất...',
       comingSoon: 'Sắp ra mắt',
+      starsLabel: n => `${n} sao trên GitHub`,
+      downloadsLabel: n => `${n} lượt tải`,
+      starsText: n => `${n} sao`,
+      downloadsText: n => `${n} lượt tải`,
       autoProjectFallback: 'Dự án Windows mới trên GitHub của erikpuw.',
       autoUnreleasedNote: 'Dự án đang được chuẩn bị phát hành. Thông tin chi tiết và bản tải ổn định sẽ tự động cập nhật khi có trên GitHub Releases.',
       unreleasedDefault: 'Chưa có bản phát hành để tải. Xem hướng dẫn cài đặt trên GitHub.',
@@ -123,6 +128,10 @@
       viewGithub: 'View on GitHub',
       checkingRelease: 'Checking for the latest release...',
       comingSoon: 'Coming soon',
+      starsLabel: n => `${n} GitHub stars`,
+      downloadsLabel: n => `${n} downloads`,
+      starsText: n => `${n} stars`,
+      downloadsText: n => `${n} downloads`,
       autoProjectFallback: 'New Windows project by erikpuw on GitHub.',
       autoUnreleasedNote: 'This project is being prepared for release. Stable downloads will appear automatically once published on GitHub Releases.',
       unreleasedDefault: 'No release available yet. Check installation instructions on GitHub.',
@@ -311,6 +320,65 @@
     if (card.dataset.fallbackStatus === 'unreleased') return { status: 'unreleased' };
     return null;
   }
+  function formatCount(n, compact = true) {
+    if (compact && n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}K`;
+    return String(n);
+  }
+  function buildStatChip(iconClass, text, ariaLabel) {
+    const chip = document.createElement('span');
+    chip.className = 'stat-chip';
+    chip.setAttribute('aria-label', ariaLabel);
+    chip.title = ariaLabel;
+    const icon = document.createElement('span');
+    icon.className = `icon ${iconClass}`;
+    icon.setAttribute('aria-hidden', 'true');
+    chip.appendChild(icon);
+    chip.appendChild(document.createTextNode(text));
+    return chip;
+  }
+  function renderStats(container, stats, verbose) {
+    if (!container) return;
+    const nodes = [];
+    const t = getStrings();
+    if (stats && typeof stats.stars === 'number' && stats.stars > 0) {
+      const n = formatCount(stats.stars, !verbose);
+      nodes.push(buildStatChip('icon-star', verbose ? t.starsText(n) : n, t.starsLabel(stats.stars)));
+    }
+    if (stats && typeof stats.downloads === 'number' && stats.downloads > 0) {
+      const n = formatCount(stats.downloads, !verbose);
+      nodes.push(buildStatChip('icon-dl', verbose ? t.downloadsText(n) : n, t.downloadsLabel(stats.downloads)));
+    }
+    container.replaceChildren(...nodes);
+    container.hidden = nodes.length === 0;
+  }
+  function updateProjectStats(card, patch) {
+    const id = card?.dataset?.project;
+    if (!id) return;
+    const next = { ...(statsCache.get(id) || {}), ...patch };
+    statsCache.set(id, next);
+    renderStats(card.querySelector('.card-stats'), next, false);
+    if (activeCard === card && dialog.open) {
+      renderStats(document.querySelector('#dialog-stats'), next, true);
+    }
+  }
+  async function loadTotalDownloads(card) {
+    if (typeof resolveTotalDownloads !== 'function') return;
+    const id = card?.dataset?.project;
+    if (!id) return;
+    const cached = readStoredCache(`erikpuw-dl-${id}`);
+    if (typeof cached === 'number') {
+      updateProjectStats(card, { downloads: cached });
+      return;
+    }
+    try {
+      const repo = new URL(card.href).pathname.split('/').pop();
+      const total = await resolveTotalDownloads(repo);
+      if (typeof total === 'number') {
+        writeStoredCache(`erikpuw-dl-${id}`, total);
+        updateProjectStats(card, { downloads: total });
+      }
+    } catch { /* Keep latest-release download count when full list is unavailable. */ }
+  }
   function renderCardVersion(card, release) {
     const badge = card.querySelector('.card-version');
     if (!badge) return;
@@ -337,6 +405,10 @@
     if (stored) {
       releaseCache.set(id, stored);
       renderCardVersion(card, stored);
+      if (typeof stored.downloads === 'number' && stored.downloads > 0) {
+        updateProjectStats(card, { downloads: stored.downloads });
+      }
+      if (stored.status !== 'unreleased') loadTotalDownloads(card);
       return;
     }
     releaseCache.set(id, null);
@@ -347,6 +419,10 @@
         releaseCache.set(id, release);
         writeStoredCache(`erikpuw-rel-${id}`, release);
         renderCardVersion(card, release);
+        if (typeof release.downloads === 'number' && release.downloads > 0) {
+          updateProjectStats(card, { downloads: release.downloads });
+        }
+        if (release.status !== 'unreleased') loadTotalDownloads(card);
       } else {
         releaseCache.delete(id);
         renderCardVersion(card, null);
@@ -391,11 +467,13 @@
       if (cat) cat.textContent = info.category;
       if (desc) desc.textContent = info.description;
       renderCardVersion(card, releaseCache.get(card.dataset.project));
+      renderStats(card.querySelector('.card-stats'), statsCache.get(card.dataset.project), false);
     });
     syncTheme();
     if (activeCard && dialog.open) {
       document.querySelector('#dialog-description').textContent = activeCard.querySelector('p').textContent;
       document.querySelector('#dialog-category').textContent = activeCard.querySelector('.project-category').textContent;
+      renderStats(document.querySelector('#dialog-stats'), statsCache.get(activeCard.dataset.project), true);
       const details = buildProjectDetails(activeCard.dataset.project);
       if (details) document.querySelector('#dialog-details').replaceChildren(...details);
       updateDownload(activeCard);
@@ -569,6 +647,10 @@
     if (release && release.status !== 'unavailable') {
       releaseCache.set(card.dataset.project, release);
       writeStoredCache(`erikpuw-rel-${card.dataset.project}`, release);
+      if (typeof release.downloads === 'number' && release.downloads > 0 && !statsCache.get(card.dataset.project)?.downloads) {
+        updateProjectStats(card, { downloads: release.downloads });
+      }
+      if (release.status !== 'unreleased') loadTotalDownloads(card);
     }
     renderCardVersion(card, release);
     if (activeCard !== card || request !== downloadRequest) return;
@@ -607,6 +689,7 @@
     if (dialogLangs && cardLangs && typeof cardLangs.cloneNode === 'function') {
       dialogLangs.replaceChildren(...Array.from(cardLangs.children || []).map(node => node.cloneNode(true)));
     }
+    renderStats(document.querySelector('#dialog-stats'), statsCache.get(card.dataset.project), true);
     document.querySelector('#dialog-repository').href = card.href;
     const dialogArt = document.querySelector('#dialog-art');
     if (autoProjects.has(card.dataset.project)) {
@@ -707,7 +790,10 @@
       chip.appendChild(document.createTextNode(repo.language));
       langs.appendChild(chip);
     }
-    foot.append(arrow, version, langs);
+    const stats = document.createElement('span');
+    stats.className = 'card-stats';
+    stats.hidden = true;
+    foot.append(arrow, version, langs, stats);
     copyWrap.append(mark, cat, h3, p, foot);
     card.append(art, copyWrap);
     return card;
@@ -732,16 +818,33 @@
         if (Array.isArray(repos)) writeStoredCache('erikpuw-repos-v1', repos);
       }
       if (!Array.isArray(repos)) return;
+      const bySlug = new Map();
+      for (const c of projectCards) {
+        try { bySlug.set(new URL(c.href).pathname.split('/').pop().toLowerCase(), c); } catch { /* ignore */ }
+      }
       let added = false;
       for (const repo of repos) {
-        if (!repo || repo.fork || repo.archived || repo.disabled || typeof repo.name !== 'string') continue;
-        if (known.has(repo.name.toLowerCase())) continue;
+        if (!repo || typeof repo.name !== 'string') continue;
+        const slug = repo.name.toLowerCase();
+        const existingCard = bySlug.get(slug);
+        if (existingCard) {
+          if (typeof repo.stargazers_count === 'number' && repo.stargazers_count > 0) {
+            updateProjectStats(existingCard, { stars: repo.stargazers_count });
+          }
+          continue;
+        }
+        if (repo.fork || repo.archived || repo.disabled) continue;
+        if (known.has(slug)) continue;
         if (typeof repo.html_url !== 'string' || !repo.html_url.startsWith('https://github.com/erikpuw/')) continue;
-        known.add(repo.name.toLowerCase());
+        known.add(slug);
         const card = createAutoProjectCard(repo);
         projectGrid.appendChild(card);
         projectCards.push(card);
+        bySlug.set(slug, card);
         bindCardInteractions(card);
+        if (typeof repo.stargazers_count === 'number' && repo.stargazers_count > 0) {
+          updateProjectStats(card, { stars: repo.stargazers_count });
+        }
         loadCardVersion(card);
         added = true;
       }
