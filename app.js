@@ -4,22 +4,11 @@
   const langButton = document.querySelector('#lang-toggle');
   const filterBar = document.querySelector('#project-filters');
   const filterIndicator = filterBar?.querySelector?.('.filter-indicator') || document.querySelector('.filter-indicator');
-  const navViews = document.querySelector('#nav-views');
-  const navIndicator = navViews?.querySelector?.('.nav-indicator') || document.querySelector('.nav-indicator');
-  const viewButtons = {
-    home: document.querySelector('#view-home'),
-    projects: document.querySelector('#view-projects'),
-  };
   const mainEl = document.querySelector('main');
   const heroSection = document.querySelector('.hero');
-  const projectsSection = document.querySelector('.projects');
-  const heroCta = document.querySelector('#hero-cta');
-  const wordmark = document.querySelector('.wordmark');
-  const scrollProgressBar = document.querySelector('#scroll-progress-bar');
   const projectGrid = document.querySelector('#project-grid');
   const filterIds = ['all', 'ai', 'custom', 'entertainment', 'tools'];
   let activeFilter = 'all';
-  let activeView = 'home';
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
@@ -49,9 +38,6 @@
       skipLink: 'Đến các dự án',
       wordmarkLabel: 'erikpuw, trang chủ',
       navLabel: 'Điều hướng chính',
-      navViewsLabel: 'Chuyển trang',
-      viewHome: 'Tổng quan',
-      viewProjects: 'Dự án',
       switchLang: 'Chuyển sang tiếng Anh',
       toLight: 'Chuyển sang giao diện sáng',
       toDark: 'Chuyển sang giao diện tối',
@@ -123,9 +109,6 @@
       skipLink: 'Skip to projects',
       wordmarkLabel: 'erikpuw, home',
       navLabel: 'Main navigation',
-      navViewsLabel: 'Page views',
-      viewHome: 'Overview',
-      viewProjects: 'Projects',
       switchLang: 'Switch to Vietnamese',
       toLight: 'Switch to light theme',
       toDark: 'Switch to dark theme',
@@ -464,9 +447,6 @@
     setText('.skip-link', t.skipLink);
     setAttr('.wordmark', 'aria-label', t.wordmarkLabel);
     setAttr('.nav-glass', 'aria-label', t.navLabel);
-    setAttr('#nav-views', 'aria-label', t.navViewsLabel);
-    setText('#view-home', t.viewHome);
-    setText('#view-projects', t.viewProjects);
     if (langButton) {
       langButton.setAttribute('aria-label', t.switchLang);
       langButton.title = t.switchLang;
@@ -493,7 +473,6 @@
       renderCardVersion(card, releaseCache.get(card.dataset.project));
     });
     syncTheme();
-    syncIndicator(navViews, navIndicator, viewButtons[activeView]);
     syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
     if (activeCard && dialog.open) {
       document.querySelector('#dialog-description').textContent = activeCard.querySelector('p').textContent;
@@ -510,39 +489,6 @@
     indicator.style.width = `${activeBtn.offsetWidth}px`;
     indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
     container.classList.add('has-indicator');
-  }
-  function setView(nextView, { animate = true } = {}) {
-    activeView = nextView === 'projects' ? 'projects' : 'home';
-    if (mainEl) mainEl.dataset.view = activeView;
-    for (const [key, btn] of Object.entries(viewButtons)) {
-      if (btn) btn.setAttribute('aria-pressed', String(key === activeView));
-    }
-    syncIndicator(navViews, navIndicator, viewButtons[activeView]);
-    if (animate && !reducedMotion.matches) {
-      const target = activeView === 'projects' ? projectsSection : heroSection;
-      if (typeof target?.animate === 'function') {
-        target.animate(
-          [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0px)' }],
-          { duration: 320, easing: easeSpring, fill: 'backwards' }
-        );
-      }
-      if (activeView === 'projects') {
-        let idx = 0;
-        for (const card of projectCards) {
-          if (card.hidden || card.matches(':hover') || card.matches(':focus-visible')) continue;
-          if (typeof card.animate === 'function') {
-            card.animate(
-              [{ opacity: 0, transform: 'translateY(16px) scale(0.97)' }, { opacity: 1, transform: 'translateY(0px) scale(1)' }],
-              { duration: 360, delay: idx * 45, easing: easeSpring, fill: 'backwards' }
-            );
-            idx += 1;
-          }
-        }
-      }
-    }
-    if (animate && typeof scrollTo === 'function') {
-      scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-    }
   }
   function applyFilter(next, { animate = true } = {}) {
     const canFlip = animate && !reducedMotion.matches && projectCards.every(c => typeof c.getBoundingClientRect === 'function' && typeof c.animate === 'function');
@@ -598,26 +544,6 @@
       }
     }
   }
-  if (navViews) {
-    navViews.hidden = false;
-    for (const [key, btn] of Object.entries(viewButtons)) {
-      if (btn) btn.addEventListener('click', () => setView(key));
-    }
-  }
-  if (heroCta) {
-    heroCta.addEventListener('click', event => {
-      event.preventDefault();
-      setView('projects');
-    });
-  }
-  if (wordmark) {
-    wordmark.addEventListener('click', event => {
-      if (activeView !== 'home') {
-        event.preventDefault();
-        setView('home');
-      }
-    });
-  }
   if (filterBar) {
     filterBar.hidden = false;
     for (const key of filterIds) {
@@ -638,7 +564,6 @@
     });
   }
   syncLang();
-  setView('home', { animate: false });
   applyFilter('all', { animate: false });
   systemTheme.addEventListener('change', syncTheme);
   themeButton.addEventListener('click', () => {
@@ -655,17 +580,7 @@
   });
   if (typeof addEventListener === 'function') {
     addEventListener('resize', () => {
-      syncIndicator(navViews, navIndicator, viewButtons[activeView]);
       syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
-    }, { passive: true });
-    addEventListener('scroll', () => {
-      const y = typeof scrollY === 'number' ? scrollY : 0;
-      if (y > 12) root.dataset.scrolled = 'true';
-      else delete root.dataset.scrolled;
-      if (scrollProgressBar && root.scrollHeight > root.clientHeight) {
-        const progress = Math.min(1, Math.max(0, y / (root.scrollHeight - root.clientHeight)));
-        scrollProgressBar.style.transform = `scaleX(${progress})`;
-      }
     }, { passive: true });
   }
   if (heroSection) {
