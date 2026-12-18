@@ -3,20 +3,36 @@
   const themeButton = document.querySelector('#theme-toggle');
   const langButton = document.querySelector('#lang-toggle');
   const filterBar = document.querySelector('#project-filters');
+  const filterIndicator = filterBar?.querySelector?.('.filter-indicator') || document.querySelector('.filter-indicator');
+  const navViews = document.querySelector('#nav-views');
+  const navIndicator = navViews?.querySelector?.('.nav-indicator') || document.querySelector('.nav-indicator');
+  const viewButtons = {
+    home: document.querySelector('#view-home'),
+    projects: document.querySelector('#view-projects'),
+  };
+  const mainEl = document.querySelector('main');
+  const heroSection = document.querySelector('.hero');
+  const projectsSection = document.querySelector('.projects');
+  const heroCta = document.querySelector('#hero-cta');
+  const wordmark = document.querySelector('.wordmark');
+  const scrollProgressBar = document.querySelector('#scroll-progress-bar');
   const projectGrid = document.querySelector('#project-grid');
   const filterIds = ['all', 'ai', 'custom', 'entertainment', 'tools'];
   let activeFilter = 'all';
+  let activeView = 'home';
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const dialog = document.querySelector('#project-dialog');
   const closeButton = document.querySelector('#dialog-close');
   const projectCards = Array.from(document.querySelectorAll('.project-card'));
   const motionTokens = getComputedStyle(root);
-  const easeOut = motionTokens.getPropertyValue('--ease-out').trim();
-  const detailDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-detail'));
-  const dismissDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-dismiss'));
-  const detailEase = motionTokens.getPropertyValue('--ease-detail').trim();
-  const dismissEase = motionTokens.getPropertyValue('--ease-dismiss').trim();
+  const easeOut = motionTokens.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const easeSpring = motionTokens.getPropertyValue('--ease-spring').trim() || 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const detailDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-detail')) || 320;
+  const dismissDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-dismiss')) || 220;
+  const detailEase = motionTokens.getPropertyValue('--ease-detail').trim() || easeSpring;
+  const dismissEase = motionTokens.getPropertyValue('--ease-dismiss').trim() || 'cubic-bezier(0.4, 0, 1, 1)';
   const reveals = new Map();
   const artworkCache = new Map();
   const releaseCache = new Map();
@@ -33,6 +49,9 @@
       skipLink: 'Đến các dự án',
       wordmarkLabel: 'erikpuw, trang chủ',
       navLabel: 'Điều hướng chính',
+      navViewsLabel: 'Chuyển trang',
+      viewHome: 'Tổng quan',
+      viewProjects: 'Dự án',
       switchLang: 'Chuyển sang tiếng Anh',
       toLight: 'Chuyển sang giao diện sáng',
       toDark: 'Chuyển sang giao diện tối',
@@ -104,6 +123,9 @@
       skipLink: 'Skip to projects',
       wordmarkLabel: 'erikpuw, home',
       navLabel: 'Main navigation',
+      navViewsLabel: 'Page views',
+      viewHome: 'Overview',
+      viewProjects: 'Projects',
       switchLang: 'Switch to Vietnamese',
       toLight: 'Switch to light theme',
       toDark: 'Switch to dark theme',
@@ -356,7 +378,6 @@
     if (!id) return;
     const next = { ...(statsCache.get(id) || {}), ...patch };
     statsCache.set(id, next);
-    renderStats(card.querySelector('.card-stats'), next, false);
     if (activeCard === card && dialog.open) {
       renderStats(document.querySelector('#dialog-stats'), next, true);
     }
@@ -443,6 +464,9 @@
     setText('.skip-link', t.skipLink);
     setAttr('.wordmark', 'aria-label', t.wordmarkLabel);
     setAttr('.nav-glass', 'aria-label', t.navLabel);
+    setAttr('#nav-views', 'aria-label', t.navViewsLabel);
+    setText('#view-home', t.viewHome);
+    setText('#view-projects', t.viewProjects);
     if (langButton) {
       langButton.setAttribute('aria-label', t.switchLang);
       langButton.title = t.switchLang;
@@ -467,9 +491,10 @@
       if (cat) cat.textContent = info.category;
       if (desc) desc.textContent = info.description;
       renderCardVersion(card, releaseCache.get(card.dataset.project));
-      renderStats(card.querySelector('.card-stats'), statsCache.get(card.dataset.project), false);
     });
     syncTheme();
+    syncIndicator(navViews, navIndicator, viewButtons[activeView]);
+    syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
     if (activeCard && dialog.open) {
       document.querySelector('#dialog-description').textContent = activeCard.querySelector('p').textContent;
       document.querySelector('#dialog-category').textContent = activeCard.querySelector('.project-category').textContent;
@@ -479,7 +504,54 @@
       updateDownload(activeCard);
     }
   }
-  function applyFilter(next) {
+  function syncIndicator(container, indicator, activeBtn) {
+    if (!container || !indicator || !activeBtn) return;
+    if (typeof activeBtn.offsetLeft !== 'number' || typeof activeBtn.offsetWidth !== 'number' || activeBtn.offsetWidth <= 0) return;
+    indicator.style.width = `${activeBtn.offsetWidth}px`;
+    indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    container.classList.add('has-indicator');
+  }
+  function setView(nextView, { animate = true } = {}) {
+    activeView = nextView === 'projects' ? 'projects' : 'home';
+    if (mainEl) mainEl.dataset.view = activeView;
+    for (const [key, btn] of Object.entries(viewButtons)) {
+      if (btn) btn.setAttribute('aria-pressed', String(key === activeView));
+    }
+    syncIndicator(navViews, navIndicator, viewButtons[activeView]);
+    if (animate && !reducedMotion.matches) {
+      const target = activeView === 'projects' ? projectsSection : heroSection;
+      if (typeof target?.animate === 'function') {
+        target.animate(
+          [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0px)' }],
+          { duration: 320, easing: easeSpring, fill: 'backwards' }
+        );
+      }
+      if (activeView === 'projects') {
+        let idx = 0;
+        for (const card of projectCards) {
+          if (card.hidden || card.matches(':hover') || card.matches(':focus-visible')) continue;
+          if (typeof card.animate === 'function') {
+            card.animate(
+              [{ opacity: 0, transform: 'translateY(16px) scale(0.97)' }, { opacity: 1, transform: 'translateY(0px) scale(1)' }],
+              { duration: 360, delay: idx * 45, easing: easeSpring, fill: 'backwards' }
+            );
+            idx += 1;
+          }
+        }
+      }
+    }
+    if (animate && typeof scrollTo === 'function') {
+      scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    }
+  }
+  function applyFilter(next, { animate = true } = {}) {
+    const canFlip = animate && !reducedMotion.matches && projectCards.every(c => typeof c.getBoundingClientRect === 'function' && typeof c.animate === 'function');
+    const beforeRects = new Map();
+    if (canFlip) {
+      for (const card of projectCards) {
+        if (!card.hidden) beforeRects.set(card, card.getBoundingClientRect());
+      }
+    }
     activeFilter = filterIds.includes(next) ? next : 'all';
     let visible = 0;
     projectCards.forEach(card => {
@@ -500,6 +572,51 @@
       const btn = document.querySelector(`#filter-${key}`);
       if (btn) btn.setAttribute('aria-pressed', String(key === activeFilter));
     }
+    syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
+    if (canFlip) {
+      let enterIndex = 0;
+      for (const card of projectCards) {
+        if (card.hidden) continue;
+        const prev = beforeRects.get(card);
+        if (prev) {
+          const curr = card.getBoundingClientRect();
+          const dx = prev.left - curr.left;
+          const dy = prev.top - curr.top;
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+            card.animate(
+              [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }],
+              { duration: 360, easing: easeOut }
+            );
+          }
+        } else {
+          card.animate(
+            [{ opacity: 0, transform: 'translateY(16px) scale(0.96)' }, { opacity: 1, transform: 'translateY(0px) scale(1)' }],
+            { duration: 340, delay: enterIndex * 45, easing: easeSpring, fill: 'backwards' }
+          );
+          enterIndex += 1;
+        }
+      }
+    }
+  }
+  if (navViews) {
+    navViews.hidden = false;
+    for (const [key, btn] of Object.entries(viewButtons)) {
+      if (btn) btn.addEventListener('click', () => setView(key));
+    }
+  }
+  if (heroCta) {
+    heroCta.addEventListener('click', event => {
+      event.preventDefault();
+      setView('projects');
+    });
+  }
+  if (wordmark) {
+    wordmark.addEventListener('click', event => {
+      if (activeView !== 'home') {
+        event.preventDefault();
+        setView('home');
+      }
+    });
   }
   if (filterBar) {
     filterBar.hidden = false;
@@ -515,16 +632,57 @@
       root.dataset.lang = getLang() === 'en' ? 'vi' : 'en';
       try { localStorage.setItem('erikpuw-lang', root.dataset.lang); } catch { /* Language toggle still works without storage. */ }
       syncLang();
+      if (!reducedMotion.matches && typeof mainEl?.animate === 'function') {
+        mainEl.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 180, easing: easeOut });
+      }
     });
   }
   syncLang();
+  setView('home', { animate: false });
+  applyFilter('all', { animate: false });
   systemTheme.addEventListener('change', syncTheme);
   themeButton.addEventListener('click', () => {
+    if (!reducedMotion.matches) {
+      root.classList.add('theme-transitioning');
+      if (typeof setTimeout === 'function') {
+        setTimeout(() => root.classList.remove('theme-transitioning'), 320);
+      }
+    }
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : systemTheme.matches;
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('erikpuw-theme', root.dataset.theme); } catch { /* Theme changes still work without storage. */ }
     syncTheme();
   });
+  if (typeof addEventListener === 'function') {
+    addEventListener('resize', () => {
+      syncIndicator(navViews, navIndicator, viewButtons[activeView]);
+      syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
+    }, { passive: true });
+    addEventListener('scroll', () => {
+      const y = typeof scrollY === 'number' ? scrollY : 0;
+      if (y > 12) root.dataset.scrolled = 'true';
+      else delete root.dataset.scrolled;
+      if (scrollProgressBar && root.scrollHeight > root.clientHeight) {
+        const progress = Math.min(1, Math.max(0, y / (root.scrollHeight - root.clientHeight)));
+        scrollProgressBar.style.transform = `scaleX(${progress})`;
+      }
+    }, { passive: true });
+  }
+  if (heroSection) {
+    heroSection.addEventListener('pointermove', event => {
+      if (reducedMotion.matches || !finePointer.matches || typeof heroSection.getBoundingClientRect !== 'function') return;
+      const rect = heroSection.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (event.clientX - rect.left) / rect.width - 0.5;
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      heroSection.style.setProperty('--hero-mx', `${(nx * -14).toFixed(2)}px`);
+      heroSection.style.setProperty('--hero-my', `${(ny * -10).toFixed(2)}px`);
+    });
+    heroSection.addEventListener('pointerleave', () => {
+      heroSection.style.setProperty('--hero-mx', '0px');
+      heroSection.style.setProperty('--hero-my', '0px');
+    });
+  }
   function getProjectArtwork(card, priority) {
     const id = card.dataset.project;
     const cached = artworkCache.get(id);
@@ -565,6 +723,23 @@
         getProjectArtwork(card, 'high');
       });
     }
+    card.addEventListener('pointermove', event => {
+      if (reducedMotion.matches || !finePointer.matches || typeof card.getBoundingClientRect !== 'function') return;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const rx = ((y / rect.height) - 0.5) * -5.2;
+      const ry = ((x / rect.width) - 0.5) * 5.2;
+      card.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
+      card.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
+      card.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
+      card.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--tilt-x', '0deg');
+      card.style.setProperty('--tilt-y', '0deg');
+    });
   });
   if (!reducedMotion.matches && typeof IntersectionObserver === 'function' && projectCards.every(card => typeof card.animate === 'function')) {
     const pending = new Set(projectCards);
@@ -575,10 +750,11 @@
         if (!entry.isIntersecting || !pending.delete(card)) continue;
         revealObserver.unobserve(card);
         if (reducedMotion.matches || card.matches(':focus-visible') || card.matches(':hover')) continue;
-        const animation = card.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 300, delay, easing: easeOut, fill: 'backwards',
-        });
-        delay += 50;
+        const animation = card.animate(
+          [{ opacity: 0, transform: 'translateY(22px) scale(0.97)' }, { opacity: 1, transform: 'translateY(0px) scale(1)' }],
+          { duration: 480, delay, easing: easeSpring, fill: 'backwards' }
+        );
+        delay += 60;
         reveals.set(card, animation);
         animation.finished.catch(() => {}).finally(() => {
           if (reveals.get(card) === animation) reveals.delete(card);
@@ -600,10 +776,15 @@
   // Keep ordinary repository links working on browsers without native dialogs.
   if (typeof dialog.showModal !== 'function') return;
 
-  // Keep the detail surface opaque and reverse from its visible position.
+  // Animate dialog entrance/dismissal smoothly from the current visible state.
   function animateDialog(update, direction) {
     const current = dialog.open ? getComputedStyle(dialog) : null;
-    const from = { transform: current?.transform || 'translateY(10px)' };
+    const from = direction === 'open'
+      ? { opacity: '0', transform: 'translateY(24px) scale(0.95)' }
+      : {
+          opacity: current?.opacity || '1',
+          transform: current?.transform && current.transform !== 'none' ? current.transform : 'translateY(0px) scale(1)',
+        };
     dialogAnimation?.cancel();
     dialogAnimation = null;
     if (direction === 'close') dialog.dataset.closing = 'true';
@@ -615,8 +796,23 @@
     }
     dialog.dataset.motion = 'detail';
     const entering = direction === 'open';
-    if (entering) update();
-    const to = { transform: entering ? 'translateY(0px)' : 'translateY(10px)' };
+    if (entering) {
+      update();
+      const content = document.querySelector('.dialog-content');
+      if (content && Array.isArray(content.children)) {
+        content.children.forEach((child, idx) => {
+          if (typeof child?.animate === 'function') {
+            child.animate(
+              [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0px)' }],
+              { duration: 260, delay: 60 + idx * 30, easing: easeSpring, fill: 'backwards' }
+            );
+          }
+        });
+      }
+    }
+    const to = entering
+      ? { opacity: '1', transform: 'translateY(0px) scale(1)' }
+      : { opacity: '0', transform: 'translateY(16px) scale(0.97)' };
     const animation = dialog.animate([from, to], {
       duration: entering ? detailDuration : dismissDuration,
       easing: entering ? detailEase : dismissEase, fill: 'both',
@@ -685,10 +881,7 @@
     document.querySelector('#dialog-description').textContent = card.querySelector('p').textContent;
     document.querySelector('#dialog-category').textContent = card.querySelector('.project-category').textContent;
     const dialogLangs = document.querySelector('#dialog-langs');
-    const cardLangs = card.querySelector('.card-langs');
-    if (dialogLangs && cardLangs && typeof cardLangs.cloneNode === 'function') {
-      dialogLangs.replaceChildren(...Array.from(cardLangs.children || []).map(node => node.cloneNode(true)));
-    }
+    renderLangChips(dialogLangs, (card.dataset.langs || '').split(',').map(s => s.trim()).filter(Boolean));
     renderStats(document.querySelector('#dialog-stats'), statsCache.get(card.dataset.project), true);
     document.querySelector('#dialog-repository').href = card.href;
     const dialogArt = document.querySelector('#dialog-art');
@@ -730,7 +923,34 @@
     card.setAttribute('aria-haspopup', 'dialog');
   }
   projectCards.forEach(bindCardInteractions);
-  const langIconMap = { rust: 'rust', python: 'python', dart: 'dart', typescript: 'ts', slint: 'slint', 'c++': 'cpp' };
+  const langMeta = {
+    rust: { label: 'Rust', icon: 'rust' },
+    python: { label: 'Python', icon: 'python' },
+    dart: { label: 'Dart', icon: 'dart' },
+    typescript: { label: 'TypeScript', icon: 'ts' },
+    slint: { label: 'Slint', icon: 'slint' },
+    cpp: { label: 'C++', icon: 'cpp' },
+    'c++': { label: 'C++', icon: 'cpp' },
+  };
+  function renderLangChips(container, langs) {
+    if (!container) return;
+    const nodes = [];
+    for (const raw of langs) {
+      const key = raw.toLowerCase();
+      const meta = langMeta[key];
+      const chip = document.createElement('span');
+      chip.className = 'lang-chip';
+      if (meta?.icon) {
+        const icon = document.createElement('span');
+        icon.className = `lang-icon icon-lang-${meta.icon}`;
+        icon.setAttribute('aria-hidden', 'true');
+        chip.appendChild(icon);
+      }
+      chip.appendChild(document.createTextNode(meta?.label || raw));
+      nodes.push(chip);
+    }
+    container.replaceChildren(...nodes);
+  }
   function inferRepoGroup(repo) {
     const text = `${repo.name} ${repo.description || ''} ${(repo.topics || []).join(' ')}`.toLowerCase();
     if (/\b(ai|llm|voice|assistant|jarvis|chat)\b/.test(text)) return 'ai';
@@ -746,6 +966,7 @@
     card.className = 'project-card project-auto';
     card.dataset.project = slug;
     card.dataset.group = group;
+    if (repo.language) card.dataset.langs = repo.language.toLowerCase();
     card.href = repo.html_url;
     card.target = '_blank';
     card.rel = 'noopener noreferrer';
@@ -754,9 +975,15 @@
     art.setAttribute('aria-hidden', 'true');
     const copyWrap = document.createElement('div');
     copyWrap.className = 'project-copy';
+    const top = document.createElement('div');
+    top.className = 'card-top';
     const mark = document.createElement('span');
     mark.className = 'project-mark icon icon-github';
     mark.setAttribute('aria-hidden', 'true');
+    const version = document.createElement('span');
+    version.className = 'card-version';
+    version.hidden = true;
+    top.append(mark, version);
     const cat = document.createElement('span');
     cat.className = 'project-category';
     cat.textContent = getStrings().filters[group];
@@ -772,29 +999,8 @@
     const arrowIcon = document.createElement('span');
     arrowIcon.className = 'icon icon-arrow-right';
     arrow.appendChild(arrowIcon);
-    const version = document.createElement('span');
-    version.className = 'card-version';
-    version.hidden = true;
-    const langs = document.createElement('span');
-    langs.className = 'card-langs';
-    if (repo.language) {
-      const chip = document.createElement('span');
-      chip.className = 'lang-chip';
-      const iconKey = langIconMap[repo.language.toLowerCase()];
-      if (iconKey) {
-        const icon = document.createElement('span');
-        icon.className = `lang-icon icon-lang-${iconKey}`;
-        icon.setAttribute('aria-hidden', 'true');
-        chip.appendChild(icon);
-      }
-      chip.appendChild(document.createTextNode(repo.language));
-      langs.appendChild(chip);
-    }
-    const stats = document.createElement('span');
-    stats.className = 'card-stats';
-    stats.hidden = true;
-    foot.append(arrow, version, langs, stats);
-    copyWrap.append(mark, cat, h3, p, foot);
+    foot.append(arrow);
+    copyWrap.append(top, cat, h3, p, foot);
     card.append(art, copyWrap);
     return card;
   }
