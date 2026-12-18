@@ -305,7 +305,7 @@
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.content = getComputedStyle(root).getPropertyValue('--page').trim() || (dark ? '#0a0c10' : '#f5f5f7');
   }
-  const CACHE_TTL = 15 * 60 * 1000;
+  const CACHE_TTL = 30 * 60 * 1000;
   function readStoredCache(key, allowStale = false) {
     try {
       const raw = localStorage.getItem?.(key);
@@ -420,7 +420,6 @@
       if (typeof stored.downloads === 'number' && stored.downloads > 0) {
         updateProjectStats(card, { downloads: stored.downloads });
       }
-      if (stored.status !== 'unreleased') loadTotalDownloads(card);
       return;
     }
     releaseCache.set(id, null);
@@ -434,7 +433,6 @@
         if (typeof release.downloads === 'number' && release.downloads > 0) {
           updateProjectStats(card, { downloads: release.downloads });
         }
-        if (release.status !== 'unreleased') loadTotalDownloads(card);
       } else {
         releaseCache.delete(id);
         renderCardVersion(card, null);
@@ -740,8 +738,10 @@
     label.textContent = t.downloadWin;
     status.textContent = t.checkingRelease;
     const repo = new URL(card.href).pathname.split('/').pop();
-    const release = await resolveLatestRelease(repo);
     const id = card.dataset.project;
+    const freshCached = releaseCache.get(id) || readStoredCache(`erikpuw-rel-${id}`);
+    const hasFreshRelease = freshCached && (freshCached.status === 'download' || freshCached.status === 'manual');
+    const release = hasFreshRelease ? freshCached : await resolveLatestRelease(repo);
     let effective = release;
     if (release && release.status !== 'unavailable') {
       releaseCache.set(id, release);
