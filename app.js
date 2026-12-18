@@ -306,12 +306,13 @@
     if (themeMeta) themeMeta.content = getComputedStyle(root).getPropertyValue('--page').trim() || (dark ? '#0a0c10' : '#f5f5f7');
   }
   const CACHE_TTL = 15 * 60 * 1000;
-  function readStoredCache(key) {
+  function readStoredCache(key, allowStale = false) {
     try {
       const raw = localStorage.getItem?.(key);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.ts !== 'number' || Date.now() - parsed.ts > CACHE_TTL) return null;
+      if (!parsed || typeof parsed.ts !== 'number') return null;
+      if (!allowStale && Date.now() - parsed.ts > CACHE_TTL) return null;
       return parsed.data;
     } catch { return null; }
   }
@@ -381,10 +382,19 @@
       }
     } catch { /* Keep latest-release download count when full list is unavailable. */ }
   }
+  function getCachedRelease(id) {
+    const inMemory = releaseCache.get(id);
+    if (inMemory && inMemory.status !== 'unavailable') return inMemory;
+    const stored = readStoredCache(`erikpuw-rel-${id}`, true);
+    return (stored && stored.status !== 'unavailable') ? stored : null;
+  }
   function renderCardVersion(card, release) {
     const badge = card.querySelector('.card-version');
     if (!badge) return;
-    const effective = (release && release.status !== 'unavailable') ? release : getFallbackRelease(card);
+    const id = card.dataset.project;
+    const effective = (release && release.status !== 'unavailable')
+      ? release
+      : (getCachedRelease(id) || getFallbackRelease(card));
     if (!effective) return;
     if (effective.version) {
       badge.textContent = effective.version;
@@ -731,33 +741,38 @@
     status.textContent = t.checkingRelease;
     const repo = new URL(card.href).pathname.split('/').pop();
     const release = await resolveLatestRelease(repo);
+    const id = card.dataset.project;
+    let effective = release;
     if (release && release.status !== 'unavailable') {
-      releaseCache.set(card.dataset.project, release);
-      writeStoredCache(`erikpuw-rel-${card.dataset.project}`, release);
-      if (typeof release.downloads === 'number' && release.downloads > 0 && !statsCache.get(card.dataset.project)?.downloads) {
+      releaseCache.set(id, release);
+      writeStoredCache(`erikpuw-rel-${id}`, release);
+      if (typeof release.downloads === 'number' && release.downloads > 0 && !statsCache.get(id)?.downloads) {
         updateProjectStats(card, { downloads: release.downloads });
       }
       if (release.status !== 'unreleased') loadTotalDownloads(card);
+    } else {
+      const cached = getCachedRelease(id);
+      if (cached) effective = cached;
     }
-    renderCardVersion(card, release);
+    renderCardVersion(card, effective);
     if (activeCard !== card || request !== downloadRequest) return;
-    syncUnreleasedNote(release);
+    syncUnreleasedNote(effective);
     const current = getStrings();
     download.removeAttribute('aria-busy');
-    if (release.status === 'unreleased') {
-      const info = current.projects[card.dataset.project];
+    if (effective.status === 'unreleased') {
+      const info = current.projects[id];
       status.textContent = getLang() === 'en'
         ? (info?.unreleased || current.unreleasedDefault)
         : (card.dataset.unreleasedMessage || info?.unreleased || current.unreleasedDefault);
       return;
     }
-    download.href = release.url || `${card.href}/releases/latest`;
-    label.textContent = release.status === 'download' ? current.downloadWin : current.viewReleases;
-    if (release.status === 'download') {
-      status.textContent = `${release.version} · ${release.filename}`;
-      download.title = `${release.version} — ${release.filename}`;
-    } else if (release.status === 'manual') {
-      status.textContent = current.manualRelease(release.version);
+    download.href = effective.url || `${card.href}/releases/latest`;
+    label.textContent = effective.status === 'download' ? current.downloadWin : current.viewReleases;
+    if (effective.status === 'download') {
+      status.textContent = `${effective.version} · ${effective.filename}`;
+      download.title = `${effective.version} — ${effective.filename}`;
+    } else if (effective.status === 'manual') {
+      status.textContent = current.manualRelease(effective.version);
     } else {
       status.textContent = current.unavailableRelease;
     }
