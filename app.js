@@ -975,15 +975,9 @@
     art.setAttribute('aria-hidden', 'true');
     const copyWrap = document.createElement('div');
     copyWrap.className = 'project-copy';
-    const top = document.createElement('div');
-    top.className = 'card-top';
     const mark = document.createElement('span');
     mark.className = 'project-mark icon icon-github';
     mark.setAttribute('aria-hidden', 'true');
-    const version = document.createElement('span');
-    version.className = 'card-version';
-    version.hidden = true;
-    top.append(mark, version);
     const cat = document.createElement('span');
     cat.className = 'project-category';
     cat.textContent = getStrings().filters[group];
@@ -999,8 +993,11 @@
     const arrowIcon = document.createElement('span');
     arrowIcon.className = 'icon icon-arrow-right';
     arrow.appendChild(arrowIcon);
-    foot.append(arrow);
-    copyWrap.append(top, cat, h3, p, foot);
+    const version = document.createElement('span');
+    version.className = 'card-version';
+    version.hidden = true;
+    foot.append(arrow, version);
+    copyWrap.append(mark, cat, h3, p, foot);
     card.append(art, copyWrap);
     return card;
   }
