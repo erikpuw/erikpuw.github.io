@@ -6,20 +6,22 @@
   const filterIndicator = filterBar?.querySelector?.('.filter-indicator') || document.querySelector('.filter-indicator');
   const mainEl = document.querySelector('main');
   const heroSection = document.querySelector('.hero');
+  const heroStage = document.querySelector('.hero-stage');
+  const projectsCount = document.querySelector('#projects-count');
   const projectGrid = document.querySelector('#project-grid');
   const filterIds = ['all', 'ai', 'custom', 'entertainment', 'tools'];
   let activeFilter = 'all';
-  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const mobileSheetQuery = matchMedia('(max-width: 767px)');
   const dialog = document.querySelector('#project-dialog');
   const closeButton = document.querySelector('#dialog-close');
   const projectCards = Array.from(document.querySelectorAll('.project-card'));
   const motionTokens = getComputedStyle(root);
   const easeOut = motionTokens.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
   const easeSpring = motionTokens.getPropertyValue('--ease-spring').trim() || 'cubic-bezier(0.16, 1, 0.3, 1)';
-  const detailDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-detail')) || 320;
-  const dismissDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-dismiss')) || 220;
+  const detailDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-detail')) || 360;
+  const dismissDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-dismiss')) || 240;
   const detailEase = motionTokens.getPropertyValue('--ease-detail').trim() || easeSpring;
   const dismissEase = motionTokens.getPropertyValue('--ease-dismiss').trim() || 'cubic-bezier(0.4, 0, 1, 1)';
   const reveals = new Map();
@@ -299,13 +301,13 @@
     return template ? [template.content.cloneNode(true)] : null;
   }
   function syncTheme() {
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : systemTheme.matches;
+    const dark = root.dataset.theme !== 'light';
     const t = getStrings();
     const label = dark ? t.toLight : t.toDark;
     themeButton.setAttribute('aria-label', label);
     themeButton.title = label;
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.content = getComputedStyle(root).getPropertyValue('--page').trim();
+    if (themeMeta) themeMeta.content = getComputedStyle(root).getPropertyValue('--page').trim() || (dark ? '#0a0c10' : '#f5f5f7');
   }
   const CACHE_TTL = 15 * 60 * 1000;
   function readStoredCache(key) {
@@ -518,7 +520,12 @@
       const btn = document.querySelector(`#filter-${key}`);
       if (btn) btn.setAttribute('aria-pressed', String(key === activeFilter));
     }
-    syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
+    if (projectsCount) projectsCount.textContent = String(visible);
+    const activeBtn = document.querySelector(`#filter-${activeFilter}`);
+    syncIndicator(filterBar, filterIndicator, activeBtn);
+    if (animate && typeof activeBtn?.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+    }
     if (canFlip) {
       let enterIndex = 0;
       for (const card of projectCards) {
@@ -565,7 +572,6 @@
   }
   syncLang();
   applyFilter('all', { animate: false });
-  systemTheme.addEventListener('change', syncTheme);
   themeButton.addEventListener('click', () => {
     if (!reducedMotion.matches) {
       root.classList.add('theme-transitioning');
@@ -573,7 +579,7 @@
         setTimeout(() => root.classList.remove('theme-transitioning'), 320);
       }
     }
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : systemTheme.matches;
+    const dark = root.dataset.theme !== 'light';
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('erikpuw-theme', root.dataset.theme); } catch { /* Theme changes still work without storage. */ }
     syncTheme();
@@ -583,19 +589,19 @@
       syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
     }, { passive: true });
   }
-  if (heroSection) {
+  if (heroSection && heroStage) {
     heroSection.addEventListener('pointermove', event => {
       if (reducedMotion.matches || !finePointer.matches || typeof heroSection.getBoundingClientRect !== 'function') return;
       const rect = heroSection.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const nx = (event.clientX - rect.left) / rect.width - 0.5;
       const ny = (event.clientY - rect.top) / rect.height - 0.5;
-      heroSection.style.setProperty('--hero-mx', `${(nx * -14).toFixed(2)}px`);
-      heroSection.style.setProperty('--hero-my', `${(ny * -10).toFixed(2)}px`);
+      heroStage.style.setProperty('--hero-mx', `${(nx * -12).toFixed(2)}px`);
+      heroStage.style.setProperty('--hero-my', `${(ny * -8).toFixed(2)}px`);
     });
     heroSection.addEventListener('pointerleave', () => {
-      heroSection.style.setProperty('--hero-mx', '0px');
-      heroSection.style.setProperty('--hero-my', '0px');
+      heroStage.style.setProperty('--hero-mx', '0px');
+      heroStage.style.setProperty('--hero-my', '0px');
     });
   }
   function getProjectArtwork(card, priority) {
@@ -644,16 +650,8 @@
       if (!rect.width || !rect.height) return;
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
-      const rx = ((y / rect.height) - 0.5) * -5.2;
-      const ry = ((x / rect.width) - 0.5) * 5.2;
       card.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
       card.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
-      card.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
-      card.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
-    });
-    card.addEventListener('pointerleave', () => {
-      card.style.setProperty('--tilt-x', '0deg');
-      card.style.setProperty('--tilt-y', '0deg');
     });
   });
   if (!reducedMotion.matches && typeof IntersectionObserver === 'function' && projectCards.every(card => typeof card.animate === 'function')) {
@@ -691,14 +689,14 @@
   // Keep ordinary repository links working on browsers without native dialogs.
   if (typeof dialog.showModal !== 'function') return;
 
-  // Animate dialog entrance/dismissal smoothly from the current visible state.
+  // Slide-over drawer on desktop and bottom sheet on mobile.
   function animateDialog(update, direction) {
     const current = dialog.open ? getComputedStyle(dialog) : null;
+    const offscreen = mobileSheetQuery.matches ? 'translateY(100%)' : 'translateX(100%)';
     const from = direction === 'open'
-      ? { opacity: '0', transform: 'translateY(24px) scale(0.95)' }
+      ? { transform: offscreen }
       : {
-          opacity: current?.opacity || '1',
-          transform: current?.transform && current.transform !== 'none' ? current.transform : 'translateY(0px) scale(1)',
+          transform: current?.transform && current.transform !== 'none' ? current.transform : 'translate3d(0, 0, 0)',
         };
     dialogAnimation?.cancel();
     dialogAnimation = null;
@@ -719,15 +717,13 @@
           if (typeof child?.animate === 'function') {
             child.animate(
               [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0px)' }],
-              { duration: 260, delay: 60 + idx * 30, easing: easeSpring, fill: 'backwards' }
+              { duration: 260, delay: 70 + idx * 30, easing: easeSpring, fill: 'backwards' }
             );
           }
         });
       }
     }
-    const to = entering
-      ? { opacity: '1', transform: 'translateY(0px) scale(1)' }
-      : { opacity: '0', transform: 'translateY(16px) scale(0.97)' };
+    const to = entering ? { transform: 'translate3d(0, 0, 0)' } : { transform: offscreen };
     const animation = dialog.animate([from, to], {
       duration: entering ? detailDuration : dismissDuration,
       easing: entering ? detailEase : dismissEase, fill: 'both',
@@ -888,31 +884,38 @@
     const art = document.createElement('div');
     art.className = 'project-art';
     art.setAttribute('aria-hidden', 'true');
-    const copyWrap = document.createElement('div');
-    copyWrap.className = 'project-copy';
-    const mark = document.createElement('span');
-    mark.className = 'project-mark icon icon-github';
-    mark.setAttribute('aria-hidden', 'true');
     const cat = document.createElement('span');
     cat.className = 'project-category';
     cat.textContent = getStrings().filters[group];
+    art.appendChild(cat);
+    const copyWrap = document.createElement('div');
+    copyWrap.className = 'project-copy';
+    const titleRow = document.createElement('div');
+    titleRow.className = 'card-title-row';
+    const iconBox = document.createElement('span');
+    iconBox.className = 'card-icon-box';
+    iconBox.setAttribute('aria-hidden', 'true');
+    const mark = document.createElement('span');
+    mark.className = 'project-mark icon icon-github';
+    iconBox.appendChild(mark);
     const h3 = document.createElement('h3');
     h3.textContent = repo.name;
+    titleRow.append(iconBox, h3);
     const p = document.createElement('p');
     p.textContent = repo.description || getStrings().autoProjectFallback;
     const foot = document.createElement('span');
     foot.className = 'card-foot';
+    const version = document.createElement('span');
+    version.className = 'card-version';
+    version.hidden = true;
     const arrow = document.createElement('span');
     arrow.className = 'card-arrow';
     arrow.setAttribute('aria-hidden', 'true');
     const arrowIcon = document.createElement('span');
     arrowIcon.className = 'icon icon-arrow-right';
     arrow.appendChild(arrowIcon);
-    const version = document.createElement('span');
-    version.className = 'card-version';
-    version.hidden = true;
-    foot.append(arrow, version);
-    copyWrap.append(mark, cat, h3, p, foot);
+    foot.append(version, arrow);
+    copyWrap.append(titleRow, p, foot);
     card.append(art, copyWrap);
     return card;
   }
