@@ -5,8 +5,6 @@
   const filterBar = document.querySelector('#project-filters');
   const filterIndicator = filterBar?.querySelector?.('.filter-indicator') || document.querySelector('.filter-indicator');
   const mainEl = document.querySelector('main');
-  const heroSection = document.querySelector('.hero');
-  const heroStage = document.querySelector('.hero-stage');
   const projectsCount = document.querySelector('#projects-count');
   const projectGrid = document.querySelector('#project-grid');
   const filterIds = ['all', 'ai', 'custom', 'entertainment', 'tools'];
@@ -47,7 +45,6 @@
       heroTitle: 'Một góc làm việc tốt hơn.',
       heroDescription: 'AI, tùy biến Windows, giải trí và công cụ hệ thống của erikpuw.',
       heroOrigin: 'Phần mềm do người Việt Nam phát triển.',
-      heroCta: 'Khám phá dự án',
       projectsTitle: 'Dự án của tôi',
       footerCopy: '© 2026 erikpuw. Bảo lưu mọi quyền.',
       filterLabel: 'Phân loại dự án',
@@ -118,7 +115,6 @@
       heroTitle: 'A better workspace.',
       heroDescription: 'AI, Windows customization, entertainment, and system tools by erikpuw.',
       heroOrigin: 'Software built in Vietnam.',
-      heroCta: 'Explore projects',
       projectsTitle: 'My projects',
       footerCopy: '© 2026 erikpuw. All rights reserved.',
       filterLabel: 'Filter projects by category',
@@ -458,7 +454,6 @@
     setText('#hero-title', t.heroTitle);
     setText('#hero-desc-main', t.heroDescription);
     setText('#hero-desc-origin', t.heroOrigin);
-    setText('#hero-cta-label', t.heroCta);
     setText('#projects-title', t.projectsTitle);
     setText('#footer-copy', t.footerCopy);
     setAttr('#project-filters', 'aria-label', t.filterLabel);
@@ -588,21 +583,6 @@
     addEventListener('resize', () => {
       syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
     }, { passive: true });
-  }
-  if (heroSection && heroStage) {
-    heroSection.addEventListener('pointermove', event => {
-      if (reducedMotion.matches || !finePointer.matches || typeof heroSection.getBoundingClientRect !== 'function') return;
-      const rect = heroSection.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = (event.clientX - rect.left) / rect.width - 0.5;
-      const ny = (event.clientY - rect.top) / rect.height - 0.5;
-      heroStage.style.setProperty('--hero-mx', `${(nx * -12).toFixed(2)}px`);
-      heroStage.style.setProperty('--hero-my', `${(ny * -8).toFixed(2)}px`);
-    });
-    heroSection.addEventListener('pointerleave', () => {
-      heroStage.style.setProperty('--hero-mx', '0px');
-      heroStage.style.setProperty('--hero-my', '0px');
-    });
   }
   function getProjectArtwork(card, priority) {
     const id = card.dataset.project;
