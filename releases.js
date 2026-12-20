@@ -1,14 +1,22 @@
-async function resolveLatestRelease(repo) {
+async function resolveLatestRelease(repo, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (options && typeof options.etag === 'string' && options.etag) {
+      headers['If-None-Match'] = options.etag;
+    }
     const response = await fetch(`https://api.github.com/repos/erikpuw/${encodeURIComponent(repo)}/releases/latest`, {
-      headers: { Accept: 'application/vnd.github+json' },
+      headers,
       cache: 'no-store',
       signal: controller.signal,
     });
+    if (response.status === 304) {
+      return { status: 'not-modified', etag: response.headers?.get?.('etag') || options.etag };
+    }
     if (response.status === 404) return { status: 'unreleased' };
     if (!response.ok) throw new Error('Release lookup failed');
+    const etag = response.headers?.get?.('etag') || undefined;
     const release = await response.json();
     if (!Array.isArray(release.assets) || typeof release.tag_name !== 'string' || release.draft || release.prerelease) {
       throw new Error('Invalid release metadata');
@@ -27,8 +35,8 @@ async function resolveLatestRelease(repo) {
     ), 0);
     const executable = files.find(asset => asset.name.toLowerCase() === `${repo}.exe`.toLowerCase());
     const file = executable || (files.length === 1 ? files[0] : null);
-    if (!file) return { status: 'manual', version: release.tag_name, downloads };
-    return { status: 'download', version: release.tag_name, filename: file.name, url: file.browser_download_url, downloads };
+    if (!file) return { status: 'manual', version: release.tag_name, downloads, ...(etag ? { etag } : {}) };
+    return { status: 'download', version: release.tag_name, filename: file.name, url: file.browser_download_url, downloads, ...(etag ? { etag } : {}) };
   } catch {
     return { status: 'unavailable' };
   } finally {

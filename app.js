@@ -306,13 +306,14 @@
     if (themeMeta) themeMeta.content = getComputedStyle(root).getPropertyValue('--page').trim() || (dark ? '#0a0c10' : '#f5f5f7');
   }
   const CACHE_TTL = 30 * 60 * 1000;
-  function readStoredCache(key, allowStale = false) {
+  const REPOS_CACHE_TTL = 5 * 60 * 1000;
+  function readStoredCache(key, allowStale = false, ttl = CACHE_TTL) {
     try {
       const raw = localStorage.getItem?.(key);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed.ts !== 'number') return null;
-      if (!allowStale && Date.now() - parsed.ts > CACHE_TTL) return null;
+      if (!allowStale && Date.now() - parsed.ts > ttl) return null;
       return parsed.data;
     } catch { return null; }
   }
@@ -413,20 +414,26 @@
       renderCardVersion(card, releaseCache.get(id));
       return;
     }
-    const stored = readStoredCache(`erikpuw-rel-${id}`);
-    if (stored) {
-      releaseCache.set(id, stored);
-      renderCardVersion(card, stored);
-      if (typeof stored.downloads === 'number' && stored.downloads > 0) {
-        updateProjectStats(card, { downloads: stored.downloads });
+    const cached = getCachedRelease(id);
+    if (cached) {
+      renderCardVersion(card, cached);
+      if (typeof cached.downloads === 'number' && cached.downloads > 0) {
+        updateProjectStats(card, { downloads: cached.downloads });
       }
-      return;
     }
-    releaseCache.set(id, null);
+    releaseCache.set(id, cached || null);
     try {
       const repo = new URL(card.href).pathname.split('/').pop();
-      const release = await resolveLatestRelease(repo);
-      if (release && release.status !== 'unavailable') {
+      const release = await resolveLatestRelease(repo, cached?.etag ? { etag: cached.etag } : undefined);
+      if (release?.status === 'not-modified' && cached) {
+        const refreshed = { ...cached, ...(release.etag ? { etag: release.etag } : {}) };
+        releaseCache.set(id, refreshed);
+        writeStoredCache(`erikpuw-rel-${id}`, refreshed);
+        renderCardVersion(card, refreshed);
+      } else if (release && release.status !== 'unavailable' && release.status !== 'not-modified') {
+        if (cached && cached.version && release.version && cached.version !== release.version) {
+          try { localStorage.removeItem?.(`erikpuw-dl-${id}`); } catch { /* ignore */ }
+        }
         releaseCache.set(id, release);
         writeStoredCache(`erikpuw-rel-${id}`, release);
         renderCardVersion(card, release);
@@ -434,12 +441,12 @@
           updateProjectStats(card, { downloads: release.downloads });
         }
       } else {
-        releaseCache.delete(id);
-        renderCardVersion(card, null);
+        if (!cached) releaseCache.delete(id);
+        renderCardVersion(card, cached || null);
       }
     } catch {
-      releaseCache.delete(id);
-      renderCardVersion(card, null);
+      if (!cached) releaseCache.delete(id);
+      renderCardVersion(card, cached || null);
     }
   }
   function syncLang() {
@@ -739,20 +746,26 @@
     status.textContent = t.checkingRelease;
     const repo = new URL(card.href).pathname.split('/').pop();
     const id = card.dataset.project;
-    const freshCached = releaseCache.get(id) || readStoredCache(`erikpuw-rel-${id}`);
-    const hasFreshRelease = freshCached && (freshCached.status === 'download' || freshCached.status === 'manual');
-    const release = hasFreshRelease ? freshCached : await resolveLatestRelease(repo);
+    const cached = getCachedRelease(id);
+    const release = await resolveLatestRelease(repo, cached?.etag ? { etag: cached.etag } : undefined);
     let effective = release;
-    if (release && release.status !== 'unavailable') {
+    if (release?.status === 'not-modified' && cached) {
+      effective = { ...cached, ...(release.etag ? { etag: release.etag } : {}) };
+      releaseCache.set(id, effective);
+      writeStoredCache(`erikpuw-rel-${id}`, effective);
+      if (effective.status !== 'unreleased') loadTotalDownloads(card);
+    } else if (release && release.status !== 'unavailable' && release.status !== 'not-modified') {
+      if (cached && cached.version && release.version && cached.version !== release.version) {
+        try { localStorage.removeItem?.(`erikpuw-dl-${id}`); } catch { /* ignore */ }
+      }
       releaseCache.set(id, release);
       writeStoredCache(`erikpuw-rel-${id}`, release);
-      if (typeof release.downloads === 'number' && release.downloads > 0 && !statsCache.get(id)?.downloads) {
+      if (typeof release.downloads === 'number' && release.downloads > 0 && (!statsCache.get(id)?.downloads || (cached && cached.version !== release.version))) {
         updateProjectStats(card, { downloads: release.downloads });
       }
       if (release.status !== 'unreleased') loadTotalDownloads(card);
-    } else {
-      const cached = getCachedRelease(id);
-      if (cached) effective = cached;
+    } else if (cached) {
+      effective = cached;
     }
     renderCardVersion(card, effective);
     if (activeCard !== card || request !== downloadRequest) return;
@@ -919,7 +932,7 @@
     const known = new Set(['erikpuw', 'erikpuw.github.io', ...projectCards.map(c => {
       try { return new URL(c.href).pathname.split('/').pop().toLowerCase(); } catch { return ''; }
     })]);
-    const cachedRepos = readStoredCache('erikpuw-repos-v1');
+    const cachedRepos = readStoredCache('erikpuw-repos-v1', false, REPOS_CACHE_TTL);
     const controller = !cachedRepos && typeof AbortController === 'function' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
     try {
