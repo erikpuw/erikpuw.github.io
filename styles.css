@@ -254,6 +254,8 @@ h2 { font-size: clamp(1.6rem, 2.5vw, 2.1rem); font-weight: 700; letter-spacing: 
   .download-status { height: auto; max-height: 3.2em; margin-bottom: .6rem; }
   .dialog-footer { position: sticky; bottom: 0; z-index: 2; margin-inline: -1.25rem; padding: .75rem 1.25rem max(1rem, env(safe-area-inset-bottom)); background: var(--dialog); border-top: 1px solid var(--line); }
   .dialog-actions { grid-template-columns: 1fr 1fr; gap: .55rem; }
+  .dialog-actions .button { padding-inline: .75rem; font-size: .86rem; min-width: 0; }
+  #dialog-repository .icon-arrow-up-right { display: none; }
   .dialog-close { top: max(.75rem, env(safe-area-inset-top)); right: .75rem; }
 }
 
