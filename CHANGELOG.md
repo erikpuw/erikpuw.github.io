@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Giữ số sao, lượt tải và liên kết bản phát hành từ cache khi GitHub tạm thời lỗi; hiển thị cache cũ trong lúc cập nhật, giới hạn mỗi repo một lượt gọi đồng thời và chờ 1 phút trước khi thử lại sau lỗi. Cache hợp lệ trong 15 phút.
 - Dựng lại toàn bộ website thành một trang duy nhất: thanh đầu cố định, thanh chân cố định, khu vực giữa dàn ngang và thanh chọn ứng dụng nằm sát chân trang.
 - Thêm trang Home với nền lụa 3D vẽ trực tiếp bằng WebGL2, tự chạy ngay khi mở trang, tôn trọng chế độ giảm chuyển động.
 - Thanh chọn ứng dụng có khung nổi trượt mượt khi đổi ứng dụng; hỗ trợ cuộn ngang trên mobile.

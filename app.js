@@ -1,6 +1,8 @@
-﻿(() => {
+(() => {
   const OWNER = "erikpuw";
   const STATS_CACHE = new Map();
+  const STATS_REQUESTS = new Map();
+  const STATS_LAST_ATTEMPT = new Map();
 
   const UI_TEXT = {
     vi: {
@@ -8,6 +10,7 @@
       comingSoon: "Sắp ra mắt",
       githubBtn: "GitHub",
       sourceBtn: "Xem trên GitHub",
+      releasePageBtn: "Tải trên GitHub",
       starsLabel: "Stars",
       downloadsLabel: "Lượt tải",
       copyright: "© 2026 erikpuw. Bảo lưu mọi quyền.",
@@ -18,6 +21,7 @@
       comingSoon: "Coming soon",
       githubBtn: "GitHub",
       sourceBtn: "View on GitHub",
+      releasePageBtn: "Download on GitHub",
       starsLabel: "Stars",
       downloadsLabel: "Downloads",
       copyright: "© 2026 erikpuw. All rights reserved.",
@@ -132,12 +136,12 @@
       vi: {
         line1: "Taskbar kính mờ nổi",
         line2: "cho Windows 11.",
-        intro: "Tách thanh taskbar thành các cụm kính nổi bo góc cho ứng dụng, System Tray và Widgets. Bộ cài Windows dưới 1 MB, không cần Windhawk hay cài thêm thư viện ngoài.",
+        intro: "Tách thanh taskbar thành các cụm kính nổi bo góc cho ứng dụng, System Tray và Widgets. Bộ cài Windows dưới 1 MB, không cần công cụ MOD.",
       },
       en: {
         line1: "Floating frosted glass taskbar",
         line2: "for Windows 11.",
-        intro: "Turns the taskbar into rounded floating glass pills for apps, the System Tray, and Widgets. Windows installer under 1 MB, no Windhawk or extra runtimes needed.",
+        intro: "Turns the taskbar into rounded floating glass pills for apps, the System Tray, and Widgets. Windows installer under 1 MB, no MOD tools needed.",
       },
       media: [
         {
@@ -150,9 +154,9 @@
         {
           labelVi: "6 giao diện",
           labelEn: "6 XAML Styles",
-          srcVi: "media/puwbar-styles-vi.webp?v=2",
-          srcEn: "media/puwbar-styles-en.webp",
-          src: "media/puwbar-styles-en.webp",
+          srcVi: "media/puwbar-styles-vi.webp?v=3",
+          srcEn: "media/puwbar-styles-en.webp?v=2",
+          src: "media/puwbar-styles-en.webp?v=2",
         },
         {
           labelVi: "Gộp & Tách",
@@ -178,9 +182,9 @@
         {
           labelVi: "Control Center",
           labelEn: "Control Center",
-          srcVi: "media/puwbar-control-vi.webp",
-          srcEn: "media/puwbar-control-en.webp",
-          src: "media/puwbar-control-en.webp",
+          srcVi: "media/puwbar-control-vi.webp?v=2",
+          srcEn: "media/puwbar-control-en.webp?v=2",
+          src: "media/puwbar-control-en.webp?v=2",
         },
         {
           labelVi: "Thông báo & Lịch",
@@ -464,6 +468,7 @@
     statDownloadsWrap: document.getElementById("stat-downloads-wrap"),
     statDownloads: document.getElementById("stat-downloads"),
     statDownloadsLabel: document.getElementById("stat-downloads-label"),
+    bannerFrame: document.getElementById("banner-frame"),
     bannerMedia: document.getElementById("banner-media"),
     bannerTabs: document.getElementById("banner-tabs"),
     appDock: document.getElementById("app-dock"),
@@ -545,14 +550,17 @@
     return version ? `${base} ${version}` : base;
   }
 
-  function applyReleaseActions(hasRelease, version, url) {
+  function applyReleaseActions(hasRelease, version, url, repo) {
     const ui = UI_TEXT[currentLang];
     if (hasRelease) {
-      dom.btnDownload.className = "btn btn-primary";
-      dom.btnDownload.href = url;
+      const hasDirectDownload = Boolean(url);
+      dom.btnDownload.className = hasDirectDownload ? "btn btn-primary" : "btn btn-secondary";
+      dom.btnDownload.href = url || `https://github.com/${OWNER}/${repo}/releases`;
       dom.btnDownload.removeAttribute("aria-disabled");
-      dom.btnDownloadIcon.style.display = "";
-      dom.btnDownloadLabel.textContent = formatDownloadLabel(version);
+      dom.btnDownloadIcon.style.display = hasDirectDownload ? "" : "none";
+      dom.btnDownloadLabel.textContent = hasDirectDownload
+        ? formatDownloadLabel(version)
+        : ui.releasePageBtn;
 
       dom.btnGithub.className = "btn btn-secondary";
       dom.btnGithubLabel.textContent = ui.githubBtn;
@@ -564,23 +572,24 @@
       dom.btnDownloadIcon.style.display = "none";
       dom.btnDownloadLabel.textContent = ui.comingSoon;
 
-      dom.btnGithub.className = "btn btn-primary";
+      dom.btnGithub.className = "btn btn-secondary";
       dom.btnGithubLabel.textContent = ui.sourceBtn;
       dom.statDownloadsWrap.hidden = true;
     }
   }
 
   const STATS_TTL_MS = 15 * 60 * 1000;
+  const STATS_RETRY_DELAY_MS = 60 * 1000;
 
   function readStatsStorage(repo) {
     try {
       const raw = window.localStorage.getItem(`site_gh_stats_v1_${repo}`);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.ts !== "number" || Date.now() - parsed.ts > STATS_TTL_MS) {
+      if (!parsed || typeof parsed.ts !== "number" || !parsed.data) {
         return null;
       }
-      return parsed.data || null;
+      return { data: parsed.data, fresh: Date.now() - parsed.ts <= STATS_TTL_MS };
     } catch {
       return null;
     }
@@ -602,9 +611,9 @@
     for (let page = 1; page <= 5; page += 1) {
       const res = await fetch(
         `https://api.github.com/repos/${OWNER}/${repo}/releases?per_page=100&page=${page}`,
-        { headers }
+        { headers, signal: AbortSignal.timeout(10000) }
       );
-      if (!res.ok) break;
+      if (!res.ok) throw new Error(`GitHub releases returned ${res.status}`);
       const batch = await res.json();
       if (!Array.isArray(batch) || batch.length === 0) break;
       all.push(...batch);
@@ -614,65 +623,97 @@
   }
 
   async function hydrateGitHubStats(app, targetIndex) {
-    const fallbackUrl = `https://github.com/${OWNER}/${app.repo}/releases/latest`;
-    let info = STATS_CACHE.get(app.repo) || readStatsStorage(app.repo);
-
-    if (!info) {
-      info = {
+    const fallbackUrl = `https://github.com/${OWNER}/${app.repo}/releases`;
+    const stored = readStatsStorage(app.repo);
+    let info = STATS_CACHE.get(app.repo) || stored?.data || {
         hasRelease: Boolean(app.hasRelease),
         version: app.version || "",
         url: fallbackUrl,
         stars: null,
         downloads: null,
       };
+
+    STATS_CACHE.set(app.repo, info);
+    if (activeIndex === targetIndex) {
+      applyReleaseActions(info.hasRelease, info.version, info.url, app.repo);
+      dom.statStars.textContent = info.stars === null ? "—" : formatCount(info.stars);
+      dom.statDownloads.textContent = info.downloads === null ? "—" : formatCount(info.downloads);
+    }
+    const lastAttempt = STATS_LAST_ATTEMPT.get(app.repo) || 0;
+    if (stored?.fresh || STATS_REQUESTS.has(app.repo) || Date.now() - lastAttempt < STATS_RETRY_DELAY_MS) return;
+
+    STATS_LAST_ATTEMPT.set(app.repo, Date.now());
+    const request = (async () => {
       try {
         const headers = { Accept: "application/vnd.github+json" };
         const [repoRes, allReleases] = await Promise.all([
-          fetch(`https://api.github.com/repos/${OWNER}/${app.repo}`, { headers }),
-          fetchAllReleases(app.repo, headers),
+          fetch(`https://api.github.com/repos/${OWNER}/${app.repo}`, {
+            headers,
+            signal: AbortSignal.timeout(10000),
+          }).catch(() => null),
+          fetchAllReleases(app.repo, headers).catch(() => null),
         ]);
 
-        if (repoRes.ok) {
-          const repoData = await repoRes.json();
-          if (Number.isFinite(repoData.stargazers_count)) {
-            info.stars = repoData.stargazers_count;
+        const updated = { ...info };
+        let repoUpdated = false;
+        if (repoRes?.ok) {
+          try {
+            const repoData = await repoRes.json();
+            if (Number.isFinite(repoData.stargazers_count)) {
+              updated.stars = repoData.stargazers_count;
+              repoUpdated = true;
+            }
+          } catch {
+            // Keep cached repository stats when GitHub returns invalid JSON.
           }
         }
 
-        const published = allReleases.filter((rel) => rel && !rel.draft);
-        if (published.length > 0) {
-          info.hasRelease = true;
-          const latest = published.find((rel) => !rel.prerelease) || published[0];
-          if (typeof latest.tag_name === "string" && latest.tag_name.trim()) {
-            info.version = latest.tag_name.trim();
-          }
-          const asset = pickDownloadAsset(latest.assets);
-          info.url = asset ? asset.browser_download_url : latest.html_url || fallbackUrl;
+        let releasesUpdated = false;
+        if (Array.isArray(allReleases)) {
+          const published = allReleases.filter((rel) => rel && !rel.draft);
+          if (published.length > 0) {
+            updated.hasRelease = true;
+            const latest = published.find((rel) => !rel.prerelease) || published[0];
+            if (typeof latest.tag_name === "string" && latest.tag_name.trim()) {
+              updated.version = latest.tag_name.trim();
+            }
+            const asset = pickDownloadAsset(latest.assets);
+            updated.url = asset?.browser_download_url || null;
 
-          let totalDownloads = 0;
-          for (const rel of published) {
-            if (!Array.isArray(rel.assets)) continue;
-            for (const a of rel.assets) {
-              if (Number.isFinite(a.download_count)) {
-                totalDownloads += a.download_count;
+            let totalDownloads = 0;
+            for (const rel of published) {
+              if (!Array.isArray(rel.assets)) continue;
+              for (const a of rel.assets) {
+                if (Number.isFinite(a.download_count)) {
+                  totalDownloads += a.download_count;
+                }
               }
             }
+            updated.downloads = totalDownloads;
+          } else {
+            updated.hasRelease = false;
+            updated.version = "";
+            updated.url = null;
+            updated.downloads = 0;
           }
-          info.downloads = totalDownloads;
-          writeStatsStorage(app.repo, info);
-        } else {
-          info.hasRelease = false;
+          releasesUpdated = true;
+        }
+
+        if (repoUpdated || releasesUpdated) {
+          info = updated;
+          STATS_CACHE.set(app.repo, info);
+          if (repoUpdated && releasesUpdated) writeStatsStorage(app.repo, info);
         }
       } catch {
-        // Giữ fallback an toàn
+        // Keep the cached values visible when GitHub is unavailable.
       }
-      STATS_CACHE.set(app.repo, info);
-    } else {
-      STATS_CACHE.set(app.repo, info);
-    }
+    })();
+    STATS_REQUESTS.set(app.repo, request);
+    await request;
+    STATS_REQUESTS.delete(app.repo);
 
     if (activeIndex !== targetIndex) return;
-    applyReleaseActions(info.hasRelease, info.version, info.url);
+    applyReleaseActions(info.hasRelease, info.version, info.url, app.repo);
     dom.statStars.textContent = info.stars === null ? "—" : formatCount(info.stars);
     dom.statDownloads.textContent = info.downloads === null ? "—" : formatCount(info.downloads);
   }
@@ -703,18 +744,55 @@
     return (currentLang === "vi" ? item.srcVi : item.srcEn) || item.src || "";
   }
 
+  let bannerLoadTimer = 0;
+
+  function finishBannerLoad() {
+    window.clearTimeout(bannerLoadTimer);
+    dom.bannerFrame.classList.remove("is-loading");
+    dom.bannerMedia.classList.remove("is-loading");
+    dom.bannerFrame.setAttribute("aria-busy", "false");
+  }
+
+  dom.bannerMedia.addEventListener("load", finishBannerLoad);
+  dom.bannerMedia.addEventListener("error", finishBannerLoad);
+
+  function setBannerMedia(item, app) {
+    const src = getMediaSrc(item);
+    dom.bannerMedia.alt = `${app.name} — ${currentLang === "vi" ? item.labelVi : item.labelEn}`;
+    if (dom.bannerMedia.currentSrc === new URL(src, document.baseURI).href && dom.bannerMedia.complete) return;
+
+    window.clearTimeout(bannerLoadTimer);
+    dom.bannerFrame.classList.remove("is-loading");
+    dom.bannerMedia.classList.remove("is-loading");
+    dom.bannerFrame.setAttribute("aria-busy", "true");
+    dom.bannerMedia.src = src;
+    bannerLoadTimer = window.setTimeout(() => {
+      if (dom.bannerMedia.complete && dom.bannerMedia.naturalWidth) return;
+      dom.bannerFrame.classList.add("is-loading");
+      dom.bannerMedia.classList.add("is-loading");
+    }, 120);
+  }
+
+  const preloadedMedia = new Set();
+
+  function preloadAppMedia(app) {
+    app.media.forEach((item) => {
+      const src = getMediaSrc(item);
+      if (!src || preloadedMedia.has(src)) return;
+      preloadedMedia.add(src);
+      const image = new Image();
+      image.decoding = "async";
+      image.src = src;
+    });
+  }
+
   function selectMedia(mediaIdx) {
     const app = APPS[activeIndex];
     if (mediaIdx === activeMediaIndex || !app.media[mediaIdx]) return;
     activeMediaIndex = mediaIdx;
     const item = app.media[mediaIdx];
 
-    dom.bannerMedia.classList.add("is-fading");
-    window.setTimeout(() => {
-      dom.bannerMedia.src = getMediaSrc(item);
-      dom.bannerMedia.alt = `${app.name} — ${currentLang === "vi" ? item.labelVi : item.labelEn}`;
-      dom.bannerMedia.classList.remove("is-fading");
-    }, 90);
+    setBannerMedia(item, app);
 
     const tabs = dom.bannerTabs.querySelectorAll(".banner-tab");
     tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(i === mediaIdx)));
@@ -1083,7 +1161,8 @@ void main() {
     applyReleaseActions(
       Boolean(app.hasRelease),
       app.version,
-      `https://github.com/${OWNER}/${app.repo}/releases/latest`
+      null,
+      app.repo
     );
     dom.btnGithub.href = `https://github.com/${OWNER}/${app.repo}`;
 
@@ -1092,9 +1171,9 @@ void main() {
     dom.statStars.textContent = "—";
     dom.statDownloads.textContent = "—";
 
-    dom.bannerMedia.src = getMediaSrc(firstMedia);
-    dom.bannerMedia.alt = `${app.name} — ${currentLang === "vi" ? firstMedia.labelVi : firstMedia.labelEn}`;
+    setBannerMedia(firstMedia, app);
     renderBannerTabs(app);
+    preloadAppMedia(app);
 
     replaySlide(dom.heroSplit, direction);
     hydrateGitHubStats(app, activeIndex);
