@@ -369,17 +369,22 @@
     if (typeof resolveTotalDownloads !== 'function') return;
     const id = card?.dataset?.project;
     if (!id) return;
-    const cached = readStoredCache(`erikpuw-dl-${id}`);
-    if (typeof cached === 'number') {
-      updateProjectStats(card, { downloads: cached });
-      return;
+    const cacheKey = `erikpuw-dl-v2-${id}`;
+    const cached = readStoredCache(cacheKey, true);
+    if (cached && typeof cached.total === 'number') {
+      updateProjectStats(card, { downloads: cached.total });
     }
     try {
       const repo = new URL(card.href).pathname.split('/').pop();
-      const total = await resolveTotalDownloads(repo);
-      if (typeof total === 'number') {
-        writeStoredCache(`erikpuw-dl-${id}`, total);
-        updateProjectStats(card, { downloads: total });
+      const result = await resolveTotalDownloads(repo, { withEtag: true, etag: cached?.etag });
+      if (result && result.status === 'ok' && typeof result.total === 'number') {
+        writeStoredCache(cacheKey, { total: result.total, ...(result.etag ? { etag: result.etag } : {}) });
+        updateProjectStats(card, { downloads: result.total });
+      } else if (result && result.status === 'not-modified' && cached && typeof cached.total === 'number') {
+        writeStoredCache(cacheKey, { ...cached, ...(result.etag ? { etag: result.etag } : {}) });
+      } else if (typeof result === 'number') {
+        writeStoredCache(cacheKey, { total: result });
+        updateProjectStats(card, { downloads: result });
       }
     } catch { /* Keep latest-release download count when full list is unavailable. */ }
   }
@@ -731,48 +736,20 @@
       animation.cancel();
     });
   }
-  async function updateDownload(card) {
-    const request = ++downloadRequest;
-    const t = getStrings();
+  function applyDownloadState(card, effective) {
+    const id = card.dataset.project;
     const download = document.querySelector('#dialog-download');
     const label = document.querySelector('#dialog-download-label');
     const status = document.querySelector('#dialog-download-status');
-    download.setAttribute('aria-disabled', 'true');
-    download.setAttribute('aria-busy', 'true');
-    download.setAttribute('tabindex', '-1');
-    download.removeAttribute('href');
-    download.removeAttribute('title');
-    label.textContent = t.downloadWin;
-    status.textContent = t.checkingRelease;
-    const repo = new URL(card.href).pathname.split('/').pop();
-    const id = card.dataset.project;
-    const cached = getCachedRelease(id);
-    const release = await resolveLatestRelease(repo, cached?.etag ? { etag: cached.etag } : undefined);
-    let effective = release;
-    if (release?.status === 'not-modified' && cached) {
-      effective = { ...cached, ...(release.etag ? { etag: release.etag } : {}) };
-      releaseCache.set(id, effective);
-      writeStoredCache(`erikpuw-rel-${id}`, effective);
-      if (effective.status !== 'unreleased') loadTotalDownloads(card);
-    } else if (release && release.status !== 'unavailable' && release.status !== 'not-modified') {
-      if (cached && cached.version && release.version && cached.version !== release.version) {
-        try { localStorage.removeItem?.(`erikpuw-dl-${id}`); } catch { /* ignore */ }
-      }
-      releaseCache.set(id, release);
-      writeStoredCache(`erikpuw-rel-${id}`, release);
-      if (typeof release.downloads === 'number' && release.downloads > 0 && (!statsCache.get(id)?.downloads || (cached && cached.version !== release.version))) {
-        updateProjectStats(card, { downloads: release.downloads });
-      }
-      if (release.status !== 'unreleased') loadTotalDownloads(card);
-    } else if (cached) {
-      effective = cached;
-    }
-    renderCardVersion(card, effective);
-    if (activeCard !== card || request !== downloadRequest) return;
     syncUnreleasedNote(effective);
     const current = getStrings();
     download.removeAttribute('aria-busy');
     if (effective.status === 'unreleased') {
+      download.setAttribute('aria-disabled', 'true');
+      download.setAttribute('tabindex', '-1');
+      download.removeAttribute('href');
+      download.removeAttribute('title');
+      label.textContent = current.downloadWin;
       const info = current.projects[id];
       status.textContent = getLang() === 'en'
         ? (info?.unreleased || current.unreleasedDefault)
@@ -786,14 +763,61 @@
       download.title = `${effective.version} — ${effective.filename}`;
     } else if (effective.status === 'manual') {
       status.textContent = current.manualRelease(effective.version);
+      download.removeAttribute('title');
     } else {
       status.textContent = current.unavailableRelease;
+      download.removeAttribute('title');
     }
     download.removeAttribute('aria-disabled');
     download.removeAttribute('tabindex');
   }
+  async function updateDownload(card) {
+    const request = ++downloadRequest;
+    const t = getStrings();
+    const download = document.querySelector('#dialog-download');
+    const label = document.querySelector('#dialog-download-label');
+    const status = document.querySelector('#dialog-download-status');
+    const repo = new URL(card.href).pathname.split('/').pop();
+    const id = card.dataset.project;
+    const cached = getCachedRelease(id);
+    if (cached && (cached.status === 'download' || cached.status === 'manual')) {
+      applyDownloadState(card, cached);
+    } else {
+      download.setAttribute('aria-disabled', 'true');
+      download.setAttribute('aria-busy', 'true');
+      download.setAttribute('tabindex', '-1');
+      download.removeAttribute('href');
+      download.removeAttribute('title');
+      label.textContent = t.downloadWin;
+      status.textContent = t.checkingRelease;
+    }
+    if (!cached || cached.status !== 'unreleased') loadTotalDownloads(card);
+    const release = await resolveLatestRelease(repo, cached?.etag ? { etag: cached.etag } : undefined);
+    let effective = release;
+    if (release?.status === 'not-modified' && cached) {
+      effective = { ...cached, ...(release.etag ? { etag: release.etag } : {}) };
+      releaseCache.set(id, effective);
+      writeStoredCache(`erikpuw-rel-${id}`, effective);
+    } else if (release && release.status !== 'unavailable' && release.status !== 'not-modified') {
+      if (cached && cached.version && release.version && cached.version !== release.version) {
+        try { localStorage.removeItem?.(`erikpuw-dl-v2-${id}`); } catch { /* ignore */ }
+      }
+      releaseCache.set(id, release);
+      writeStoredCache(`erikpuw-rel-${id}`, release);
+      if (typeof release.downloads === 'number' && release.downloads > 0 && (!statsCache.get(id)?.downloads || (cached && cached.version !== release.version))) {
+        updateProjectStats(card, { downloads: release.downloads });
+      }
+      if (release.status !== 'unreleased' && cached?.status === 'unreleased') loadTotalDownloads(card);
+    } else if (cached) {
+      effective = cached;
+    }
+    renderCardVersion(card, effective);
+    if (activeCard !== card || request !== downloadRequest) return;
+    applyDownloadState(card, effective);
+  }
   function openProject(card) {
     const details = buildProjectDetails(card.dataset.project);
+    if (activeCard && !dialog.open) activeCard = null;
     if (activeCard || !details) return;
     activeCard = card;
     document.querySelector('#dialog-title').textContent = card.querySelector('h3').textContent;
@@ -984,6 +1008,11 @@
   }
   discoverNewRepos();
   closeButton.addEventListener('click', closeProject);
+  dialog.addEventListener('close', () => {
+    root.classList.remove('dialog-open');
+    delete dialog.dataset.closing;
+    activeCard = null;
+  });
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     closeProject();
