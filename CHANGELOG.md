@@ -1,5 +1,15 @@
 # Thay đổi
 
+## 2026-12-24
+
+- Dựng lại toàn bộ website thành một trang duy nhất: thanh đầu cố định, thanh chân cố định, khu vực giữa dàn ngang và thanh chọn ứng dụng nằm sát chân trang.
+- Thêm trang Home với nền lụa 3D vẽ trực tiếp bằng WebGL2, tự chạy ngay khi mở trang, tôn trọng chế độ giảm chuyển động.
+- Thanh chọn ứng dụng có khung nổi trượt mượt khi đổi ứng dụng; hỗ trợ cuộn ngang trên mobile.
+- Mỗi ứng dụng có phần giới thiệu riêng, nút tải ghi sẵn phiên bản mới nhất, nút GitHub, số sao và tổng lượt tải lấy từ GitHub Releases (đọc nhiều trang, lưu đệm 15 phút).
+- Ứng dụng chưa có bản tải hiển thị “Sắp ra mắt”. JARVIS đang ẩn khỏi danh sách (đặt `hidden: true` trong `ALL_APPS` để hiện lại).
+- Banner dựng từ ảnh chụp thật của từng ứng dụng, song ngữ Việt/Anh, tự đổi theo nút ngôn ngữ. PUW Notch và puwdesk dùng GIF có sẵn.
+- Gỡ giao diện cũ (thẻ dự án, bảng chi tiết, ảnh hero) cùng các tệp `releases.js` và ảnh minh họa không còn dùng.
+
 ## 2026-11-16
 
 - Đổi URL tải CSS sang phiên bản đã sửa cỡ chữ để trình duyệt không tái dùng stylesheet cũ khi HTML đã cập nhật.

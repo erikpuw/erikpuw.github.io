@@ -1,1039 +1,1168 @@
-(() => {
-  const root = document.documentElement;
-  const themeButton = document.querySelector('#theme-toggle');
-  const langButton = document.querySelector('#lang-toggle');
-  const filterBar = document.querySelector('#project-filters');
-  const filterIndicator = filterBar?.querySelector?.('.filter-indicator') || document.querySelector('.filter-indicator');
-  const mainEl = document.querySelector('main');
-  const projectsCount = document.querySelector('#projects-count');
-  const projectGrid = document.querySelector('#project-grid');
-  const filterIds = ['all', 'ai', 'custom', 'entertainment', 'tools'];
-  let activeFilter = 'all';
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  const mobileSheetQuery = matchMedia('(max-width: 767px)');
-  const dialog = document.querySelector('#project-dialog');
-  const closeButton = document.querySelector('#dialog-close');
-  const projectCards = Array.from(document.querySelectorAll('.project-card'));
-  const motionTokens = getComputedStyle(root);
-  const easeOut = motionTokens.getPropertyValue('--ease-out').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
-  const easeSpring = motionTokens.getPropertyValue('--ease-spring').trim() || 'cubic-bezier(0.16, 1, 0.3, 1)';
-  const detailDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-detail')) || 360;
-  const dismissDuration = Number.parseFloat(motionTokens.getPropertyValue('--duration-dismiss')) || 240;
-  const detailEase = motionTokens.getPropertyValue('--ease-detail').trim() || easeSpring;
-  const dismissEase = motionTokens.getPropertyValue('--ease-dismiss').trim() || 'cubic-bezier(0.4, 0, 1, 1)';
-  const reveals = new Map();
-  const artworkCache = new Map();
-  const releaseCache = new Map();
-  const statsCache = new Map();
-  let revealObserver = null;
-  let dialogAnimation = null;
-  let activeCard = null;
-  let downloadRequest = 0;
+﻿(() => {
+  const OWNER = "erikpuw";
+  const STATS_CACHE = new Map();
 
-  const copy = {
+  const UI_TEXT = {
     vi: {
-      title: 'erikpuw | Phần mềm cho Windows',
-      metaDescription: 'Các dự án Windows của erikpuw: JARVIS, PUW Notch, Puw Player, Lenovo Toolkit, puwdesk, PuwBar và PuwVGA. Khám phá ứng dụng và mã nguồn trên GitHub.',
-      skipLink: 'Đến các dự án',
-      wordmarkLabel: 'erikpuw, trang chủ',
-      navLabel: 'Điều hướng chính',
-      switchLang: 'Chuyển sang tiếng Anh',
-      toLight: 'Chuyển sang giao diện sáng',
-      toDark: 'Chuyển sang giao diện tối',
-      eyebrow: 'Phần mềm cho Windows',
-      heroTitle: 'Một góc làm việc tốt hơn.',
-      heroDescription: 'AI, tùy biến Windows, giải trí và công cụ hệ thống của erikpuw.',
-      heroOrigin: 'Phần mềm do người Việt Nam phát triển.',
-      projectsTitle: 'Dự án của tôi',
-      footerCopy: '© 2026 erikpuw. Bảo lưu mọi quyền.',
-      filterLabel: 'Phân loại dự án',
-      filters: {
-        all: 'Tất cả',
-        ai: 'AI',
-        custom: 'Custom Windows',
-        entertainment: 'Giải trí',
-        tools: 'Công cụ',
-      },
-      dialogClose: 'Đóng chi tiết dự án',
-      downloadWin: 'Tải cho Windows',
-      viewReleases: 'Xem Releases',
-      viewGithub: 'Xem trên GitHub',
-      checkingRelease: 'Đang tìm bản phát hành mới nhất...',
-      comingSoon: 'Sắp ra mắt',
-      starsLabel: n => `${n} sao trên GitHub`,
-      downloadsLabel: n => `${n} lượt tải`,
-      starsText: n => `${n} sao`,
-      downloadsText: n => `${n} lượt tải`,
-      autoProjectFallback: 'Dự án Windows mới trên GitHub của erikpuw.',
-      autoUnreleasedNote: 'Dự án đang được chuẩn bị phát hành. Thông tin chi tiết và bản tải ổn định sẽ tự động cập nhật khi có trên GitHub Releases.',
-      unreleasedDefault: 'Chưa có bản phát hành để tải. Xem hướng dẫn cài đặt trên GitHub.',
-      manualRelease: version => `${version}. Chọn tệp phù hợp trong Releases.`,
-      unavailableRelease: 'Không kiểm tra được bản tải mới nhất. Mở Releases để xem các bản phát hành.',
-      projects: {
-        jarvis: {
-          category: 'Trợ lý AI',
-          description: 'Trợ lý AI với giọng nói tiếng Việt.',
-        },
-        notch: {
-          category: 'Tiện ích desktop',
-          description: 'Nhạc và tiện ích ngay trên desktop.',
-        },
-        player: {
-          category: 'Âm nhạc',
-          description: 'Nghe nhạc offline, lời chạy theo bài.',
-        },
-        toolkit: {
-          category: 'Phần cứng',
-          description: 'Nguồn, quạt và pin cho laptop Lenovo.',
-        },
-        puwdesk: {
-          category: 'Hình nền động',
-          description: 'Desktop của bạn sẽ là nơi trải nghiệm thư giãn',
-          unreleased: 'Đang chuẩn bị phát hành. Bản tải sẽ xuất hiện khi có trên GitHub Releases.',
-        },
-        puwbar: {
-          category: 'Thanh taskbar',
-          description: 'Taskbar kính mờ nổi cho Windows 11, giữ nguyên mọi tính năng gốc.',
-        },
-        puwvga: {
-          category: 'Đồ họa / GPU',
-          description: 'Điều khiển toàn bộ VGA của 3 hãng lớn NVIDIA, AMD và Intel tại một nơi.',
-        },
-      },
+      download: "Tải xuống",
+      comingSoon: "Sắp ra mắt",
+      githubBtn: "GitHub",
+      sourceBtn: "Xem trên GitHub",
+      starsLabel: "Stars",
+      downloadsLabel: "Lượt tải",
+      copyright: "© 2026 erikpuw. Bảo lưu mọi quyền.",
+      themeLabel: "Đổi giao diện sáng tối",
     },
     en: {
-      title: 'erikpuw | Windows Software',
-      metaDescription: 'Windows software by erikpuw: JARVIS, PUW Notch, Puw Player, Lenovo Toolkit, puwdesk, PuwBar, and PuwVGA. Explore apps and source code on GitHub.',
-      skipLink: 'Skip to projects',
-      wordmarkLabel: 'erikpuw, home',
-      navLabel: 'Main navigation',
-      switchLang: 'Switch to Vietnamese',
-      toLight: 'Switch to light theme',
-      toDark: 'Switch to dark theme',
-      eyebrow: 'Windows Software',
-      heroTitle: 'A better workspace.',
-      heroDescription: 'AI, Windows customization, entertainment, and system tools by erikpuw.',
-      heroOrigin: 'Software built in Vietnam.',
-      projectsTitle: 'My projects',
-      footerCopy: '© 2026 erikpuw. All rights reserved.',
-      filterLabel: 'Filter projects by category',
-      filters: {
-        all: 'All',
-        ai: 'AI',
-        custom: 'Custom Windows',
-        entertainment: 'Entertainment',
-        tools: 'Tools',
-      },
-      dialogClose: 'Close project details',
-      downloadWin: 'Download for Windows',
-      viewReleases: 'View Releases',
-      viewGithub: 'View on GitHub',
-      checkingRelease: 'Checking for the latest release...',
-      comingSoon: 'Coming soon',
-      starsLabel: n => `${n} GitHub stars`,
-      downloadsLabel: n => `${n} downloads`,
-      starsText: n => `${n} stars`,
-      downloadsText: n => `${n} downloads`,
-      autoProjectFallback: 'New Windows project by erikpuw on GitHub.',
-      autoUnreleasedNote: 'This project is being prepared for release. Stable downloads will appear automatically once published on GitHub Releases.',
-      unreleasedDefault: 'No release available yet. Check installation instructions on GitHub.',
-      manualRelease: version => `${version}. Choose the right package in Releases.`,
-      unavailableRelease: 'Could not check the latest download. Open Releases to view available builds.',
-      projects: {
-        jarvis: {
-          category: 'AI Assistant',
-          description: 'AI assistant with Vietnamese voice.',
-          intro: 'A Windows assistant that connects to local language models for chat, lookup, and everyday tasks.',
-          features: [
-            'Vietnamese speech recognition and spoken replies.',
-            'Personal document lookup powered by a local knowledge base.',
-            'Per-user conversation history and access controls.',
-          ],
-          note: 'Requires configuring an AI model and runtime environment. See setup instructions in the repository.',
-        },
-        notch: {
-          category: 'Desktop utility',
-          description: 'Music and quick utilities right on your desktop.',
-          intro: 'A compact notch for the Windows desktop that brings media controls and everyday tools into one place.',
-          features: [
-            'View now-playing tracks and control your music player.',
-            'Quick access to weather, calendar, and desktop widgets.',
-            'Expands smoothly from a compact pill into a utility panel.',
-          ],
-          note: 'Media playback control depends on the active player and Windows media integration.',
-        },
-        player: {
-          category: 'Music',
-          description: 'Offline music player with synced lyrics.',
-          intro: 'A music player built for your local library. Add files or folders, build playlists, and listen your way.',
-          features: [
-            'Local library and playlists without moving original files.',
-            'Synced lyrics from LRC files or optional LRCLIB lookup.',
-            'Media key integration and seamless pairing with PUW Notch.',
-          ],
-          note: 'Plays offline. Online lyric lookup via LRCLIB requires internet and only runs when enabled.',
-        },
-        toolkit: {
-          category: 'Hardware',
-          description: 'Power, fans, and battery control for Lenovo laptops.',
-          intro: 'A Rust utility for supported Lenovo Legion, LOQ, and IdeaPad Gaming laptops.',
-          features: [
-            'Switch power modes and monitor fans and thermal sensors.',
-            'Manage charging limits and inspect battery health.',
-            'Control lighting, Fn keys, and quick actions from the system tray.',
-          ],
-          note: 'Unofficial project, not affiliated with Lenovo. Hardware controls depend on device and firmware; read the guide before use.',
-        },
-        puwdesk: {
-          category: 'Live wallpaper',
-          description: 'Turn your desktop into a calm, living space.',
-          unreleased: 'Preparing for release. Downloads will appear once published on GitHub Releases.',
-          intro: 'An interactive live wallpaper for Windows, written in Rust. The Floating Sky Garden brings trees, flowers, clouds, and gentle motion to your desktop.',
-          features: [
-            'Reacts softly to pointer movement and shifts between day and night by local time.',
-            'Automatically pauses when covered by maximized or fullscreen windows, lock screen, or display off.',
-            'Vietnamese–English settings, reduced-motion support, and start with Windows.',
-          ],
-          note: 'Preparing for release on GitHub. The download button will activate automatically once published on GitHub Releases.',
-          noteUnreleasedOnly: true,
-        },
-        puwbar: {
-          category: 'Taskbar',
-          description: 'Floating frosted glass taskbar for Windows 11, with native features intact.',
-          intro: 'Splits the Windows 11 taskbar into rounded frosted-glass pills for apps, the System Tray, and Widgets — built in Rust + C++/WinRT as a single puwbar.exe.',
-          features: [
-            'Real-time backdrop blur via Windows.UI.Composition while keeping Explorer, Start menu, tray animations, and window previews intact.',
-            'Adapts live across all 4 edges (Bottom / Top / Left / Right) and Left / Center alignment with VSync-locked 300ms slide animations.',
-            'Single ~870 KB executable (~1.2 MB idle RAM), Vietnamese–English tray menu, Start with Windows, and clean restore on exit (Ctrl+Alt+F12).',
-          ],
-          note: 'Built for Windows 11 (x64), no Windhawk or Visual C++ Redistributable needed. Disable any active Windhawk taskbar mod before running.',
-        },
-        puwvga: {
-          category: 'Graphics / GPU',
-          description: 'Control GPUs from all three major makers — NVIDIA, AMD, and Intel — in one place.',
-          intro: 'Unified GPU configuration control panel for Windows 10 and Windows 11, supporting Intel, NVIDIA, and AMD adapters in a single Rust executable.',
-          features: [
-            'Detects every GPU on single-GPU desktops and dual-GPU laptops, mapping each active display to its driving adapter.',
-            'Adjusts brightness, contrast, gamma, Digital Vibrance / Saturation, hue, output color depth, VRR / G-SYNC / FreeSync, and MUX / Optimus modes.',
-            'Configures vendor-native 3D and Video settings directly through driver libraries (ControlLib, nvapi64, atiadlxx) with no WebView or background service.',
-          ],
-          note: 'Available in both installer (setup) and portable builds for Windows x64 on GitHub Releases.',
-        },
-      },
+      download: "Download",
+      comingSoon: "Coming soon",
+      githubBtn: "GitHub",
+      sourceBtn: "View on GitHub",
+      starsLabel: "Stars",
+      downloadsLabel: "Downloads",
+      copyright: "© 2026 erikpuw. All rights reserved.",
+      themeLabel: "Toggle light/dark theme",
     },
   };
 
-  function getLang() {
-    return root.dataset.lang === 'en' ? 'en' : 'vi';
-  }
-  function getStrings() {
-    return copy[getLang()];
-  }
-  function setText(selector, value) {
-    const el = document.querySelector(selector);
-    if (el) el.textContent = value;
-  }
-  function setAttr(selector, attr, value) {
-    const el = document.querySelector(selector);
-    if (el) el.setAttribute(attr, value);
-  }
-  const autoProjects = new Map();
-  function syncUnreleasedNote(release) {
-    const details = document.querySelector('#dialog-details');
-    if (!details) return;
-    const note = typeof details.querySelector === 'function'
-      ? details.querySelector('[data-unreleased-note]')
-      : null;
-    if (note) note.hidden = release.status !== 'unreleased';
-  }
-  function buildProjectDetails(id) {
-    const auto = autoProjects.get(id);
-    if (auto) {
-      const t = getStrings();
-      const intro = document.createElement('p');
-      intro.textContent = auto.description || t.autoProjectFallback;
-      const note = document.createElement('p');
-      note.className = 'detail-note';
-      note.dataset.unreleasedNote = 'true';
-      note.textContent = t.autoUnreleasedNote;
-      const cached = releaseCache.get(id);
-      if (cached && cached.status !== 'unreleased') note.hidden = true;
-      return [intro, note];
-    }
-    const lang = getLang();
-    if (lang === 'en') {
-      const info = copy.en.projects[id];
-      if (info && info.intro) {
-        const nodes = [];
-        const intro = document.createElement('p');
-        intro.textContent = info.intro;
-        nodes.push(intro);
-        if (Array.isArray(info.features) && info.features.length) {
-          const list = document.createElement('ul');
-          list.className = 'feature-list';
-          for (const item of info.features) {
-            const li = document.createElement('li');
-            li.textContent = item;
-            list.appendChild(li);
-          }
-          nodes.push(list);
-        }
-        if (info.note) {
-          const note = document.createElement('p');
-          note.className = 'detail-note';
-          if (info.noteUnreleasedOnly) {
-            note.dataset.unreleasedNote = 'true';
-            const cached = releaseCache.get(id);
-            if (cached && cached.status !== 'unreleased') note.hidden = true;
-          }
-          note.textContent = info.note;
-          nodes.push(note);
-        }
-        return nodes;
-      }
-    }
-    const template = document.querySelector(`#${id}-details`);
-    return template ? [template.content.cloneNode(true)] : null;
-  }
-  function syncTheme() {
-    const dark = root.dataset.theme !== 'light';
-    const t = getStrings();
-    const label = dark ? t.toLight : t.toDark;
-    themeButton.setAttribute('aria-label', label);
-    themeButton.title = label;
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.content = getComputedStyle(root).getPropertyValue('--page').trim() || (dark ? '#0a0c10' : '#f5f5f7');
-  }
-  const CACHE_TTL = 30 * 60 * 1000;
-  const REPOS_CACHE_TTL = 5 * 60 * 1000;
-  function readStoredCache(key, allowStale = false, ttl = CACHE_TTL) {
+  const HOME_TEXT = {
+    vi: {
+      eyebrow: "PHẦN MỀM CHO WINDOWS",
+      line1: "Một góc làm việc",
+      line2: "tốt hơn.",
+      sub1: "AI, tùy biến Windows, giải trí và công cụ hệ thống của erikpuw.",
+      sub2: "Phần mềm do người Việt Nam phát triển.",
+    },
+    en: {
+      eyebrow: "SOFTWARE FOR WINDOWS",
+      line1: "A better",
+      line2: "workspace.",
+      sub1: "AI, Windows customization, entertainment and system tools by erikpuw.",
+      sub2: "Software built in Vietnam.",
+    },
+  };
+
+  const HOME_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>`;
+
+  const ALL_APPS = [
+    {
+      id: "home",
+      isHome: true,
+      dockLabel: "Home",
+      accentLight: "#2563EB",
+      accentDark: "#38BDF8",
+      softLight: "rgba(37, 99, 235, 0.12)",
+      softDark: "rgba(56, 189, 248, 0.16)",
+      tintLight: "#F4F7FC",
+      tintDark: "#090D16",
+    },
+    {
+      id: "puw_notch",
+      repo: "puw_notch",
+      version: "v1.0.43",
+      hasRelease: true,
+      name: "PUW Notch",
+      dockLabel: "PUW Notch",
+      icon: "icons/puw-notch.png",
+      accentLight: "#2563EB",
+      accentDark: "#60A5FA",
+      softLight: "rgba(37, 99, 235, 0.12)",
+      softDark: "rgba(96, 165, 250, 0.16)",
+      tintLight: "#F2F6FC",
+      tintDark: "#090D16",
+      vi: {
+        line1: "Chiếc notch kiểu Dynamic Island",
+        line2: "cho Windows.",
+        intro: "Nhạc, việc cần làm, thông báo, thời tiết, lịch và một chú robot nhỏ nằm gọn ở mép trên màn hình. Miễn phí, mã nguồn mở, viết bằng Rust.",
+      },
+      en: {
+        line1: "A Dynamic Island-style notch",
+        line2: "for Windows.",
+        intro: "Music, tasks, notifications, weather, a calendar, and a small robot tucked into the top edge of your screen. Free, open source, written in Rust.",
+      },
+      media: [
+        { labelVi: "Music", labelEn: "Music", src: "media/notch-1.gif" },
+        { labelVi: "7.3 MB", labelEn: "7.3 MB", src: "media/notch-2.gif" },
+        { labelVi: "LocalSend", labelEn: "LocalSend", src: "media/notch-3.gif" },
+        { labelVi: "Cảm xúc", labelEn: "Feelings", src: "media/notch-4.gif" },
+        { labelVi: "Agent", labelEn: "Agent", src: "media/notch-5.gif" },
+      ],
+    },
+    {
+      id: "jarvis-windows",
+      repo: "jarvis-windows",
+      hidden: true,
+      version: "",
+      hasRelease: false,
+      name: "JARVIS",
+      dockLabel: "JARVIS",
+      icon: "icons/jarvis.png",
+      accentLight: "#1F7A3E",
+      accentDark: "#4ADE80",
+      softLight: "rgba(31, 122, 62, 0.12)",
+      softDark: "rgba(74, 222, 128, 0.15)",
+      tintLight: "#EFF6EE",
+      tintDark: "#09120D",
+      vi: {
+        line1: "Just A Rather Very",
+        line2: "Intelligent System.",
+        intro: "Trợ lý AI đa năng, giọng nói tiếng Việt, bảo mật đa người dùng và hoàn toàn cục bộ (Local-First).",
+      },
+      en: {
+        line1: "Just A Rather Very",
+        line2: "Intelligent System.",
+        intro: "A versatile, local-first Vietnamese voice AI assistant with multi-user security and autonomous cognitive evolution.",
+      },
+      media: [{ labelVi: "Giao diện", labelEn: "Overview", src: "media/jarvis-1.webp" }],
+    },
+    {
+      id: "puwbar",
+      repo: "puwbar",
+      version: "v1.0.27",
+      hasRelease: true,
+      name: "PuwBar",
+      dockLabel: "PuwBar",
+      icon: "icons/puwbar.png",
+      accentLight: "#4F46E5",
+      accentDark: "#818CF8",
+      softLight: "rgba(79, 70, 229, 0.12)",
+      softDark: "rgba(129, 140, 248, 0.16)",
+      tintLight: "#F2F2FC",
+      tintDark: "#0C0D18",
+      vi: {
+        line1: "Taskbar kính mờ nổi",
+        line2: "cho Windows 11.",
+        intro: "Tách thanh taskbar thành các cụm kính nổi bo góc cho ứng dụng, System Tray và Widgets. Bộ cài Windows dưới 1 MB, không cần Windhawk hay cài thêm thư viện ngoài.",
+      },
+      en: {
+        line1: "Floating frosted glass taskbar",
+        line2: "for Windows 11.",
+        intro: "Turns the taskbar into rounded floating glass pills for apps, the System Tray, and Widgets. Windows installer under 1 MB, no Windhawk or extra runtimes needed.",
+      },
+      media: [
+        {
+          labelVi: "Liquid Glass",
+          labelEn: "Liquid Glass",
+          srcVi: "media/puwbar-5-vi.webp",
+          srcEn: "media/puwbar-5-en.webp",
+          src: "media/puwbar-5-en.webp",
+        },
+        {
+          labelVi: "6 giao diện",
+          labelEn: "6 XAML Styles",
+          srcVi: "media/puwbar-styles-vi.webp?v=2",
+          srcEn: "media/puwbar-styles-en.webp",
+          src: "media/puwbar-styles-en.webp",
+        },
+        {
+          labelVi: "Gộp & Tách",
+          labelEn: "Merge & Split",
+          srcVi: "media/puwbar-layout-vi.webp",
+          srcEn: "media/puwbar-layout-en.webp",
+          src: "media/puwbar-layout-en.webp",
+        },
+        {
+          labelVi: "Start Menu",
+          labelEn: "Start Menu",
+          srcVi: "media/puwbar-start-vi.webp",
+          srcEn: "media/puwbar-start-en.webp",
+          src: "media/puwbar-start-en.webp",
+        },
+        {
+          labelVi: "Tìm kiếm",
+          labelEn: "Search",
+          srcVi: "media/puwbar-search-vi.webp",
+          srcEn: "media/puwbar-search-en.webp",
+          src: "media/puwbar-search-en.webp",
+        },
+        {
+          labelVi: "Control Center",
+          labelEn: "Control Center",
+          srcVi: "media/puwbar-control-vi.webp",
+          srcEn: "media/puwbar-control-en.webp",
+          src: "media/puwbar-control-en.webp",
+        },
+        {
+          labelVi: "Thông báo & Lịch",
+          labelEn: "Notifications",
+          srcVi: "media/puwbar-notif-vi.webp",
+          srcEn: "media/puwbar-notif-en.webp",
+          src: "media/puwbar-notif-en.webp",
+        },
+        {
+          labelVi: "Cài đặt",
+          labelEn: "Settings",
+          srcVi: "media/puwbar-settings-vi.webp",
+          srcEn: "media/puwbar-settings-en.webp?v=2",
+          src: "media/puwbar-settings-en.webp?v=2",
+        },
+      ],
+    },
+    {
+      id: "puwvga",
+      repo: "puwvga",
+      version: "v1.0.3",
+      hasRelease: true,
+      name: "puwvga",
+      dockLabel: "puwvga",
+      icon: "icons/puwvga.png",
+      accentLight: "#D97706",
+      accentDark: "#FBBF24",
+      softLight: "rgba(217, 119, 6, 0.12)",
+      softDark: "rgba(251, 191, 36, 0.15)",
+      tintLight: "#FBF5E9",
+      tintDark: "#141009",
+      vi: {
+        line1: "Một bảng điều khiển cho cả",
+        line2: "Intel, NVIDIA và AMD.",
+        intro: "Màu sắc, độ phân giải, scaling, Display Mode (MUX) và thiết lập 3D của từng hãng, gom vào một cửa sổ. Viết bằng Rust, bộ cài ~2,3 MB, không WebView, không chạy nền.",
+      },
+      en: {
+        line1: "One control panel for",
+        line2: "Intel, NVIDIA and AMD.",
+        intro: "Color, resolution, scaling, Display Mode (MUX) and each vendor's 3D settings, in a single window. Written in Rust, ~2.3 MB installer, no WebView, nothing left running in the background.",
+      },
+      media: [
+        {
+          labelVi: "Tổng quan",
+          labelEn: "Dashboard",
+          srcVi: "media/puwvga-overview-vi.webp",
+          srcEn: "media/puwvga-overview-en.webp",
+          src: "media/puwvga-overview-en.webp",
+        },
+        {
+          labelVi: "Màu & Độ sáng",
+          labelEn: "Color & Brightness",
+          srcVi: "media/puwvga-color-vi.webp",
+          srcEn: "media/puwvga-color-en.webp",
+          src: "media/puwvga-color-en.webp",
+        },
+        {
+          labelVi: "Màn hình & MUX",
+          labelEn: "Display & MUX",
+          srcVi: "media/puwvga-display-vi.webp",
+          srcEn: "media/puwvga-display-en.webp",
+          src: "media/puwvga-display-en.webp",
+        },
+        {
+          labelVi: "3D & Video",
+          labelEn: "3D & Video",
+          srcVi: "media/puwvga-3d-vi.webp",
+          srcEn: "media/puwvga-3d-en.webp",
+          src: "media/puwvga-3d-en.webp",
+        },
+        {
+          labelVi: "Cài đặt",
+          labelEn: "Settings",
+          srcVi: "media/puwvga-settings-vi.webp",
+          srcEn: "media/puwvga-settings-en.webp",
+          src: "media/puwvga-settings-en.webp",
+        },
+      ],
+    },
+    {
+      id: "puw-player",
+      repo: "puw-player",
+      version: "v1.0.3",
+      hasRelease: true,
+      name: "Puw Player",
+      dockLabel: "Puw Player",
+      icon: "icons/puw-player.png",
+      accentLight: "#E11D48",
+      accentDark: "#FB7185",
+      softLight: "rgba(225, 29, 72, 0.12)",
+      softDark: "rgba(251, 113, 133, 0.16)",
+      tintLight: "#FCF0F3",
+      tintDark: "#150B0E",
+      vi: {
+        line1: "Trình nghe nhạc offline",
+        line2: "cho Windows.",
+        intro: "Puw Player phát nhạc có sẵn trên máy bạn. Không stream, không tài khoản, không thuê bao. Kết nối mạng duy nhất là tra lời bài hát (LRCLIB, mặc định tắt).",
+      },
+      en: {
+        line1: "An offline music player",
+        line2: "for Windows.",
+        intro: "Puw Player plays music that is already on your computer. No streaming, no account, no subscription. The only network use is looking up lyrics (LRCLIB, off by default).",
+      },
+      media: [
+        {
+          labelVi: "Bài hát",
+          labelEn: "Songs",
+          srcVi: "media/player-songs-vi.webp",
+          srcEn: "media/player-songs-en.webp",
+          src: "media/player-songs-en.webp",
+        },
+        {
+          labelVi: "Playlist",
+          labelEn: "Playlist",
+          srcVi: "media/player-playlist-vi.webp",
+          srcEn: "media/player-playlist-en.webp",
+          src: "media/player-playlist-en.webp",
+        },
+        {
+          labelVi: "Lời bài hát",
+          labelEn: "Lyrics",
+          srcVi: "media/player-lyrics-vi.webp",
+          srcEn: "media/player-lyrics-en.webp",
+          src: "media/player-lyrics-en.webp",
+        },
+        {
+          labelVi: "Cài đặt",
+          labelEn: "Settings",
+          srcVi: "media/player-settings-vi.webp",
+          srcEn: "media/player-settings-en.webp",
+          src: "media/player-settings-en.webp",
+        },
+      ],
+    },
+    {
+      id: "lenovo-toolkit",
+      repo: "lenovo-toolkit",
+      version: "v1.0.4",
+      hasRelease: true,
+      name: "Lenovo Toolkit",
+      dockLabel: "Lenovo Toolkit",
+      icon: "icons/lenovo-toolkit.png",
+      accentLight: "#0D9488",
+      accentDark: "#2DD4BF",
+      softLight: "rgba(13, 148, 136, 0.12)",
+      softDark: "rgba(45, 212, 191, 0.15)",
+      tintLight: "#ECF7F6",
+      tintDark: "#091212",
+      vi: {
+        line1: "Ứng dụng nhỏ cho laptop",
+        line2: "Lenovo trên Windows.",
+        intro: "Chế độ nguồn, quạt và cảm biến, pin, đèn và phím Fn trong một cửa sổ nhẹ nằm ở khay hệ thống. Bản port Rust của LenovoLegionToolkit, bộ cài khoảng 6,4 MB, không cần .NET.",
+      },
+      en: {
+        line1: "A small Windows app for",
+        line2: "Lenovo laptops.",
+        intro: "Power modes, fans and sensors, battery, lights and Fn keys in one light window that lives in the tray. A Rust port of LenovoLegionToolkit with a Slint interface, about 6.4 MB installer, no .NET.",
+      },
+      media: [
+        {
+          labelVi: "Nguồn & GPU",
+          labelEn: "Power & GPU",
+          srcVi: "media/lenovo-power-vi.webp",
+          srcEn: "media/lenovo-power-en.webp",
+          src: "media/lenovo-power-en.webp",
+        },
+        {
+          labelVi: "Pin",
+          labelEn: "Battery",
+          srcVi: "media/lenovo-battery-vi.webp",
+          srcEn: "media/lenovo-battery-en.webp",
+          src: "media/lenovo-battery-en.webp",
+        },
+        {
+          labelVi: "Thiết bị",
+          labelEn: "Device",
+          srcVi: "media/lenovo-device-vi.webp",
+          srcEn: "media/lenovo-device-en.webp",
+          src: "media/lenovo-device-en.webp",
+        },
+        {
+          labelVi: "Cài đặt",
+          labelEn: "Settings",
+          srcVi: "media/lenovo-settings-vi.webp",
+          srcEn: "media/lenovo-settings-en.webp",
+          src: "media/lenovo-settings-en.webp",
+        },
+      ],
+    },
+    {
+      id: "puwdesk",
+      repo: "puwdesk",
+      version: "v1.0.1",
+      hasRelease: true,
+      name: "puwdesk",
+      dockLabel: "puwdesk",
+      icon: "icons/puwdesk.png",
+      accentLight: "#0891B2",
+      accentDark: "#22D3EE",
+      softLight: "rgba(8, 145, 178, 0.12)",
+      softDark: "rgba(34, 211, 238, 0.15)",
+      tintLight: "#ECF7FA",
+      tintDark: "#091216",
+      vi: {
+        line1: "Hình nền động cho Windows,",
+        line2: "khu vườn nổi trên mây.",
+        intro: "Dùng theme Floating Garden, hoặc lấy video và ảnh của bạn làm hình nền. Viết bằng Rust, tự tạm dừng khi bạn chơi game hay mở cửa sổ toàn màn hình.",
+      },
+      en: {
+        line1: "Live wallpapers for Windows,",
+        line2: "garden above the clouds.",
+        intro: "Use the Floating Garden theme, or set your own videos and pictures as the wallpaper. Written in Rust. It pauses by itself while you play a game or use a fullscreen window.",
+      },
+      media: [
+        { labelVi: "Ban ngày", labelEn: "Day", src: "media/puwdesk-day.gif" },
+        { labelVi: "Ban đêm", labelEn: "Night", src: "media/puwdesk-night.gif" },
+        { labelVi: "Mưa", labelEn: "Rain", src: "media/puwdesk-rain.gif" },
+        { labelVi: "Bão & Sét", labelEn: "Storm", src: "media/puwdesk-storm.gif" },
+        {
+          labelVi: "Video",
+          labelEn: "Video",
+          srcVi: "media/puwdesk-video-vi.webp",
+          srcEn: "media/puwdesk-video-en.webp",
+          src: "media/puwdesk-video-en.webp",
+        },
+        {
+          labelVi: "Hình nền",
+          labelEn: "Pictures",
+          srcVi: "media/puwdesk-pictures-vi.webp",
+          srcEn: "media/puwdesk-pictures-en.webp",
+          src: "media/puwdesk-pictures-en.webp",
+        },
+        {
+          labelVi: "Theme",
+          labelEn: "Theme",
+          srcVi: "media/puwdesk-theme-vi.webp",
+          srcEn: "media/puwdesk-theme-en.webp",
+          src: "media/puwdesk-theme-en.webp",
+        },
+        {
+          labelVi: "Chung",
+          labelEn: "General",
+          srcVi: "media/puwdesk-general-vi.webp",
+          srcEn: "media/puwdesk-general-en.webp",
+          src: "media/puwdesk-general-en.webp",
+        },
+      ],
+    },
+  ];
+
+  const APPS = ALL_APPS.filter((app) => !app.hidden);
+
+  const dom = {
+    root: document.documentElement,
+    homeLink: document.getElementById("home-link"),
+    langVi: document.getElementById("lang-vi"),
+    langEn: document.getElementById("lang-en"),
+    themeToggle: document.getElementById("theme-toggle"),
+    iconMoon: document.getElementById("icon-moon"),
+    iconSun: document.getElementById("icon-sun"),
+    homeHero: document.getElementById("home-hero"),
+    homeSilk: document.getElementById("home-silk"),
+    homeEyebrow: document.getElementById("home-eyebrow"),
+    homeLine1: document.getElementById("home-line1"),
+    homeLine2: document.getElementById("home-line2"),
+    homeSub1: document.getElementById("home-sub1"),
+    homeSub2: document.getElementById("home-sub2"),
+    heroSplit: document.getElementById("hero-split"),
+    appIconImg: document.getElementById("app-icon-img"),
+    appName: document.getElementById("app-name"),
+    headlineLine1: document.getElementById("headline-line1"),
+    headlineLine2: document.getElementById("headline-line2"),
+    heroIntro: document.getElementById("hero-intro"),
+    btnDownload: document.getElementById("btn-download"),
+    btnDownloadIcon: document.getElementById("btn-download-icon"),
+    btnDownloadLabel: document.getElementById("btn-download-label"),
+    btnGithub: document.getElementById("btn-github"),
+    btnGithubLabel: document.getElementById("btn-github-label"),
+    statStars: document.getElementById("stat-stars"),
+    statStarsLabel: document.getElementById("stat-stars-label"),
+    statDownloadsWrap: document.getElementById("stat-downloads-wrap"),
+    statDownloads: document.getElementById("stat-downloads"),
+    statDownloadsLabel: document.getElementById("stat-downloads-label"),
+    bannerMedia: document.getElementById("banner-media"),
+    bannerTabs: document.getElementById("banner-tabs"),
+    appDock: document.getElementById("app-dock"),
+    footerCopy: document.getElementById("footer-copy"),
+  };
+
+  let activeIndex = 0;
+  let activeMediaIndex = 0;
+  let dockPill = null;
+  let currentLang = safeGetStorage("site_lang") === "en" ? "en" : "vi";
+  let currentTheme = safeGetStorage("site_theme") === "light" ? "light" : "dark";
+
+  function safeGetStorage(key) {
     try {
-      const raw = localStorage.getItem?.(key);
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function formatCount(num) {
+    if (!Number.isFinite(num) || num < 0) return "—";
+    if (num >= 1000) return `${(num / 1000).toFixed(num >= 10000 ? 0 : 1)}K`;
+    return num.toLocaleString("en-US");
+  }
+
+  function applyPalette(app) {
+    const isLight = currentTheme === "light";
+    dom.root.style.setProperty("--accent", isLight ? app.accentLight : app.accentDark);
+    dom.root.style.setProperty("--accent-soft", isLight ? app.softLight : app.softDark);
+    dom.root.style.setProperty("--page-tint", isLight ? app.tintLight : app.tintDark);
+  }
+
+  function applyTheme(theme) {
+    currentTheme = theme;
+    dom.root.dataset.theme = theme;
+    dom.iconMoon.hidden = theme === "light";
+    dom.iconSun.hidden = theme !== "light";
+    applyPalette(APPS[activeIndex]);
+    safeSetStorage("site_theme", theme);
+  }
+
+  function applyLang(lang) {
+    currentLang = lang;
+    dom.root.lang = lang;
+    dom.langVi.classList.toggle("is-active", lang === "vi");
+    dom.langEn.classList.toggle("is-active", lang === "en");
+    dom.langVi.setAttribute("aria-pressed", String(lang === "vi"));
+    dom.langEn.setAttribute("aria-pressed", String(lang === "en"));
+    dom.themeToggle.setAttribute("aria-label", UI_TEXT[lang].themeLabel);
+    safeSetStorage("site_lang", lang);
+    renderApp(null, false);
+  }
+
+  function pickDownloadAsset(assets) {
+    if (!Array.isArray(assets) || assets.length === 0) return null;
+    for (const ext of [".exe", ".msi", ".zip"]) {
+      const match = assets.find(
+        (asset) =>
+          typeof asset.name === "string" &&
+          asset.name.toLowerCase().endsWith(ext) &&
+          typeof asset.browser_download_url === "string"
+      );
+      if (match) return match;
+    }
+    return null;
+  }
+
+  function formatDownloadLabel(version) {
+    const base = UI_TEXT[currentLang].download;
+    return version ? `${base} ${version}` : base;
+  }
+
+  function applyReleaseActions(hasRelease, version, url) {
+    const ui = UI_TEXT[currentLang];
+    if (hasRelease) {
+      dom.btnDownload.className = "btn btn-primary";
+      dom.btnDownload.href = url;
+      dom.btnDownload.removeAttribute("aria-disabled");
+      dom.btnDownloadIcon.style.display = "";
+      dom.btnDownloadLabel.textContent = formatDownloadLabel(version);
+
+      dom.btnGithub.className = "btn btn-secondary";
+      dom.btnGithubLabel.textContent = ui.githubBtn;
+      dom.statDownloadsWrap.hidden = false;
+    } else {
+      dom.btnDownload.className = "btn btn-soon";
+      dom.btnDownload.removeAttribute("href");
+      dom.btnDownload.setAttribute("aria-disabled", "true");
+      dom.btnDownloadIcon.style.display = "none";
+      dom.btnDownloadLabel.textContent = ui.comingSoon;
+
+      dom.btnGithub.className = "btn btn-primary";
+      dom.btnGithubLabel.textContent = ui.sourceBtn;
+      dom.statDownloadsWrap.hidden = true;
+    }
+  }
+
+  const STATS_TTL_MS = 15 * 60 * 1000;
+
+  function readStatsStorage(repo) {
+    try {
+      const raw = window.localStorage.getItem(`site_gh_stats_v1_${repo}`);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.ts !== 'number') return null;
-      if (!allowStale && Date.now() - parsed.ts > ttl) return null;
-      return parsed.data;
-    } catch { return null; }
-  }
-  function writeStoredCache(key, data) {
-    try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch { /* Ignore storage quota errors. */ }
-  }
-  function getFallbackRelease(card) {
-    if (card.dataset.fallbackVersion) return { status: 'manual', version: card.dataset.fallbackVersion };
-    if (card.dataset.fallbackStatus === 'unreleased') return { status: 'unreleased' };
-    return null;
-  }
-  function formatCount(n, compact = true) {
-    if (compact && n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}K`;
-    return String(n);
-  }
-  function buildStatChip(iconClass, text, ariaLabel) {
-    const chip = document.createElement('span');
-    chip.className = 'stat-chip';
-    chip.setAttribute('aria-label', ariaLabel);
-    chip.title = ariaLabel;
-    const icon = document.createElement('span');
-    icon.className = `icon ${iconClass}`;
-    icon.setAttribute('aria-hidden', 'true');
-    chip.appendChild(icon);
-    chip.appendChild(document.createTextNode(text));
-    return chip;
-  }
-  function renderStats(container, stats, verbose) {
-    if (!container) return;
-    const nodes = [];
-    const t = getStrings();
-    if (stats && typeof stats.stars === 'number' && stats.stars > 0) {
-      const n = formatCount(stats.stars, !verbose);
-      nodes.push(buildStatChip('icon-star', verbose ? t.starsText(n) : n, t.starsLabel(stats.stars)));
-    }
-    if (stats && typeof stats.downloads === 'number' && stats.downloads > 0) {
-      const n = formatCount(stats.downloads, !verbose);
-      nodes.push(buildStatChip('icon-dl', verbose ? t.downloadsText(n) : n, t.downloadsLabel(stats.downloads)));
-    }
-    container.replaceChildren(...nodes);
-    container.hidden = nodes.length === 0;
-  }
-  function updateProjectStats(card, patch) {
-    const id = card?.dataset?.project;
-    if (!id) return;
-    const next = { ...(statsCache.get(id) || {}), ...patch };
-    statsCache.set(id, next);
-    if (activeCard === card && dialog.open) {
-      renderStats(document.querySelector('#dialog-stats'), next, true);
-    }
-  }
-  function readCachedTotalDownloads(id) {
-    const v2 = readStoredCache(`erikpuw-dl-v2-${id}`, true);
-    if (v2 && typeof v2.total === 'number') return v2;
-    const legacy = readStoredCache(`erikpuw-dl-${id}`, true);
-    if (typeof legacy === 'number') return { total: legacy };
-    return null;
-  }
-  async function loadTotalDownloads(card) {
-    if (typeof resolveTotalDownloads !== 'function') return;
-    const id = card?.dataset?.project;
-    if (!id) return;
-    const cacheKey = `erikpuw-dl-v2-${id}`;
-    const cached = readCachedTotalDownloads(id);
-    if (cached && typeof cached.total === 'number') {
-      updateProjectStats(card, { downloads: cached.total });
-    }
-    try {
-      const repo = new URL(card.href).pathname.split('/').pop();
-      const result = await resolveTotalDownloads(repo, { withEtag: true, etag: cached?.etag });
-      if (result && result.status === 'ok' && typeof result.total === 'number') {
-        writeStoredCache(cacheKey, { total: result.total, ...(result.etag ? { etag: result.etag } : {}) });
-        updateProjectStats(card, { downloads: result.total });
-      } else if (result && result.status === 'not-modified' && cached && typeof cached.total === 'number') {
-        writeStoredCache(cacheKey, { ...cached, ...(result.etag ? { etag: result.etag } : {}) });
-      } else if (typeof result === 'number') {
-        writeStoredCache(cacheKey, { total: result });
-        updateProjectStats(card, { downloads: result });
+      if (!parsed || typeof parsed.ts !== "number" || Date.now() - parsed.ts > STATS_TTL_MS) {
+        return null;
       }
-    } catch { /* Keep cached download count when full list is unavailable. */ }
-  }
-  function getCachedRelease(id) {
-    const inMemory = releaseCache.get(id);
-    if (inMemory && inMemory.status !== 'unavailable') return inMemory;
-    const stored = readStoredCache(`erikpuw-rel-${id}`, true);
-    return (stored && stored.status !== 'unavailable') ? stored : null;
-  }
-  function renderCardVersion(card, release) {
-    const badge = card.querySelector('.card-version');
-    if (!badge) return;
-    const id = card.dataset.project;
-    const effective = (release && release.status !== 'unavailable')
-      ? release
-      : (getCachedRelease(id) || getFallbackRelease(card));
-    if (!effective) return;
-    if (effective.version) {
-      badge.textContent = effective.version;
-      badge.dataset.state = 'released';
-      badge.hidden = false;
-    } else if (effective.status === 'unreleased') {
-      badge.textContent = getStrings().comingSoon;
-      badge.dataset.state = 'unreleased';
-      badge.hidden = false;
-    }
-  }
-  async function loadCardVersion(card) {
-    const id = card.dataset.project;
-    if (!id) return;
-    if (releaseCache.has(id)) {
-      renderCardVersion(card, releaseCache.get(id));
-      return;
-    }
-    const cachedTotal = readCachedTotalDownloads(id);
-    if (cachedTotal && typeof cachedTotal.total === 'number' && cachedTotal.total > 0) {
-      updateProjectStats(card, { downloads: cachedTotal.total });
-    }
-    const cached = getCachedRelease(id);
-    if (cached) {
-      renderCardVersion(card, cached);
-      if (typeof cached.downloads === 'number' && cached.downloads > 0 && !statsCache.get(id)?.downloads) {
-        updateProjectStats(card, { downloads: cached.downloads });
-      }
-      if (cached.status !== 'unreleased') loadTotalDownloads(card);
-    }
-    releaseCache.set(id, cached || null);
-    try {
-      const repo = new URL(card.href).pathname.split('/').pop();
-      const release = await resolveLatestRelease(repo, cached?.etag ? { etag: cached.etag } : undefined);
-      if (release?.status === 'not-modified' && cached) {
-        const refreshed = { ...cached, ...(release.etag ? { etag: release.etag } : {}) };
-        releaseCache.set(id, refreshed);
-        writeStoredCache(`erikpuw-rel-${id}`, refreshed);
-        renderCardVersion(card, refreshed);
-      } else if (release && release.status !== 'unavailable' && release.status !== 'not-modified') {
-        releaseCache.set(id, release);
-        writeStoredCache(`erikpuw-rel-${id}`, release);
-        renderCardVersion(card, release);
-        if (typeof release.downloads === 'number' && release.downloads > 0 && !statsCache.get(id)?.downloads) {
-          updateProjectStats(card, { downloads: release.downloads });
-        }
-        if (release.status !== 'unreleased' && (!cached || cached.status === 'unreleased')) {
-          loadTotalDownloads(card);
-        }
-      } else {
-        if (!cached) releaseCache.delete(id);
-        renderCardVersion(card, cached || null);
-      }
+      return parsed.data || null;
     } catch {
-      if (!cached) releaseCache.delete(id);
-      renderCardVersion(card, cached || null);
+      return null;
     }
   }
-  function syncLang() {
-    const lang = getLang();
-    const t = copy[lang];
-    root.lang = lang;
-    root.dataset.lang = lang;
-    if (typeof document.title === 'string') document.title = t.title;
-    const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta) descMeta.content = t.metaDescription;
-    setText('.skip-link', t.skipLink);
-    setAttr('.wordmark', 'aria-label', t.wordmarkLabel);
-    setAttr('.nav-glass', 'aria-label', t.navLabel);
-    if (langButton) {
-      langButton.setAttribute('aria-label', t.switchLang);
-      langButton.title = t.switchLang;
-      langButton.setAttribute('aria-pressed', String(lang === 'en'));
-    }
-    setText('.eyebrow', t.eyebrow);
-    setText('#hero-title', t.heroTitle);
-    setText('#hero-desc-main', t.heroDescription);
-    setText('#hero-desc-origin', t.heroOrigin);
-    setText('#projects-title', t.projectsTitle);
-    setText('#footer-copy', t.footerCopy);
-    setAttr('#project-filters', 'aria-label', t.filterLabel);
-    for (const key of filterIds) setText(`#filter-${key}`, t.filters[key]);
-    setAttr('#dialog-close', 'aria-label', t.dialogClose);
-    setText('#dialog-repo-label', t.viewGithub);
-    projectCards.forEach(card => {
-      const info = t.projects[card.dataset.project];
-      if (!info) return;
-      const cat = card.querySelector('.project-category');
-      const desc = card.querySelector('p');
-      if (cat) cat.textContent = info.category;
-      if (desc) desc.textContent = info.description;
-      renderCardVersion(card, releaseCache.get(card.dataset.project));
-    });
-    syncTheme();
-    syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
-    if (activeCard && dialog.open) {
-      document.querySelector('#dialog-description').textContent = activeCard.querySelector('p').textContent;
-      document.querySelector('#dialog-category').textContent = activeCard.querySelector('.project-category').textContent;
-      renderStats(document.querySelector('#dialog-stats'), statsCache.get(activeCard.dataset.project), true);
-      const details = buildProjectDetails(activeCard.dataset.project);
-      if (details) document.querySelector('#dialog-details').replaceChildren(...details);
-      updateDownload(activeCard);
-    }
-  }
-  function syncIndicator(container, indicator, activeBtn) {
-    if (!container || !indicator || !activeBtn) return;
-    if (typeof activeBtn.offsetLeft !== 'number' || typeof activeBtn.offsetWidth !== 'number' || activeBtn.offsetWidth <= 0) return;
-    indicator.style.width = `${activeBtn.offsetWidth}px`;
-    indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
-    container.classList.add('has-indicator');
-  }
-  function applyFilter(next, { animate = true } = {}) {
-    const canFlip = animate && !reducedMotion.matches && projectCards.every(c => typeof c.getBoundingClientRect === 'function' && typeof c.animate === 'function');
-    const beforeRects = new Map();
-    if (canFlip) {
-      for (const card of projectCards) {
-        if (!card.hidden) beforeRects.set(card, card.getBoundingClientRect());
-      }
-    }
-    activeFilter = filterIds.includes(next) ? next : 'all';
-    let visible = 0;
-    projectCards.forEach(card => {
-      const match = activeFilter === 'all' || card.dataset.group === activeFilter;
-      card.hidden = !match;
-      if (match) visible += 1;
-    });
-    if (projectGrid) {
-      if (activeFilter === 'all') {
-        delete projectGrid.dataset.filtered;
-        delete projectGrid.dataset.count;
-      } else {
-        projectGrid.dataset.filtered = 'true';
-        projectGrid.dataset.count = String(visible);
-      }
-    }
-    for (const key of filterIds) {
-      const btn = document.querySelector(`#filter-${key}`);
-      if (btn) btn.setAttribute('aria-pressed', String(key === activeFilter));
-    }
-    if (projectsCount) projectsCount.textContent = String(visible);
-    const activeBtn = document.querySelector(`#filter-${activeFilter}`);
-    syncIndicator(filterBar, filterIndicator, activeBtn);
-    if (animate && typeof activeBtn?.scrollIntoView === 'function') {
-      activeBtn.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
-    }
-    if (canFlip) {
-      let enterIndex = 0;
-      for (const card of projectCards) {
-        if (card.hidden) continue;
-        const prev = beforeRects.get(card);
-        if (prev) {
-          const curr = card.getBoundingClientRect();
-          const dx = prev.left - curr.left;
-          const dy = prev.top - curr.top;
-          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-            card.animate(
-              [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }],
-              { duration: 360, easing: easeOut }
-            );
-          }
-        } else {
-          card.animate(
-            [{ opacity: 0, transform: 'translateY(16px) scale(0.96)' }, { opacity: 1, transform: 'translateY(0px) scale(1)' }],
-            { duration: 340, delay: enterIndex * 45, easing: easeSpring, fill: 'backwards' }
-          );
-          enterIndex += 1;
-        }
-      }
-    }
-  }
-  if (filterBar) {
-    filterBar.hidden = false;
-    for (const key of filterIds) {
-      const btn = document.querySelector(`#filter-${key}`);
-      if (btn) btn.addEventListener('click', () => applyFilter(key));
-    }
-  }
-  themeButton.hidden = false;
-  if (langButton) {
-    langButton.hidden = false;
-    langButton.addEventListener('click', () => {
-      root.dataset.lang = getLang() === 'en' ? 'vi' : 'en';
-      try { localStorage.setItem('erikpuw-lang', root.dataset.lang); } catch { /* Language toggle still works without storage. */ }
-      syncLang();
-      if (!reducedMotion.matches && typeof mainEl?.animate === 'function') {
-        mainEl.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 180, easing: easeOut });
-      }
-    });
-  }
-  syncLang();
-  applyFilter('all', { animate: false });
-  themeButton.addEventListener('click', () => {
-    if (!reducedMotion.matches) {
-      root.classList.add('theme-transitioning');
-      if (typeof setTimeout === 'function') {
-        setTimeout(() => root.classList.remove('theme-transitioning'), 320);
-      }
-    }
-    const dark = root.dataset.theme !== 'light';
-    root.dataset.theme = dark ? 'light' : 'dark';
-    try { localStorage.setItem('erikpuw-theme', root.dataset.theme); } catch { /* Theme changes still work without storage. */ }
-    syncTheme();
-  });
-  if (typeof addEventListener === 'function') {
-    addEventListener('resize', () => {
-      syncIndicator(filterBar, filterIndicator, document.querySelector(`#filter-${activeFilter}`));
-    }, { passive: true });
-  }
-  function getProjectArtwork(card, priority) {
-    const id = card.dataset.project;
-    const cached = artworkCache.get(id);
-    if (cached) {
-      if (priority === 'high') cached.fetchPriority = 'high';
-      return cached;
-    }
-    const art = document.createElement('img');
-    art.alt = '';
-    art.width = 800;
-    art.height = 1000;
-    art.decoding = 'async';
-    art.fetchPriority = priority;
-    art.src = `assets/detail-${id}.webp`;
-    artworkCache.set(id, art);
-    if (typeof art.decode === 'function') {
-      art.decode().catch(() => {
-        if (artworkCache.get(id) === art) artworkCache.delete(id);
-      });
-    }
-    return art;
-  }
-  if (typeof IntersectionObserver === 'function') {
-    const imageObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        getProjectArtwork(entry.target, 'low');
-        loadCardVersion(entry.target);
-        imageObserver.unobserve(entry.target);
-      }
-    }, { rootMargin: '240px 0px' });
-    projectCards.forEach(card => imageObserver.observe(card));
-  }
-  projectCards.forEach(card => {
-    for (const type of ['pointerenter', 'pointerdown', 'focusin']) {
-      card.addEventListener(type, () => {
-        reveals.get(card)?.finish();
-        getProjectArtwork(card, 'high');
-      });
-    }
-    card.addEventListener('pointermove', event => {
-      if (reducedMotion.matches || !finePointer.matches || typeof card.getBoundingClientRect !== 'function') return;
-      const rect = card.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      card.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
-      card.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
-    });
-  });
-  if (!reducedMotion.matches && typeof IntersectionObserver === 'function' && projectCards.every(card => typeof card.animate === 'function')) {
-    const pending = new Set(projectCards);
-    revealObserver = new IntersectionObserver(entries => {
-      let delay = 0;
-      for (const entry of entries) {
-        const card = entry.target;
-        if (!entry.isIntersecting || !pending.delete(card)) continue;
-        revealObserver.unobserve(card);
-        if (reducedMotion.matches || card.matches(':focus-visible') || card.matches(':hover')) continue;
-        const animation = card.animate(
-          [{ opacity: 0, transform: 'translateY(22px) scale(0.97)' }, { opacity: 1, transform: 'translateY(0px) scale(1)' }],
-          { duration: 480, delay, easing: easeSpring, fill: 'backwards' }
-        );
-        delay += 60;
-        reveals.set(card, animation);
-        animation.finished.catch(() => {}).finally(() => {
-          if (reveals.get(card) === animation) reveals.delete(card);
-          animation.cancel();
-        });
-      }
-      if (!pending.size) revealObserver.disconnect();
-    }, { threshold: .15 });
-    projectCards.forEach(card => {
-      revealObserver.observe(card);
-    });
-  }
-  reducedMotion.addEventListener('change', () => {
-    if (!reducedMotion.matches) return;
-    revealObserver?.disconnect();
-    reveals.forEach(animation => animation.finish());
-    dialogAnimation?.finish();
-  });
-  // Keep ordinary repository links working on browsers without native dialogs.
-  if (typeof dialog.showModal !== 'function') return;
 
-  // Slide-over drawer on desktop and bottom sheet on mobile.
-  function animateDialog(update, direction) {
-    const current = dialog.open ? getComputedStyle(dialog) : null;
-    const offscreen = mobileSheetQuery.matches ? 'translateY(100%)' : 'translateX(100%)';
-    const from = direction === 'open'
-      ? { transform: offscreen }
-      : {
-          transform: current?.transform && current.transform !== 'none' ? current.transform : 'translate3d(0, 0, 0)',
-        };
-    dialogAnimation?.cancel();
-    dialogAnimation = null;
-    if (direction === 'close') dialog.dataset.closing = 'true';
-    else delete dialog.dataset.closing;
-    if (reducedMotion.matches || typeof dialog.animate !== 'function') {
-      dialog.dataset.motion = 'instant';
-      update();
-      return Promise.resolve();
+  function writeStatsStorage(repo, data) {
+    try {
+      window.localStorage.setItem(
+        `site_gh_stats_v1_${repo}`,
+        JSON.stringify({ ts: Date.now(), data })
+      );
+    } catch {
+      // Ignore storage errors
     }
-    dialog.dataset.motion = 'detail';
-    const entering = direction === 'open';
-    if (entering) {
-      update();
-      const content = document.querySelector('.dialog-content');
-      if (content && Array.isArray(content.children)) {
-        content.children.forEach((child, idx) => {
-          if (typeof child?.animate === 'function') {
-            child.animate(
-              [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0px)' }],
-              { duration: 260, delay: 70 + idx * 30, easing: easeSpring, fill: 'backwards' }
-            );
-          }
-        });
-      }
-    }
-    const to = entering ? { transform: 'translate3d(0, 0, 0)' } : { transform: offscreen };
-    const animation = dialog.animate([from, to], {
-      duration: entering ? detailDuration : dismissDuration,
-      easing: entering ? detailEase : dismissEase, fill: 'both',
-    });
-    dialogAnimation = animation;
-    return animation.finished.catch(() => {}).then(() => {
-      if (dialogAnimation !== animation) return;
-      if (!entering) update();
-      dialogAnimation = null;
-      animation.cancel();
-    });
   }
-  function applyDownloadState(card, effective) {
-    const id = card.dataset.project;
-    const download = document.querySelector('#dialog-download');
-    const label = document.querySelector('#dialog-download-label');
-    const status = document.querySelector('#dialog-download-status');
-    syncUnreleasedNote(effective);
-    const current = getStrings();
-    download.removeAttribute('aria-busy');
-    if (effective.status === 'unreleased') {
-      download.setAttribute('aria-disabled', 'true');
-      download.setAttribute('tabindex', '-1');
-      download.removeAttribute('href');
-      download.removeAttribute('title');
-      label.textContent = current.downloadWin;
-      const info = current.projects[id];
-      status.textContent = getLang() === 'en'
-        ? (info?.unreleased || current.unreleasedDefault)
-        : (card.dataset.unreleasedMessage || info?.unreleased || current.unreleasedDefault);
+
+  async function fetchAllReleases(repo, headers) {
+    const all = [];
+    for (let page = 1; page <= 5; page += 1) {
+      const res = await fetch(
+        `https://api.github.com/repos/${OWNER}/${repo}/releases?per_page=100&page=${page}`,
+        { headers }
+      );
+      if (!res.ok) break;
+      const batch = await res.json();
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      all.push(...batch);
+      if (batch.length < 100) break;
+    }
+    return all;
+  }
+
+  async function hydrateGitHubStats(app, targetIndex) {
+    const fallbackUrl = `https://github.com/${OWNER}/${app.repo}/releases/latest`;
+    let info = STATS_CACHE.get(app.repo) || readStatsStorage(app.repo);
+
+    if (!info) {
+      info = {
+        hasRelease: Boolean(app.hasRelease),
+        version: app.version || "",
+        url: fallbackUrl,
+        stars: null,
+        downloads: null,
+      };
+      try {
+        const headers = { Accept: "application/vnd.github+json" };
+        const [repoRes, allReleases] = await Promise.all([
+          fetch(`https://api.github.com/repos/${OWNER}/${app.repo}`, { headers }),
+          fetchAllReleases(app.repo, headers),
+        ]);
+
+        if (repoRes.ok) {
+          const repoData = await repoRes.json();
+          if (Number.isFinite(repoData.stargazers_count)) {
+            info.stars = repoData.stargazers_count;
+          }
+        }
+
+        const published = allReleases.filter((rel) => rel && !rel.draft);
+        if (published.length > 0) {
+          info.hasRelease = true;
+          const latest = published.find((rel) => !rel.prerelease) || published[0];
+          if (typeof latest.tag_name === "string" && latest.tag_name.trim()) {
+            info.version = latest.tag_name.trim();
+          }
+          const asset = pickDownloadAsset(latest.assets);
+          info.url = asset ? asset.browser_download_url : latest.html_url || fallbackUrl;
+
+          let totalDownloads = 0;
+          for (const rel of published) {
+            if (!Array.isArray(rel.assets)) continue;
+            for (const a of rel.assets) {
+              if (Number.isFinite(a.download_count)) {
+                totalDownloads += a.download_count;
+              }
+            }
+          }
+          info.downloads = totalDownloads;
+          writeStatsStorage(app.repo, info);
+        } else {
+          info.hasRelease = false;
+        }
+      } catch {
+        // Giữ fallback an toàn
+      }
+      STATS_CACHE.set(app.repo, info);
+    } else {
+      STATS_CACHE.set(app.repo, info);
+    }
+
+    if (activeIndex !== targetIndex) return;
+    applyReleaseActions(info.hasRelease, info.version, info.url);
+    dom.statStars.textContent = info.stars === null ? "—" : formatCount(info.stars);
+    dom.statDownloads.textContent = info.downloads === null ? "—" : formatCount(info.downloads);
+  }
+
+  function renderBannerTabs(app) {
+    if (app.media.length <= 1) {
+      dom.bannerTabs.hidden = true;
+      dom.bannerTabs.innerHTML = "";
       return;
     }
-    download.href = effective.url || `${card.href}/releases/latest`;
-    label.textContent = effective.status === 'download' ? current.downloadWin : current.viewReleases;
-    if (effective.status === 'download') {
-      status.textContent = `${effective.version} · ${effective.filename}`;
-      download.title = `${effective.version} — ${effective.filename}`;
-    } else if (effective.status === 'manual') {
-      status.textContent = current.manualRelease(effective.version);
-      download.removeAttribute('title');
-    } else {
-      status.textContent = current.unavailableRelease;
-      download.removeAttribute('title');
-    }
-    download.removeAttribute('aria-disabled');
-    download.removeAttribute('tabindex');
-  }
-  async function updateDownload(card) {
-    const request = ++downloadRequest;
-    const t = getStrings();
-    const download = document.querySelector('#dialog-download');
-    const label = document.querySelector('#dialog-download-label');
-    const status = document.querySelector('#dialog-download-status');
-    const repo = new URL(card.href).pathname.split('/').pop();
-    const id = card.dataset.project;
-    const cached = getCachedRelease(id);
-    if (cached && (cached.status === 'download' || cached.status === 'manual')) {
-      applyDownloadState(card, cached);
-    } else {
-      download.setAttribute('aria-disabled', 'true');
-      download.setAttribute('aria-busy', 'true');
-      download.setAttribute('tabindex', '-1');
-      download.removeAttribute('href');
-      download.removeAttribute('title');
-      label.textContent = t.downloadWin;
-      status.textContent = t.checkingRelease;
-    }
-    if (!cached || cached.status !== 'unreleased') loadTotalDownloads(card);
-    const release = await resolveLatestRelease(repo, cached?.etag ? { etag: cached.etag } : undefined);
-    let effective = release;
-    if (release?.status === 'not-modified' && cached) {
-      effective = { ...cached, ...(release.etag ? { etag: release.etag } : {}) };
-      releaseCache.set(id, effective);
-      writeStoredCache(`erikpuw-rel-${id}`, effective);
-    } else if (release && release.status !== 'unavailable' && release.status !== 'not-modified') {
-      releaseCache.set(id, release);
-      writeStoredCache(`erikpuw-rel-${id}`, release);
-      if (typeof release.downloads === 'number' && release.downloads > 0 && !statsCache.get(id)?.downloads) {
-        updateProjectStats(card, { downloads: release.downloads });
-      }
-      if (release.status !== 'unreleased' && cached?.status === 'unreleased') loadTotalDownloads(card);
-    } else if (cached) {
-      effective = cached;
-    }
-    renderCardVersion(card, effective);
-    if (activeCard !== card || request !== downloadRequest) return;
-    applyDownloadState(card, effective);
-  }
-  function openProject(card) {
-    const details = buildProjectDetails(card.dataset.project);
-    if (activeCard && !dialog.open) activeCard = null;
-    if (activeCard || !details) return;
-    activeCard = card;
-    document.querySelector('#dialog-title').textContent = card.querySelector('h3').textContent;
-    document.querySelector('#dialog-description').textContent = card.querySelector('p').textContent;
-    document.querySelector('#dialog-category').textContent = card.querySelector('.project-category').textContent;
-    const dialogLangs = document.querySelector('#dialog-langs');
-    renderLangChips(dialogLangs, (card.dataset.langs || '').split(',').map(s => s.trim()).filter(Boolean));
-    renderStats(document.querySelector('#dialog-stats'), statsCache.get(card.dataset.project), true);
-    document.querySelector('#dialog-repository').href = card.href;
-    const dialogArt = document.querySelector('#dialog-art');
-    if (autoProjects.has(card.dataset.project)) {
-      dialogArt.classList.add('dialog-art-auto');
-      const mark = document.createElement('span');
-      mark.className = 'icon icon-github';
-      mark.setAttribute('aria-hidden', 'true');
-      dialogArt.replaceChildren(mark);
-    } else {
-      dialogArt.classList.remove('dialog-art-auto');
-      const art = getProjectArtwork(card, 'high');
-      dialogArt.replaceChildren(art);
-    }
-    document.querySelector('#dialog-details').replaceChildren(...details);
-    updateDownload(card);
-    animateDialog(() => {
-      dialog.showModal();
-      root.classList.add('dialog-open');
-    }, 'open');
-  }
-  function closeProject() {
-    if (!dialog.open || !activeCard) return;
-    if (dialog.dataset.closing) return;
-    const card = activeCard;
-    animateDialog(() => {
-      dialog.close();
-      root.classList.remove('dialog-open');
-      activeCard = null;
-      card.focus({ preventScroll: true });
-    }, 'close');
-  }
-  function bindCardInteractions(card) {
-    card.addEventListener('click', event => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      openProject(card);
+
+    dom.bannerTabs.hidden = false;
+    dom.bannerTabs.innerHTML = "";
+    app.media.forEach((item, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "banner-tab";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(i === activeMediaIndex));
+      btn.textContent = currentLang === "vi" ? item.labelVi : item.labelEn;
+      btn.addEventListener("click", () => selectMedia(i));
+      dom.bannerTabs.appendChild(btn);
     });
-    card.setAttribute('aria-haspopup', 'dialog');
   }
-  projectCards.forEach(bindCardInteractions);
-  const langMeta = {
-    rust: { label: 'Rust', icon: 'rust' },
-    python: { label: 'Python', icon: 'python' },
-    dart: { label: 'Dart', icon: 'dart' },
-    typescript: { label: 'TypeScript', icon: 'ts' },
-    slint: { label: 'Slint', icon: 'slint' },
-    cpp: { label: 'C++', icon: 'cpp' },
-    'c++': { label: 'C++', icon: 'cpp' },
-  };
-  function renderLangChips(container, langs) {
-    if (!container) return;
-    const nodes = [];
-    for (const raw of langs) {
-      const key = raw.toLowerCase();
-      const meta = langMeta[key];
-      const chip = document.createElement('span');
-      chip.className = 'lang-chip';
-      if (meta?.icon) {
-        const icon = document.createElement('span');
-        icon.className = `lang-icon icon-lang-${meta.icon}`;
-        icon.setAttribute('aria-hidden', 'true');
-        chip.appendChild(icon);
-      }
-      chip.appendChild(document.createTextNode(meta?.label || raw));
-      nodes.push(chip);
+
+  function getMediaSrc(item) {
+    if (!item) return "";
+    return (currentLang === "vi" ? item.srcVi : item.srcEn) || item.src || "";
+  }
+
+  function selectMedia(mediaIdx) {
+    const app = APPS[activeIndex];
+    if (mediaIdx === activeMediaIndex || !app.media[mediaIdx]) return;
+    activeMediaIndex = mediaIdx;
+    const item = app.media[mediaIdx];
+
+    dom.bannerMedia.classList.add("is-fading");
+    window.setTimeout(() => {
+      dom.bannerMedia.src = getMediaSrc(item);
+      dom.bannerMedia.alt = `${app.name} — ${currentLang === "vi" ? item.labelVi : item.labelEn}`;
+      dom.bannerMedia.classList.remove("is-fading");
+    }, 90);
+
+    const tabs = dom.bannerTabs.querySelectorAll(".banner-tab");
+    tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(i === mediaIdx)));
+  }
+
+  function moveDockPill(animate = true) {
+    if (!dockPill) return;
+    const activeBtn = dom.appDock.querySelector('.dock-item[aria-selected="true"]');
+    if (!activeBtn) return;
+
+    if (!animate) {
+      dockPill.classList.add("no-anim");
     }
-    container.replaceChildren(...nodes);
-  }
-  function inferRepoGroup(repo) {
-    const text = `${repo.name} ${repo.description || ''} ${(repo.topics || []).join(' ')}`.toLowerCase();
-    if (/\b(ai|llm|voice|assistant|jarvis|chat)\b/.test(text)) return 'ai';
-    if (/\b(music|player|audio|video|media|game)\b/.test(text)) return 'entertainment';
-    if (/\b(taskbar|notch|desktop|wallpaper|bar|theme|dock|custom)\b/.test(text)) return 'custom';
-    return 'tools';
-  }
-  function createAutoProjectCard(repo) {
-    const slug = repo.name.toLowerCase();
-    const group = inferRepoGroup(repo);
-    autoProjects.set(slug, { name: repo.name, description: repo.description || '', group });
-    const card = document.createElement('a');
-    card.className = 'project-card project-auto';
-    card.dataset.project = slug;
-    card.dataset.group = group;
-    if (repo.language) card.dataset.langs = repo.language.toLowerCase();
-    card.href = repo.html_url;
-    card.target = '_blank';
-    card.rel = 'noopener noreferrer';
-    const art = document.createElement('div');
-    art.className = 'project-art';
-    art.setAttribute('aria-hidden', 'true');
-    const cat = document.createElement('span');
-    cat.className = 'project-category';
-    cat.textContent = getStrings().filters[group];
-    art.appendChild(cat);
-    const copyWrap = document.createElement('div');
-    copyWrap.className = 'project-copy';
-    const titleRow = document.createElement('div');
-    titleRow.className = 'card-title-row';
-    const iconBox = document.createElement('span');
-    iconBox.className = 'card-icon-box';
-    iconBox.setAttribute('aria-hidden', 'true');
-    const mark = document.createElement('span');
-    mark.className = 'project-mark icon icon-github';
-    iconBox.appendChild(mark);
-    const h3 = document.createElement('h3');
-    h3.textContent = repo.name;
-    titleRow.append(iconBox, h3);
-    const p = document.createElement('p');
-    p.textContent = repo.description || getStrings().autoProjectFallback;
-    const foot = document.createElement('span');
-    foot.className = 'card-foot';
-    const version = document.createElement('span');
-    version.className = 'card-version';
-    version.hidden = true;
-    const arrow = document.createElement('span');
-    arrow.className = 'card-arrow';
-    arrow.setAttribute('aria-hidden', 'true');
-    const arrowIcon = document.createElement('span');
-    arrowIcon.className = 'icon icon-arrow-right';
-    arrow.appendChild(arrowIcon);
-    foot.append(version, arrow);
-    copyWrap.append(titleRow, p, foot);
-    card.append(art, copyWrap);
-    return card;
-  }
-  async function discoverNewRepos() {
-    if (typeof fetch !== 'function' || !projectGrid) return;
-    const known = new Set(['erikpuw', 'erikpuw.github.io', ...projectCards.map(c => {
-      try { return new URL(c.href).pathname.split('/').pop().toLowerCase(); } catch { return ''; }
-    })]);
-    const cachedRepos = readStoredCache('erikpuw-repos-v1', false, REPOS_CACHE_TTL);
-    const controller = !cachedRepos && typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
-    try {
-      let repos = cachedRepos;
-      if (!repos) {
-        const res = await fetch('https://api.github.com/users/erikpuw/repos?sort=updated&per_page=30', {
-          headers: { Accept: 'application/vnd.github+json' },
-          signal: controller?.signal,
-        });
-        if (!res.ok) return;
-        repos = await res.json();
-        if (Array.isArray(repos)) writeStoredCache('erikpuw-repos-v1', repos);
-      }
-      if (!Array.isArray(repos)) return;
-      const bySlug = new Map();
-      for (const c of projectCards) {
-        try { bySlug.set(new URL(c.href).pathname.split('/').pop().toLowerCase(), c); } catch { /* ignore */ }
-      }
-      let added = false;
-      for (const repo of repos) {
-        if (!repo || typeof repo.name !== 'string') continue;
-        const slug = repo.name.toLowerCase();
-        const existingCard = bySlug.get(slug);
-        if (existingCard) {
-          if (typeof repo.stargazers_count === 'number' && repo.stargazers_count > 0) {
-            updateProjectStats(existingCard, { stars: repo.stargazers_count });
-          }
-          continue;
-        }
-        if (repo.fork || repo.archived || repo.disabled) continue;
-        if (known.has(slug)) continue;
-        if (typeof repo.html_url !== 'string' || !repo.html_url.startsWith('https://github.com/erikpuw/')) continue;
-        known.add(slug);
-        const card = createAutoProjectCard(repo);
-        projectGrid.appendChild(card);
-        projectCards.push(card);
-        bySlug.set(slug, card);
-        bindCardInteractions(card);
-        if (typeof repo.stargazers_count === 'number' && repo.stargazers_count > 0) {
-          updateProjectStats(card, { stars: repo.stargazers_count });
-        }
-        loadCardVersion(card);
-        added = true;
-      }
-      if (added) applyFilter(activeFilter);
-    } catch { /* Keep curated projects unaffected when GitHub API is unreachable. */ } finally {
-      if (timer) clearTimeout(timer);
+    dockPill.style.width = `${activeBtn.offsetWidth}px`;
+    dockPill.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+
+    if (!animate) {
+      void dockPill.offsetWidth;
+      requestAnimationFrame(() => {
+        if (dockPill) dockPill.classList.remove("no-anim");
+      });
     }
   }
-  discoverNewRepos();
-  closeButton.addEventListener('click', closeProject);
-  dialog.addEventListener('close', () => {
-    root.classList.remove('dialog-open');
-    delete dialog.dataset.closing;
-    activeCard = null;
+
+  function renderDock() {
+    dom.appDock.innerHTML = "";
+    dockPill = document.createElement("span");
+    dockPill.className = "dock-pill no-anim";
+    dockPill.setAttribute("aria-hidden", "true");
+    dom.appDock.appendChild(dockPill);
+
+    APPS.forEach((app, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dock-item";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(index === activeIndex));
+      btn.setAttribute("aria-controls", "stage-wrap");
+      btn.setAttribute("tabindex", index === activeIndex ? "0" : "-1");
+      btn.innerHTML = app.isHome
+        ? `${HOME_SVG}<span class="dock-label">${app.dockLabel}</span>`
+        : `<img class="dock-icon" src="${app.icon}" alt=""><span class="dock-label">${app.dockLabel}</span>`;
+      btn.addEventListener("click", () => selectApp(index));
+      dom.appDock.appendChild(btn);
+    });
+    dom.appDock.addEventListener(
+      "wheel",
+      (event) => {
+        if (dom.appDock.scrollWidth <= dom.appDock.clientWidth) return;
+        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+          event.preventDefault();
+          dom.appDock.scrollLeft += event.deltaY;
+        }
+      },
+      { passive: false }
+    );
+  }
+
+  function replaySlide(el, direction) {
+    el.classList.remove("slide-next", "slide-prev");
+    if (!direction) return;
+    void el.offsetWidth;
+    el.classList.add(direction === "prev" ? "slide-prev" : "slide-next");
+  }
+
+  function createHomeSilk(canvas) {
+    const noop = { start() {}, stop() {}, pause() {}, resize() {} };
+    if (!canvas) return noop;
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+    if (!gl) return noop;
+
+    const VS = `#version 300 es
+precision highp float;
+in vec2 aUv;
+uniform float uPhase;
+uniform float uSeed;
+uniform float uYOffset;
+uniform float uWidth;
+uniform float uTilt;
+uniform float uAspect;
+out vec2 vUv;
+out vec3 vNormal;
+out vec3 vWorldPos;
+
+vec3 evalSilk(vec2 uv) {
+  float x = (uv.x - 0.5) * 9.6;
+  float v = uv.y - 0.5;
+  float t = uPhase + uSeed;
+
+  float spineY =
+    0.34 * sin(x * 0.92 - t) +
+    0.16 * sin(x * 1.65 + t * 2.0 + uSeed * 0.7) +
+    0.07 * cos(x * 2.4 - t);
+
+  float twist =
+    0.64 * sin(x * 0.85 - t + uSeed * 1.3) +
+    0.32 * cos(x * 1.45 + t);
+
+  float localY = v * uWidth * cos(twist) + 0.11 * sin(v * 5.0 + x * 1.5 - t);
+  float localZ = v * uWidth * sin(twist) + 0.28 * cos(x * 1.15 - t + v * 2.4);
+
+  float y = uYOffset + spineY + x * uTilt + localY;
+  float z = -0.35 + localZ + 0.18 * sin(x * 0.8 + t);
+  return vec3(x, y, z);
+}
+
+void main() {
+  vUv = aUv;
+  vec3 p = evalSilk(aUv);
+  float eps = 0.004;
+  vec3 px = evalSilk(aUv + vec2(eps, 0.0));
+  vec3 py = evalSilk(aUv + vec2(0.0, eps));
+  vNormal = normalize(cross(px - p, py - p));
+  vWorldPos = p;
+
+  vec3 camPos = vec3(0.0, 0.0, 2.55);
+  vec3 rel = p - camPos;
+  float coverScale = max(1.0, uAspect / (16.0 / 9.0));
+  float f = 1.85 * coverScale;
+  float z = max(0.25, -rel.z);
+  gl_Position = vec4((rel.x * f) / (z * uAspect), (rel.y * f) / z, (z - 0.25) / 6.0 - 0.5, 1.0);
+}`;
+
+    const FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+in vec3 vNormal;
+in vec3 vWorldPos;
+uniform float uOpacity;
+uniform float uShade;
+out vec4 fragColor;
+
+void main() {
+  vec3 N = normalize(gl_FrontFacing ? vNormal : -vNormal);
+  vec3 V = normalize(vec3(0.0, 0.0, 2.55) - vWorldPos);
+
+  vec3 L1 = normalize(vec3(-0.35, 0.85, 0.65));
+  vec3 L2 = normalize(vec3(0.75, -0.55, 0.45));
+  vec3 H1 = normalize(L1 + V);
+  vec3 H2 = normalize(L2 + V);
+
+  float ndv = clamp(dot(N, V), 0.0, 1.0);
+  float fresnel = pow(1.0 - ndv, 2.35);
+
+  float diff1 = max(dot(N, L1), 0.0);
+  float diff2 = max(dot(N, L2), 0.0);
+  float spec1 = pow(max(dot(N, H1), 0.0), 42.0);
+  float spec2 = pow(max(dot(N, H2), 0.0), 18.0);
+
+  float edge = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+  float rimEdge = pow(max(0.0, 1.0 - min(vUv.y, 1.0 - vUv.y) * 9.0), 2.0);
+
+  float lum =
+    0.025 * uShade +
+    (diff1 * 0.42 + diff2 * 0.14) * uShade +
+    fresnel * 0.88 +
+    spec1 * 0.92 +
+    spec2 * 0.28 +
+    rimEdge * 0.52;
+
+  vec3 col = vec3(lum * 0.97, lum * 0.99, lum * 1.04);
+  col = pow(clamp(col, 0.0, 1.0), vec3(0.92));
+
+  float alpha = uOpacity * edge;
+  fragColor = vec4(col, alpha);
+}`;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        gl.deleteShader(s);
+        return null;
+      }
+      return s;
+    }
+
+    const vs = compile(gl.VERTEX_SHADER, VS);
+    const fs = compile(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return noop;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return noop;
+    gl.useProgram(prog);
+
+    const NX = 160;
+    const NY = 40;
+    const verts = [];
+    const indices = [];
+    for (let j = 0; j <= NY; j += 1) {
+      for (let i = 0; i <= NX; i += 1) {
+        verts.push(i / NX, j / NY);
+      }
+    }
+    for (let j = 0; j < NY; j += 1) {
+      for (let i = 0; i < NX; i += 1) {
+        const a = j * (NX + 1) + i;
+        const b = a + 1;
+        const c = a + (NX + 1);
+        const d = c + 1;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aUv");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const ebo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(indices), gl.STATIC_DRAW);
+
+    const uPhase = gl.getUniformLocation(prog, "uPhase");
+    const uSeed = gl.getUniformLocation(prog, "uSeed");
+    const uYOffset = gl.getUniformLocation(prog, "uYOffset");
+    const uWidth = gl.getUniformLocation(prog, "uWidth");
+    const uTilt = gl.getUniformLocation(prog, "uTilt");
+    const uAspect = gl.getUniformLocation(prog, "uAspect");
+    const uOpacity = gl.getUniformLocation(prog, "uOpacity");
+    const uShade = gl.getUniformLocation(prog, "uShade");
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.disable(gl.DEPTH_TEST);
+
+    const layers = [
+      { seed: 0.2, y: 0.18, width: 0.92, tilt: -0.09, op: 0.62, shade: 0.72 },
+      { seed: 1.85, y: -0.06, width: 0.78, tilt: 0.07, op: 0.78, shade: 0.92 },
+      { seed: 3.4, y: -0.28, width: 0.86, tilt: -0.05, op: 0.84, shade: 1.05 },
+      { seed: 4.9, y: 0.02, width: 0.56, tilt: 0.11, op: 0.58, shade: 0.86 },
+    ];
+
+    let rafId = 0;
+    let startTime = 0;
+    const TWO_PI = Math.PI * 2;
+    const PERIOD_MS = 6000;
+
+    function resize() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const pw = Math.round(w * dpr);
+      const ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(uAspect, w / h);
+    }
+
+    function draw(phase) {
+      gl.clearColor(0.018, 0.022, 0.035, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uPhase, phase);
+      for (const l of layers) {
+        gl.uniform1f(uSeed, l.seed);
+        gl.uniform1f(uYOffset, l.y);
+        gl.uniform1f(uWidth, l.width);
+        gl.uniform1f(uTilt, l.tilt);
+        gl.uniform1f(uOpacity, l.op);
+        gl.uniform1f(uShade, l.shade);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_INT, 0);
+      }
+    }
+
+    function tick(now) {
+      if (!startTime) startTime = now;
+      const elapsed = now - startTime;
+      const phase = ((elapsed % PERIOD_MS) / PERIOD_MS) * TWO_PI;
+      draw(phase);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      canvas.hidden = false;
+      resize();
+      const reduced =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        draw(0.25 * TWO_PI);
+        return;
+      }
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function pause() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function stop() {
+      pause();
+      canvas.hidden = true;
+    }
+
+    return { start, stop, pause, resize };
+  }
+
+  const homeSilk = createHomeSilk(dom.homeSilk);
+
+  function renderApp(direction, scrollDock) {
+    const app = APPS[activeIndex];
+    const ui = UI_TEXT[currentLang];
+
+    applyPalette(app);
+    dom.footerCopy.textContent = ui.copyright;
+
+    const dockButtons = dom.appDock.querySelectorAll(".dock-item");
+    dockButtons.forEach((btn, i) => {
+      const selected = i === activeIndex;
+      btn.setAttribute("aria-selected", String(selected));
+      btn.setAttribute("tabindex", selected ? "0" : "-1");
+      if (selected && scrollDock) {
+        btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      }
+    });
+    moveDockPill(Boolean(direction));
+
+    if (app.isHome) {
+      const h = HOME_TEXT[currentLang];
+      dom.homeEyebrow.textContent = h.eyebrow;
+      dom.homeLine1.textContent = h.line1;
+      dom.homeLine2.textContent = h.line2;
+      dom.homeSub1.textContent = h.sub1;
+      dom.homeSub2.textContent = h.sub2;
+      dom.homeHero.hidden = false;
+      dom.heroSplit.hidden = true;
+      homeSilk.start();
+      replaySlide(dom.homeHero, direction);
+      return;
+    }
+
+    homeSilk.stop();
+    dom.homeHero.hidden = true;
+    dom.heroSplit.hidden = false;
+
+    const t = app[currentLang];
+    const firstMedia = app.media[activeMediaIndex] || app.media[0];
+
+    dom.appIconImg.src = app.icon;
+    dom.appIconImg.alt = app.name;
+    dom.appName.textContent = app.name;
+    dom.headlineLine1.textContent = t.line1;
+    dom.headlineLine2.textContent = t.line2;
+    dom.heroIntro.textContent = t.intro;
+
+    applyReleaseActions(
+      Boolean(app.hasRelease),
+      app.version,
+      `https://github.com/${OWNER}/${app.repo}/releases/latest`
+    );
+    dom.btnGithub.href = `https://github.com/${OWNER}/${app.repo}`;
+
+    dom.statStarsLabel.textContent = ui.starsLabel;
+    dom.statDownloadsLabel.textContent = ui.downloadsLabel;
+    dom.statStars.textContent = "—";
+    dom.statDownloads.textContent = "—";
+
+    dom.bannerMedia.src = getMediaSrc(firstMedia);
+    dom.bannerMedia.alt = `${app.name} — ${currentLang === "vi" ? firstMedia.labelVi : firstMedia.labelEn}`;
+    renderBannerTabs(app);
+
+    replaySlide(dom.heroSplit, direction);
+    hydrateGitHubStats(app, activeIndex);
+  }
+
+  function selectApp(index, updateHash = true) {
+    const nextIndex = (index + APPS.length) % APPS.length;
+    if (nextIndex === activeIndex && updateHash) return;
+    const direction = nextIndex >= activeIndex ? "next" : "prev";
+    activeIndex = nextIndex;
+    activeMediaIndex = 0;
+    renderApp(direction, true);
+    const app = APPS[activeIndex];
+    if (updateHash && window.location.hash !== `#${app.id}`) {
+      history.replaceState(null, "", `#${app.id}`);
+    }
+  }
+
+  function initFromHash() {
+    const hash = window.location.hash.replace(/^#/, "").trim();
+    const found = APPS.findIndex((app) => app.id === hash);
+    return found >= 0 ? found : 0;
+  }
+
+  dom.homeLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    selectApp(0);
   });
-  dialog.addEventListener('cancel', event => {
-    event.preventDefault();
-    closeProject();
+
+  dom.langVi.addEventListener("click", () => applyLang("vi"));
+  dom.langEn.addEventListener("click", () => applyLang("en"));
+  dom.themeToggle.addEventListener("click", () => {
+    applyTheme(currentTheme === "dark" ? "light" : "dark");
   });
-  let pointerStartedOnBackdrop = false;
-  dialog.addEventListener('pointerdown', event => {
-    const rect = dialog.getBoundingClientRect();
-    pointerStartedOnBackdrop = event.target === dialog &&
-      (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom);
+
+  document.addEventListener("keydown", (event) => {
+    const tag = event.target && event.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      selectApp(activeIndex + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      selectApp(activeIndex - 1);
+    } else if (event.key === "0" || event.key === "Home") {
+      selectApp(0);
+    } else {
+      const num = Number(event.key);
+      if (Number.isInteger(num) && num >= 1 && num < APPS.length) {
+        selectApp(num);
+      }
+    }
   });
-  dialog.addEventListener('click', event => {
-    if (event.target === dialog && pointerStartedOnBackdrop) closeProject();
-    pointerStartedOnBackdrop = false;
+
+  activeIndex = initFromHash();
+  renderDock();
+  applyTheme(currentTheme);
+  applyLang(currentLang);
+  moveDockPill(false);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) homeSilk.pause();
+    else if (APPS[activeIndex].isHome) homeSilk.start();
   });
+  window.addEventListener("resize", () => {
+    moveDockPill(false);
+    homeSilk.resize();
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => moveDockPill(false));
+  }
 })();
