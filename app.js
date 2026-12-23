@@ -365,12 +365,19 @@
       renderStats(document.querySelector('#dialog-stats'), next, true);
     }
   }
+  function readCachedTotalDownloads(id) {
+    const v2 = readStoredCache(`erikpuw-dl-v2-${id}`, true);
+    if (v2 && typeof v2.total === 'number') return v2;
+    const legacy = readStoredCache(`erikpuw-dl-${id}`, true);
+    if (typeof legacy === 'number') return { total: legacy };
+    return null;
+  }
   async function loadTotalDownloads(card) {
     if (typeof resolveTotalDownloads !== 'function') return;
     const id = card?.dataset?.project;
     if (!id) return;
     const cacheKey = `erikpuw-dl-v2-${id}`;
-    const cached = readStoredCache(cacheKey, true);
+    const cached = readCachedTotalDownloads(id);
     if (cached && typeof cached.total === 'number') {
       updateProjectStats(card, { downloads: cached.total });
     }
@@ -386,7 +393,7 @@
         writeStoredCache(cacheKey, { total: result });
         updateProjectStats(card, { downloads: result });
       }
-    } catch { /* Keep latest-release download count when full list is unavailable. */ }
+    } catch { /* Keep cached download count when full list is unavailable. */ }
   }
   function getCachedRelease(id) {
     const inMemory = releaseCache.get(id);
@@ -419,12 +426,17 @@
       renderCardVersion(card, releaseCache.get(id));
       return;
     }
+    const cachedTotal = readCachedTotalDownloads(id);
+    if (cachedTotal && typeof cachedTotal.total === 'number' && cachedTotal.total > 0) {
+      updateProjectStats(card, { downloads: cachedTotal.total });
+    }
     const cached = getCachedRelease(id);
     if (cached) {
       renderCardVersion(card, cached);
-      if (typeof cached.downloads === 'number' && cached.downloads > 0) {
+      if (typeof cached.downloads === 'number' && cached.downloads > 0 && !statsCache.get(id)?.downloads) {
         updateProjectStats(card, { downloads: cached.downloads });
       }
+      if (cached.status !== 'unreleased') loadTotalDownloads(card);
     }
     releaseCache.set(id, cached || null);
     try {
@@ -436,14 +448,14 @@
         writeStoredCache(`erikpuw-rel-${id}`, refreshed);
         renderCardVersion(card, refreshed);
       } else if (release && release.status !== 'unavailable' && release.status !== 'not-modified') {
-        if (cached && cached.version && release.version && cached.version !== release.version) {
-          try { localStorage.removeItem?.(`erikpuw-dl-${id}`); } catch { /* ignore */ }
-        }
         releaseCache.set(id, release);
         writeStoredCache(`erikpuw-rel-${id}`, release);
         renderCardVersion(card, release);
-        if (typeof release.downloads === 'number' && release.downloads > 0) {
+        if (typeof release.downloads === 'number' && release.downloads > 0 && !statsCache.get(id)?.downloads) {
           updateProjectStats(card, { downloads: release.downloads });
+        }
+        if (release.status !== 'unreleased' && (!cached || cached.status === 'unreleased')) {
+          loadTotalDownloads(card);
         }
       } else {
         if (!cached) releaseCache.delete(id);
@@ -799,12 +811,9 @@
       releaseCache.set(id, effective);
       writeStoredCache(`erikpuw-rel-${id}`, effective);
     } else if (release && release.status !== 'unavailable' && release.status !== 'not-modified') {
-      if (cached && cached.version && release.version && cached.version !== release.version) {
-        try { localStorage.removeItem?.(`erikpuw-dl-v2-${id}`); } catch { /* ignore */ }
-      }
       releaseCache.set(id, release);
       writeStoredCache(`erikpuw-rel-${id}`, release);
-      if (typeof release.downloads === 'number' && release.downloads > 0 && (!statsCache.get(id)?.downloads || (cached && cached.version !== release.version))) {
+      if (typeof release.downloads === 'number' && release.downloads > 0 && !statsCache.get(id)?.downloads) {
         updateProjectStats(card, { downloads: release.downloads });
       }
       if (release.status !== 'unreleased' && cached?.status === 'unreleased') loadTotalDownloads(card);
