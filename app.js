@@ -532,6 +532,9 @@
   let activeIndex = 0;
   let activeMediaIndex = 0;
   let dockPill = null;
+  const bannerThumb = document.createElement("span");
+  bannerThumb.className = "banner-thumb";
+  bannerThumb.setAttribute("aria-hidden", "true");
   let currentLang = detectLang();
   let currentTheme = safeGetStorage("site_theme") === "light" ? "light" : "dark";
 
@@ -795,6 +798,9 @@
       });
       dom.bannerTabs.appendChild(btn);
     });
+    dom.bannerTabs.appendChild(bannerThumb);
+    movePill(bannerThumb, false);
+    scrollTabIntoView(dom.bannerTabs.children[activeMediaIndex], false);
   }
 
   function getMediaSrc(item) {
@@ -954,11 +960,11 @@
     bannerLoadTimer = window.setTimeout(() => dom.bannerFrame.classList.add("is-loading"), 120);
   }
 
-  function scrollTabIntoView(tab) {
+  function scrollTabIntoView(tab, smooth = true) {
     const list = dom.bannerTabs;
     list.scrollTo({
       left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
-      behavior: reducedMotion.matches ? "auto" : "smooth",
+      behavior: smooth && !reducedMotion.matches ? "smooth" : "auto",
     });
   }
 
@@ -974,6 +980,7 @@
       tab.tabIndex = selected ? 0 : -1;
       if (selected) scrollTabIntoView(tab);
     });
+    movePill(bannerThumb, true);
   }
 
   dom.bannerTabs.addEventListener("keydown", (event) => {
@@ -986,23 +993,24 @@
     dom.bannerTabs.children[activeMediaIndex].focus({ preventScroll: true });
   });
 
-  function moveDockPill(animate = true) {
-    if (!dockPill) return;
-    const activeBtn = dom.appDock.querySelector('.dock-item[aria-selected="true"]');
+  // Đưa ô nổi tới nút đang chọn trong thanh.
+  function movePill(pill, animate) {
+    const activeBtn = pill?.parentElement?.querySelector('[aria-selected="true"]');
     if (!activeBtn) return;
 
-    if (!animate) {
-      dockPill.classList.add("no-anim");
-    }
-    dockPill.style.width = `${activeBtn.offsetWidth}px`;
-    dockPill.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    if (!animate) pill.classList.add("no-anim");
+    pill.style.width = `${activeBtn.offsetWidth}px`;
+    pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
 
     if (!animate) {
-      void dockPill.offsetWidth;
-      requestAnimationFrame(() => {
-        if (dockPill) dockPill.classList.remove("no-anim");
-      });
+      void pill.offsetWidth;
+      requestAnimationFrame(() => pill.classList.remove("no-anim"));
     }
+  }
+
+  function snapPills() {
+    movePill(dockPill, false);
+    movePill(bannerThumb, false);
   }
 
   function renderDock() {
@@ -1322,7 +1330,7 @@ void main() {
         btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
       }
     });
-    moveDockPill(Boolean(direction));
+    movePill(dockPill, Boolean(direction));
 
     if (app.isHome) {
       const h = HOME_TEXT[currentLang];
@@ -1417,7 +1425,7 @@ void main() {
   renderDock();
   applyTheme(currentTheme);
   applyLang(currentLang);
-  moveDockPill(false);
+  snapPills();
   document.addEventListener("visibilitychange", () => {
     const app = APPS[activeIndex];
     if (document.hidden) homeSilk.pause();
@@ -1425,10 +1433,10 @@ void main() {
     else updateGitHubStats(app);
   });
   window.addEventListener("resize", () => {
-    moveDockPill(false);
+    snapPills();
     homeSilk.resize();
   });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => moveDockPill(false));
+    document.fonts.ready.then(snapPills);
   }
 })();
