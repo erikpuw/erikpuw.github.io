@@ -138,8 +138,8 @@
         {
           labelVi: "Nhẹ máy",
           labelEn: "Lightweight",
-          srcVi: "media/notch-light-vi.webp",
-          srcEn: "media/notch-light-en.webp",
+          srcVi: "media/notch-light-vi.webp?v=2",
+          srcEn: "media/notch-light-en.webp?v=2",
           animated: true,
         },
       ],
