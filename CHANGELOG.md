@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Thay 5 banner PUW Notch bằng 9 banner động 2160×1080, 60fps, có bản tiếng Việt và tiếng Anh riêng: kính mờ mặc định, các kiểu kính, đủ mười trang, thông báo và bong bóng.
 - Thay 8 banner PuwBar bằng banner động 2160×1080, 60fps, có bản tiếng Việt và tiếng Anh riêng; cập nhật đúng 7 kiểu giao diện.
 - Khi ảnh banner tải lâu hơn 120ms, khung hiện skeleton mô phỏng bố cục banner, ánh shimmer chạy bên trong từng khối; chế độ giảm chuyển động chỉ hiện khối tĩnh.
 - Bỏ hàng icon và tên ứng dụng ở cột chữ vì banner và thanh chọn ứng dụng đã có; tiêu đề giới thiệu đứng đầu.
