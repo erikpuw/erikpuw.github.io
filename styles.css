@@ -723,6 +723,13 @@ button {
   font-weight: 600;
 }
 
+/* Phông chừa phía trên nhiều hơn phía dưới nên chữ bị thấp; căn theo thân chữ hoa */
+.contact-label,
+.banner-tab,
+.dock-label {
+  text-box: trim-both cap alphabetic;
+}
+
 /* Footer cố định */
 .landing-footer {
   position: relative;
