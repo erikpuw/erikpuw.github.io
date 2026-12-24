@@ -13,6 +13,7 @@ Cần liên hệ thì bấm nút Liên hệ ở đầu trang để gửi email.
 Website là một trang tĩnh duy nhất, không cần bước build:
 
 - `index.html`, `styles.css`, `app.js`: giao diện và logic.
+- `banner-player.js`: phát banner động khi trình duyệt chặn video tự phát.
 - `icons/`: biểu tượng từng ứng dụng.
 - `media/`: banner 1280×640 của từng ứng dụng. Ảnh tĩnh là WebP, có bản Việt và Anh. Banner động gồm một MP4 và một WebP cùng tên lấy từ khung hình đầu.
 - `assets/`: favicon, ảnh chia sẻ và giấy phép biểu tượng.

@@ -523,6 +523,7 @@
     bannerFrame: document.getElementById("banner-frame"),
     bannerMedia: document.getElementById("banner-media"),
     bannerVideo: document.getElementById("banner-video"),
+    bannerCanvas: document.getElementById("banner-canvas"),
     bannerTabs: document.getElementById("banner-tabs"),
     appDock: document.getElementById("app-dock"),
     footerCopy: document.getElementById("footer-copy"),
@@ -834,7 +835,26 @@
   dom.bannerMedia.addEventListener("error", finishBannerLoad);
   dom.bannerVideo.addEventListener("playing", () => dom.bannerVideo.classList.add("is-visible"));
 
+  let canvasPlayback = null;
+
+  // Trình duyệt chặn tự phát (chế độ chặn của Edge, tiết kiệm pin trên iPhone): vẽ video lên canvas.
+  function playOnCanvas(src) {
+    stopBannerVideo();
+    const playback = new AbortController();
+    playback.src = src;
+    canvasPlayback = playback;
+    BannerPlayer.start(dom.bannerCanvas, src, {
+      signal: playback.signal,
+      onFirstFrame: () => dom.bannerCanvas.classList.add("is-visible"),
+    }).catch(() => {
+      // Không vẽ được thì giữ ảnh tĩnh.
+    });
+  }
+
   function stopBannerVideo() {
+    canvasPlayback?.abort();
+    canvasPlayback = null;
+    dom.bannerCanvas.classList.remove("is-visible");
     dom.bannerVideo.classList.remove("is-visible");
     if (!dom.bannerVideo.hasAttribute("src")) return;
     dom.bannerVideo.pause();
@@ -845,15 +865,18 @@
   // Ảnh tĩnh hiện trước, video chỉ tải sau đó và chỉ cho cảnh đang xem.
   function playBannerVideo(item) {
     const video = getMediaVideo(item);
-    if (!video || dom.bannerVideo.getAttribute("src") === video) return;
+    if (!video || dom.bannerVideo.getAttribute("src") === video || canvasPlayback?.src === video) return;
     const reduced = reducedMotion.matches;
     dom.bannerVideo.controls = reduced;
     dom.bannerVideo.classList.toggle("is-visible", reduced);
     dom.bannerVideo.poster = reduced ? getMediaSrc(item) : "";
     dom.bannerVideo.preload = reduced ? "none" : "auto";
     dom.bannerVideo.src = video;
-    // Trình duyệt chặn tự phát thì giữ nguyên ảnh tĩnh.
-    if (!reduced) dom.bannerVideo.play().catch(() => {});
+    if (reduced) return;
+    dom.bannerVideo.play().catch((error) => {
+      const current = dom.bannerVideo.getAttribute("src") === video;
+      if (error.name === "NotAllowedError" && current) playOnCanvas(video);
+    });
   }
 
   function setBannerMedia(item, app) {
