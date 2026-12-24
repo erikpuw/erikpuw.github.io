@@ -757,14 +757,60 @@
     return githubRequests.get(key);
   }
 
+  // Mỗi chữ số là một dải 0-9 lặp hai lần, cuộn tại chỗ tới số cần hiện.
+  function createCounter(el) {
+    let shown = "";
+
+    return {
+      reset() {
+        shown = "";
+      },
+      show(num) {
+        const text = formatCount(num);
+        if (text === shown) return;
+
+        // Khác kiểu số (thêm chữ số, có dấu chấm, chữ K) thì dựng lại và cuộn từ 0.
+        if (text.replace(/\d/g, "0") !== shown.replace(/\d/g, "0")) {
+          el.replaceChildren(
+            ...[...text].map((char, i) => {
+              const cell = document.createElement("span");
+              if (!/\d/.test(char)) {
+                cell.textContent = char;
+                return cell;
+              }
+              const strip = document.createElement("span");
+              cell.className = "digit";
+              strip.className = "digit-strip";
+              strip.textContent = "01234567890123456789".split("").join("\n");
+              strip.style.transitionDelay = `${i * 70}ms`;
+              cell.appendChild(strip);
+              return cell;
+            })
+          );
+          el.getBoundingClientRect(); // Chốt vị trí đầu để trình duyệt chạy chuyển động.
+        }
+
+        shown = text;
+        el.setAttribute("aria-label", text);
+        [...text].forEach((char, i) => {
+          const strip = el.children[i].firstElementChild;
+          if (strip) strip.style.transform = `translateY(${-(10 + Number(char)) * 5}%)`;
+        });
+      },
+    };
+  }
+
+  const starCounter = createCounter(dom.statStars);
+  const downloadCounter = createCounter(dom.statDownloads);
+
   function renderGitHubStats(app) {
     if (APPS[activeIndex] !== app) return;
     const stars = readGitHubCache("stars")?.data[app.repo];
     const releases = readGitHubCache(app.repo);
     const latest = releases?.fresh ? releases.data : {};
     applyReleaseActions(releases?.data.hasRelease ?? app.hasRelease, latest.version, latest.url, app.repo);
-    dom.statStars.textContent = formatCount(stars);
-    dom.statDownloads.textContent = formatCount(releases?.data.downloads);
+    starCounter.show(stars);
+    downloadCounter.show(releases?.data.downloads);
   }
 
   function updateGitHubStats(app) {
@@ -1367,6 +1413,10 @@ void main() {
     renderBannerTabs(app);
 
     replaySlide(dom.heroCopy, direction);
+    if (direction) {
+      starCounter.reset();
+      downloadCounter.reset();
+    }
     updateGitHubStats(app);
   }
 
