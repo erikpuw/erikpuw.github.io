@@ -85,11 +85,11 @@
         intro: "Music, tasks, notifications, weather, a calendar, and a small robot tucked into the top edge of your screen. Free, open source, written in Rust.",
       },
       media: [
-        { labelVi: "Music", labelEn: "Music", src: "media/notch-1.gif" },
-        { labelVi: "7.3 MB", labelEn: "7.3 MB", src: "media/notch-2.gif" },
-        { labelVi: "LocalSend", labelEn: "LocalSend", src: "media/notch-3.gif" },
-        { labelVi: "Cảm xúc", labelEn: "Feelings", src: "media/notch-4.gif" },
-        { labelVi: "Agent", labelEn: "Agent", src: "media/notch-5.gif" },
+        { labelVi: "Music", labelEn: "Music", src: "media/notch-1.webp", video: "media/notch-1.mp4" },
+        { labelVi: "7.3 MB", labelEn: "7.3 MB", src: "media/notch-2.webp", video: "media/notch-2.mp4" },
+        { labelVi: "LocalSend", labelEn: "LocalSend", src: "media/notch-3.webp", video: "media/notch-3.mp4" },
+        { labelVi: "Cảm xúc", labelEn: "Feelings", src: "media/notch-4.webp", video: "media/notch-4.mp4" },
+        { labelVi: "Agent", labelEn: "Agent", src: "media/notch-5.webp", video: "media/notch-5.mp4" },
       ],
     },
     {
@@ -210,9 +210,9 @@
       name: "puwvga",
       dockLabel: "puwvga",
       icon: "icons/puwvga.png",
-      accentLight: "#D97706",
+      accentLight: "#B45309",
       accentDark: "#FBBF24",
-      softLight: "rgba(217, 119, 6, 0.12)",
+      softLight: "rgba(180, 83, 9, 0.12)",
       softDark: "rgba(251, 191, 36, 0.15)",
       tintLight: "#FBF5E9",
       tintDark: "#141009",
@@ -327,9 +327,9 @@
       name: "Lenovo Toolkit",
       dockLabel: "Lenovo Toolkit",
       icon: "icons/lenovo-toolkit.png",
-      accentLight: "#0D9488",
+      accentLight: "#0F766E",
       accentDark: "#2DD4BF",
-      softLight: "rgba(13, 148, 136, 0.12)",
+      softLight: "rgba(15, 118, 110, 0.12)",
       softDark: "rgba(45, 212, 191, 0.15)",
       tintLight: "#ECF7F6",
       tintDark: "#091212",
@@ -382,9 +382,9 @@
       name: "puwdesk",
       dockLabel: "puwdesk",
       icon: "icons/puwdesk.png",
-      accentLight: "#0891B2",
+      accentLight: "#0E7490",
       accentDark: "#22D3EE",
-      softLight: "rgba(8, 145, 178, 0.12)",
+      softLight: "rgba(14, 116, 144, 0.12)",
       softDark: "rgba(34, 211, 238, 0.15)",
       tintLight: "#ECF7FA",
       tintDark: "#091216",
@@ -399,10 +399,10 @@
         intro: "Use the Floating Garden theme, or set your own videos and pictures as the wallpaper. Written in Rust. It pauses by itself while you play a game or use a fullscreen window.",
       },
       media: [
-        { labelVi: "Ban ngày", labelEn: "Day", src: "media/puwdesk-day.gif" },
-        { labelVi: "Ban đêm", labelEn: "Night", src: "media/puwdesk-night.gif" },
-        { labelVi: "Mưa", labelEn: "Rain", src: "media/puwdesk-rain.gif" },
-        { labelVi: "Bão & Sét", labelEn: "Storm", src: "media/puwdesk-storm.gif" },
+        { labelVi: "Ban ngày", labelEn: "Day", src: "media/puwdesk-day.webp", video: "media/puwdesk-day.mp4" },
+        { labelVi: "Ban đêm", labelEn: "Night", src: "media/puwdesk-night.webp", video: "media/puwdesk-night.mp4" },
+        { labelVi: "Mưa", labelEn: "Rain", src: "media/puwdesk-rain.webp", video: "media/puwdesk-rain.mp4" },
+        { labelVi: "Bão & Sét", labelEn: "Storm", src: "media/puwdesk-storm.webp", video: "media/puwdesk-storm.mp4" },
         {
           labelVi: "Video",
           labelEn: "Video",
@@ -443,8 +443,6 @@
     langVi: document.getElementById("lang-vi"),
     langEn: document.getElementById("lang-en"),
     themeToggle: document.getElementById("theme-toggle"),
-    iconMoon: document.getElementById("icon-moon"),
-    iconSun: document.getElementById("icon-sun"),
     homeHero: document.getElementById("home-hero"),
     homeSilk: document.getElementById("home-silk"),
     homeEyebrow: document.getElementById("home-eyebrow"),
@@ -453,6 +451,7 @@
     homeSub1: document.getElementById("home-sub1"),
     homeSub2: document.getElementById("home-sub2"),
     heroSplit: document.getElementById("hero-split"),
+    heroCopy: document.getElementById("hero-copy"),
     appIconImg: document.getElementById("app-icon-img"),
     appName: document.getElementById("app-name"),
     headlineLine1: document.getElementById("headline-line1"),
@@ -470,6 +469,7 @@
     statDownloadsLabel: document.getElementById("stat-downloads-label"),
     bannerFrame: document.getElementById("banner-frame"),
     bannerMedia: document.getElementById("banner-media"),
+    bannerVideo: document.getElementById("banner-video"),
     bannerTabs: document.getElementById("banner-tabs"),
     appDock: document.getElementById("app-dock"),
     footerCopy: document.getElementById("footer-copy"),
@@ -513,8 +513,6 @@
   function applyTheme(theme) {
     currentTheme = theme;
     dom.root.dataset.theme = theme;
-    dom.iconMoon.hidden = theme === "light";
-    dom.iconSun.hidden = theme !== "light";
     applyPalette(APPS[activeIndex]);
     safeSetStorage("site_theme", theme);
   }
@@ -733,8 +731,10 @@
       btn.className = "banner-tab";
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", String(i === activeMediaIndex));
+      btn.tabIndex = i === activeMediaIndex ? 0 : -1;
       btn.textContent = currentLang === "vi" ? item.labelVi : item.labelEn;
       btn.addEventListener("click", () => selectMedia(i));
+      btn.addEventListener("pointerenter", () => preloadMedia(item));
       dom.bannerTabs.appendChild(btn);
     });
   }
@@ -744,45 +744,81 @@
     return (currentLang === "vi" ? item.srcVi : item.srcEn) || item.src || "";
   }
 
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const preloadedMedia = new Set();
   let bannerLoadTimer = 0;
 
-  function finishBannerLoad() {
+  function preloadMedia(item) {
+    const src = getMediaSrc(item);
+    if (!src || preloadedMedia.has(src)) return;
+    preloadedMedia.add(src);
+    new Image().src = src;
+  }
+
+  function finishBannerLoad(event) {
     window.clearTimeout(bannerLoadTimer);
     dom.bannerFrame.classList.remove("is-loading");
-    dom.bannerMedia.classList.remove("is-loading");
     dom.bannerFrame.setAttribute("aria-busy", "false");
+    if (event.type !== "load") return;
+
+    dom.bannerMedia.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 200,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+    });
+    const app = APPS[activeIndex];
+    if (app.isHome) return;
+    playBannerVideo(app.media[activeMediaIndex]);
+    preloadMedia(app.media[activeMediaIndex + 1]);
   }
 
   dom.bannerMedia.addEventListener("load", finishBannerLoad);
   dom.bannerMedia.addEventListener("error", finishBannerLoad);
+  dom.bannerVideo.addEventListener("playing", () => dom.bannerVideo.classList.add("is-visible"));
+
+  function stopBannerVideo() {
+    dom.bannerVideo.classList.remove("is-visible");
+    if (!dom.bannerVideo.hasAttribute("src")) return;
+    dom.bannerVideo.pause();
+    dom.bannerVideo.removeAttribute("src");
+    dom.bannerVideo.load();
+  }
+
+  // Ảnh tĩnh hiện trước, video chỉ tải sau đó và chỉ cho cảnh đang xem.
+  function playBannerVideo(item) {
+    if (!item.video || dom.bannerVideo.getAttribute("src") === item.video) return;
+    const reduced = reducedMotion.matches;
+    dom.bannerVideo.controls = reduced;
+    dom.bannerVideo.classList.toggle("is-visible", reduced);
+    dom.bannerVideo.poster = reduced ? item.src : "";
+    dom.bannerVideo.preload = reduced ? "none" : "auto";
+    dom.bannerVideo.src = item.video;
+    // Trình duyệt chặn tự phát thì giữ nguyên ảnh tĩnh.
+    if (!reduced) dom.bannerVideo.play().catch(() => {});
+  }
 
   function setBannerMedia(item, app) {
     const src = getMediaSrc(item);
-    dom.bannerMedia.alt = `${app.name} — ${currentLang === "vi" ? item.labelVi : item.labelEn}`;
-    if (dom.bannerMedia.currentSrc === new URL(src, document.baseURI).href && dom.bannerMedia.complete) return;
+    const label = `${app.name} — ${currentLang === "vi" ? item.labelVi : item.labelEn}`;
+    dom.bannerMedia.alt = label;
+    dom.bannerVideo.setAttribute("aria-label", label);
+    if (dom.bannerMedia.getAttribute("src") === src) {
+      if (dom.bannerMedia.complete) playBannerVideo(item);
+      return;
+    }
 
+    stopBannerVideo();
     window.clearTimeout(bannerLoadTimer);
     dom.bannerFrame.classList.remove("is-loading");
-    dom.bannerMedia.classList.remove("is-loading");
     dom.bannerFrame.setAttribute("aria-busy", "true");
     dom.bannerMedia.src = src;
-    bannerLoadTimer = window.setTimeout(() => {
-      if (dom.bannerMedia.complete && dom.bannerMedia.naturalWidth) return;
-      dom.bannerFrame.classList.add("is-loading");
-      dom.bannerMedia.classList.add("is-loading");
-    }, 120);
+    bannerLoadTimer = window.setTimeout(() => dom.bannerFrame.classList.add("is-loading"), 120);
   }
 
-  const preloadedMedia = new Set();
-
-  function preloadAppMedia(app) {
-    app.media.forEach((item) => {
-      const src = getMediaSrc(item);
-      if (!src || preloadedMedia.has(src)) return;
-      preloadedMedia.add(src);
-      const image = new Image();
-      image.decoding = "async";
-      image.src = src;
+  function scrollTabIntoView(tab) {
+    const list = dom.bannerTabs;
+    list.scrollTo({
+      left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+      behavior: reducedMotion.matches ? "auto" : "smooth",
     });
   }
 
@@ -790,13 +826,25 @@
     const app = APPS[activeIndex];
     if (mediaIdx === activeMediaIndex || !app.media[mediaIdx]) return;
     activeMediaIndex = mediaIdx;
-    const item = app.media[mediaIdx];
+    setBannerMedia(app.media[mediaIdx], app);
 
-    setBannerMedia(item, app);
-
-    const tabs = dom.bannerTabs.querySelectorAll(".banner-tab");
-    tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(i === mediaIdx)));
+    dom.bannerTabs.querySelectorAll(".banner-tab").forEach((tab, i) => {
+      const selected = i === mediaIdx;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected) scrollTabIntoView(tab);
+    });
   }
+
+  dom.bannerTabs.addEventListener("keydown", (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const count = APPS[activeIndex].media.length;
+    selectMedia((activeMediaIndex + step + count) % count);
+    dom.bannerTabs.children[activeMediaIndex].focus({ preventScroll: true });
+  });
 
   function moveDockPill(animate = true) {
     if (!dockPill) return;
@@ -836,6 +884,7 @@
         ? `${HOME_SVG}<span class="dock-label">${app.dockLabel}</span>`
         : `<img class="dock-icon" src="${app.icon}" alt=""><span class="dock-label">${app.dockLabel}</span>`;
       btn.addEventListener("click", () => selectApp(index));
+      if (!app.isHome) btn.addEventListener("pointerenter", () => preloadMedia(app.media[0]));
       dom.appDock.appendChild(btn);
     });
     dom.appDock.addEventListener(
@@ -1139,6 +1188,7 @@ void main() {
       dom.homeSub2.textContent = h.sub2;
       dom.homeHero.hidden = false;
       dom.heroSplit.hidden = true;
+      stopBannerVideo();
       homeSilk.start();
       replaySlide(dom.homeHero, direction);
       return;
@@ -1173,9 +1223,8 @@ void main() {
 
     setBannerMedia(firstMedia, app);
     renderBannerTabs(app);
-    preloadAppMedia(app);
 
-    replaySlide(dom.heroSplit, direction);
+    replaySlide(dom.heroCopy, direction);
     hydrateGitHubStats(app, activeIndex);
   }
 
@@ -1210,6 +1259,7 @@ void main() {
   });
 
   document.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const tag = event.target && event.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (event.key === "ArrowRight") {

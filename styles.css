@@ -75,8 +75,7 @@ button {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 64px 1fr 52px;
   width: 100%;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100dvh;
 }
 
 .bar-inner {
@@ -168,6 +167,11 @@ button {
   cursor: pointer;
 }
 
+:root[data-theme="dark"] #icon-sun,
+:root[data-theme="light"] #icon-moon {
+  display: none;
+}
+
 .theme-btn:hover {
   color: var(--text);
   background-color: var(--pill-active);
@@ -189,13 +193,12 @@ button {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
   gap: 18px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  min-height: 0;
-  overflow: hidden;
+  overflow: clip;
   padding: clamp(18px, 2.8vh, 34px) clamp(24px, 3.2vw, 48px) clamp(14px, 2vh, 22px);
 }
 
@@ -219,7 +222,7 @@ button {
   opacity: 0.16;
 }
 
-/* Trang Home mặc định: nền trơn liền mạch + 7 ứng dụng bay ra rồi dừng */
+/* Trang Home mặc định */
 .home-hero {
   position: relative;
   z-index: 2;
@@ -274,7 +277,7 @@ button {
   display: flex;
   flex-direction: column;
   margin: 0;
-  font-size: clamp(2.8rem, 5.8vw, 5rem);
+  font-size: clamp(2.3rem, 5.8vw, 5rem);
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: -0.04em;
@@ -304,20 +307,19 @@ button {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
   align-items: center;
   gap: clamp(28px, 4vw, 64px);
   width: 100%;
-  min-height: 0;
 }
 
-/* Animation trượt ngang nhẹ khi chuyển app */
-.hero-split.slide-next {
-  animation: appSlideNext 120ms cubic-bezier(0.22, 1, 0.36, 1);
+/* Chuyển app: chỉ cột chữ trượt nhẹ, khung banner đứng yên */
+.hero-copy.slide-next {
+  animation: appSlideNext 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-split.slide-prev {
-  animation: appSlidePrev 120ms cubic-bezier(0.22, 1, 0.36, 1);
+.hero-copy.slide-prev {
+  animation: appSlidePrev 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes appSlideNext {
@@ -377,7 +379,8 @@ button {
   margin: 0;
   min-width: 0;
   overflow-wrap: break-word;
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-size: clamp(1.9rem, 3.1vw, 3rem);
+  text-wrap: balance;
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -481,41 +484,41 @@ button {
   font-weight: 700;
 }
 
-/* Cột phải: GIF banner / ảnh thật từ dự án gốc */
+/* Cột phải: khung banner cố định, đúng tỉ lệ 2:1 của ảnh và video */
 .banner-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 14px;
   min-width: 0;
-  min-height: 0;
 }
 
+/* Không vượt 1280px của tệp gốc; giới hạn theo chiều cao để banner, nút cảnh và dock nằm trong một màn hình */
 .banner-frame {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: min(100%, 1280px, max(480px, (100dvh - 300px) * 2));
+  aspect-ratio: 2 / 1;
   overflow: hidden;
   border-radius: 20px;
-  border: 1px solid var(--border);
   background-color: var(--surface);
 }
 
-.banner-frame.is-loading {
-  background: linear-gradient(110deg, var(--surface) 20%, var(--accent-soft) 50%, var(--surface) 80%);
-  background-size: 200% 100%;
+/* Viền vẽ đè lên trên để không ăn vào ảnh */
+.banner-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .banner-frame.is-loading::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(100deg, transparent 35%, rgb(133 255 205 / 9%) 50%, transparent 65%);
+  background: linear-gradient(100deg, transparent 35%, var(--accent-soft) 50%, transparent 65%);
   animation: banner-skeleton-shimmer 1.2s ease-in-out infinite;
   pointer-events: none;
 }
@@ -525,26 +528,37 @@ button {
   to { transform: translateX(100%); }
 }
 
-.banner-media {
+.banner-media,
+.banner-video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  max-height: 60vh;
-  object-fit: contain;
-  transition: opacity 140ms ease;
+  object-fit: cover;
 }
 
-.banner-media.is-loading {
+.banner-frame.is-loading .banner-media {
   opacity: 0;
 }
 
-/* Hàng nút chọn cảnh thủ công (không dùng chấm/mũi tên trượt) */
+.banner-video {
+  visibility: hidden;
+}
+
+.banner-video.is-visible {
+  visibility: visible;
+}
+
+/* Nút chọn cảnh: luôn một hàng để khung banner không xê dịch, dài quá thì cuộn ngang */
 .banner-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  display: flex;
   gap: 6px;
+  max-width: 100%;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .banner-tabs[hidden] {
@@ -552,8 +566,9 @@ button {
 }
 
 .banner-tab {
+  flex: 0 0 auto;
   height: 34px;
-  padding: 0 14px;
+  padding: 0 11px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background-color: var(--surface);
@@ -702,14 +717,17 @@ button {
   background-color: var(--pill-active);
 }
 
+/* Laptop màn hình thấp */
+@media (min-width: 961px) and (max-height: 720px) {
+  .hero-copy {
+    gap: 14px;
+  }
+}
+
 /* Responsive Mobile (<= 960px) */
 @media (max-width: 960px) {
   .page-shell {
     grid-template-rows: 60px 1fr auto;
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
-    padding-bottom: 0;
   }
 
   .bar-inner {
@@ -728,7 +746,7 @@ button {
   }
 
   .banner-tab {
-    height: 40px;
+    height: 44px;
     padding: 0 14px;
   }
 
@@ -741,8 +759,18 @@ button {
   }
 
   .hero-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
+  }
+
+  /* Banner lên đầu, vị trí giống nhau ở mọi ứng dụng */
+  .banner-stage {
+    order: -1;
+  }
+
+  .banner-frame {
+    width: 100%;
+    border-radius: 16px;
   }
 
   .hero-actions .btn {
@@ -751,10 +779,6 @@ button {
 
   .hero-actions .btn-primary {
     flex: 1 1 200px;
-  }
-
-  .banner-media {
-    max-height: none;
   }
 
   .dock-wrap {

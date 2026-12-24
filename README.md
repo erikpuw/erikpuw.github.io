@@ -12,8 +12,10 @@ Website là một trang tĩnh duy nhất, không cần bước build:
 
 - `index.html`, `styles.css`, `app.js`: giao diện và logic.
 - `icons/`: biểu tượng từng ứng dụng.
-- `media/`: banner song ngữ Việt/Anh (WebP, GIF) của từng ứng dụng.
+- `media/`: banner 1280×640 của từng ứng dụng. Ảnh tĩnh là WebP, có bản Việt và Anh. Banner động gồm một MP4 và một WebP cùng tên lấy từ khung hình đầu.
 - `assets/`: favicon, ảnh chia sẻ và giấy phép biểu tượng.
+
+Trang hiện ảnh WebP trước, sau đó mới tải MP4 của cảnh đang xem. Thêm banner động thì khai báo cả `src` và `video` trong `ALL_APPS`.
 
 Để ẩn hoặc hiện một ứng dụng, đổi `hidden` của mục đó trong `ALL_APPS` ở `app.js`.
 

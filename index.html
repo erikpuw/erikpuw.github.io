@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://erikpuw.github.io/">
   <meta property="og:image" content="https://erikpuw.github.io/assets/social.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="styles.css?v=1">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <div class="page-shell">
@@ -34,7 +34,7 @@
             <svg id="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
             </svg>
-            <svg id="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <svg id="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"/>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
             </svg>
@@ -43,7 +43,7 @@
       </div>
     </header>
 
-    <!-- Vùng giữa cố định 2 cột: Trái giữ nguyên (Hình 1), Phải là GIF/ảnh thật -->
+    <!-- Vùng giữa cố định 2 cột: Trái giữ nguyên (Hình 1), Phải là khung banner -->
     <main class="stage-wrap" id="stage-wrap" role="tabpanel" aria-live="polite">
       <canvas id="home-silk" class="home-bg-video" aria-hidden="true"></canvas>
 
@@ -70,9 +70,9 @@
 
       <div class="hero-split" id="hero-split" hidden>
         <!-- Cột trái cố định -->
-        <section class="hero-copy">
+        <section class="hero-copy" id="hero-copy">
           <div class="app-badge-row">
-            <img id="app-icon-img" class="app-icon-img" src="icons/puw-notch.png" alt="PUW Notch">
+            <img id="app-icon-img" class="app-icon-img" width="40" height="40" alt="">
             <span class="app-name" id="app-name">PUW Notch</span>
           </div>
 
@@ -115,7 +115,7 @@
 
           <!-- Star & Download ở cuối cột trái -->
           <div class="app-stats" aria-label="Thống kê GitHub">
-            <span class="stat-item" id="stat-downloads-wrap">
+            <span class="stat-item" id="stat-stars-wrap">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
               </svg>
@@ -135,10 +135,11 @@
           </div>
         </section>
 
-        <!-- Cột phải: GIF banner / ảnh thật từ dự án gốc -->
+        <!-- Cột phải: khung banner cố định 2:1, video hoặc ảnh thật của ứng dụng -->
         <section class="banner-stage">
           <div id="banner-frame" class="banner-frame" aria-busy="false">
-            <img id="banner-media" class="banner-media" src="media/notch-1.gif" alt="PUW Notch">
+            <img id="banner-media" class="banner-media" width="1280" height="640" alt="">
+            <video id="banner-video" class="banner-video" width="1280" height="640" muted loop playsinline preload="none"></video>
           </div>
           <div id="banner-tabs" class="banner-tabs" role="tablist" aria-label="Chọn cảnh xem trước"></div>
         </section>
@@ -173,6 +174,6 @@
     </footer>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

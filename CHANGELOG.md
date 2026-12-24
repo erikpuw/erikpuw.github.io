@@ -2,13 +2,18 @@
 
 ## 2026-12-24
 
+- Đổi 9 banner GIF (khoảng 26 MB) sang MP4 kèm ảnh WebP đầu cảnh (khoảng 2,7 MB). Trang chỉ tải cảnh đang xem, không tải trước cả bộ: mở puwdesk từ 22,5 MB còn khoảng 0,6 MB.
+- Khung banner cố định đúng tỉ lệ 2:1, hết dải trống trên dưới, to hơn trên desktop và giữ nguyên vị trí khi đổi ứng dụng. Trên mobile banner nằm đầu trang; nút chọn cảnh gom về một hàng cuộn ngang.
+- Đổi ứng dụng chỉ trượt phần chữ, banner chuyển bằng fade 200ms. Chế độ giảm chuyển động hiện ảnh tĩnh kèm nút phát.
+- Phím mũi tên trong hàng nút cảnh đổi cảnh; Alt+mũi tên trả lại cho trình duyệt.
+- Sửa nút sáng/tối hiện cả hai biểu tượng, id thống kê bị trùng làm ẩn nhầm số sao, nội dung bị cắt trên màn hình thấp, và độ tương phản nút tải của puwvga, Lenovo Toolkit, puwdesk ở nền sáng.
 - Giữ số sao, lượt tải và liên kết bản phát hành từ cache khi GitHub tạm thời lỗi; hiển thị cache cũ trong lúc cập nhật, giới hạn mỗi repo một lượt gọi đồng thời và chờ 1 phút trước khi thử lại sau lỗi. Cache hợp lệ trong 15 phút.
 - Dựng lại toàn bộ website thành một trang duy nhất: thanh đầu cố định, thanh chân cố định, khu vực giữa dàn ngang và thanh chọn ứng dụng nằm sát chân trang.
 - Thêm trang Home với nền lụa 3D vẽ trực tiếp bằng WebGL2, tự chạy ngay khi mở trang, tôn trọng chế độ giảm chuyển động.
 - Thanh chọn ứng dụng có khung nổi trượt mượt khi đổi ứng dụng; hỗ trợ cuộn ngang trên mobile.
 - Mỗi ứng dụng có phần giới thiệu riêng, nút tải ghi sẵn phiên bản mới nhất, nút GitHub, số sao và tổng lượt tải lấy từ GitHub Releases (đọc nhiều trang, lưu đệm 15 phút).
 - Ứng dụng chưa có bản tải hiển thị “Sắp ra mắt”. JARVIS đang ẩn khỏi danh sách (đặt `hidden: true` trong `ALL_APPS` để hiện lại).
-- Banner dựng từ ảnh chụp thật của từng ứng dụng, song ngữ Việt/Anh, tự đổi theo nút ngôn ngữ. PUW Notch và puwdesk dùng GIF có sẵn.
+- Banner dựng từ ảnh chụp thật của từng ứng dụng, song ngữ Việt/Anh, tự đổi theo nút ngôn ngữ. PUW Notch và puwdesk dùng banner động có sẵn.
 - Gỡ giao diện cũ (thẻ dự án, bảng chi tiết, ảnh hero) cùng các tệp `releases.js` và ảnh minh họa không còn dùng.
 
 ## 2026-11-16
