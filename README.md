@@ -6,6 +6,8 @@ Phần mềm Windows của erikpuw, do người Việt Nam phát triển.
 
 Mời bạn ghé [erikpuw.github.io](https://erikpuw.github.io/) để xem từng ứng dụng, phiên bản mới nhất và tải trực tiếp từ GitHub Releases.
 
+Cần liên hệ thì bấm nút Liên hệ ở đầu trang để gửi email.
+
 ## Cấu trúc
 
 Website là một trang tĩnh duy nhất, không cần bước build:

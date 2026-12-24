@@ -6,6 +6,8 @@ A home for Windows software by erikpuw, built in Vietnam.
 
 Visit [erikpuw.github.io](https://erikpuw.github.io/) to browse each app, check the latest version, and download directly from GitHub Releases.
 
+To get in touch, use the Contact button at the top of the page to send an email.
+
 ## Structure
 
 The site is a single static page with no build step:

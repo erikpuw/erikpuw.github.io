@@ -11,6 +11,8 @@
       downloadsLabel: "Lượt tải",
       copyright: "© 2026 erikpuw. Bảo lưu mọi quyền.",
       themeLabel: "Đổi giao diện sáng tối",
+      contactLabel: "Liên hệ",
+      contactCopied: "Đã chép",
     },
     en: {
       download: "Download",
@@ -21,6 +23,8 @@
       downloadsLabel: "Downloads",
       copyright: "© 2026 erikpuw. All rights reserved.",
       themeLabel: "Toggle light/dark theme",
+      contactLabel: "Contact",
+      contactCopied: "Copied",
     },
   };
 
@@ -489,6 +493,8 @@
   const dom = {
     root: document.documentElement,
     homeLink: document.getElementById("home-link"),
+    contactBtn: document.getElementById("contact-btn"),
+    contactLabel: document.getElementById("contact-label"),
     langVi: document.getElementById("lang-vi"),
     langEn: document.getElementById("lang-en"),
     themeToggle: document.getElementById("theme-toggle"),
@@ -564,6 +570,26 @@
     safeSetStorage("site_theme", theme);
   }
 
+  // Mã hóa để địa chỉ không nằm dạng chữ thường trong mã nguồn (chống bot gom email).
+  const CONTACT = "a2ltamlob29uMjAwMEBnbWFpbC5jb20=";
+  let contactTimer = 0;
+  async function openContact() {
+    const email = atob(CONTACT);
+    window.location.href = `mailto:${email}`;
+    // Máy tính có thể chưa cài ứng dụng email, nên chép luôn địa chỉ.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      return;
+    }
+    dom.contactLabel.textContent = UI_TEXT[currentLang].contactCopied;
+    clearTimeout(contactTimer);
+    contactTimer = setTimeout(() => {
+      dom.contactLabel.textContent = UI_TEXT[currentLang].contactLabel;
+    }, 2000);
+  }
+
   function applyLang(lang) {
     currentLang = lang;
     dom.root.lang = lang;
@@ -572,6 +598,8 @@
     dom.langVi.setAttribute("aria-pressed", String(lang === "vi"));
     dom.langEn.setAttribute("aria-pressed", String(lang === "en"));
     dom.themeToggle.setAttribute("aria-label", UI_TEXT[lang].themeLabel);
+    dom.contactLabel.textContent = UI_TEXT[lang].contactLabel;
+    dom.contactBtn.setAttribute("aria-label", UI_TEXT[lang].contactLabel);
     safeSetStorage("site_lang", lang);
     renderApp(null, false);
   }
@@ -1257,6 +1285,7 @@ void main() {
     selectApp(0);
   });
 
+  dom.contactBtn.addEventListener("click", openContact);
   dom.langVi.addEventListener("click", () => applyLang("vi"));
   dom.langEn.addEventListener("click", () => applyLang("en"));
   dom.themeToggle.addEventListener("click", () => {

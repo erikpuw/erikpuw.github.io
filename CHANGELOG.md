@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Thêm nút Liên hệ (email) cạnh nút đổi ngôn ngữ và sáng tối; trên máy tính bấm vào thì chép luôn địa chỉ.
 - Gộp 4 banner ngày, đêm, mưa, bão của puwdesk thành một banner động 2160×1080, 60fps có chữ, bản tiếng Việt và tiếng Anh riêng; sửa ảnh Hình nền tiếng Việt bị ô chú thích che nút.
 - Thay 5 banner PUW Notch bằng 9 banner động 2160×1080, 60fps, có bản tiếng Việt và tiếng Anh riêng: kính mờ mặc định, các kiểu kính, đủ mười trang, thông báo và bong bóng.
 - Thay 8 banner PuwBar bằng banner động 2160×1080, 60fps, có bản tiếng Việt và tiếng Anh riêng; cập nhật đúng 7 kiểu giao diện.

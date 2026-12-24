@@ -110,10 +110,30 @@ button {
   display: inline-flex;
   align-items: center;
   height: 44px;
-  padding: 4px 6px 4px 4px;
+  padding: 4px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background-color: var(--pill-bg);
+}
+
+.contact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 98px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  margin-right: 4px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-muted);
 }
 
 .lang-switch {
@@ -154,7 +174,7 @@ button {
 .ctrl-divider {
   width: 1px;
   height: 18px;
-  margin: 0 6px 0 8px;
+  margin: 0 4px 0 8px;
   background-color: var(--border-strong);
 }
 
@@ -162,8 +182,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -171,11 +191,25 @@ button {
   cursor: pointer;
 }
 
+/* Vùng chạm 44px, không làm nút to ra */
+.contact-btn,
+.theme-btn {
+  position: relative;
+}
+
+.contact-btn::after,
+.theme-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
 :root[data-theme="dark"] #icon-sun,
 :root[data-theme="light"] #icon-moon {
   display: none;
 }
 
+.contact-btn:hover,
 .theme-btn:hover {
   color: var(--text);
   background-color: var(--pill-active);
@@ -183,6 +217,7 @@ button {
 
 .brand-home:focus-visible,
 .lang-btn:focus-visible,
+.contact-btn:focus-visible,
 .theme-btn:focus-visible,
 .btn:focus-visible,
 .banner-tab:focus-visible,
@@ -753,7 +788,6 @@ button {
     top: 0;
   }
 
-  .theme-btn,
   .footer-github {
     width: 44px;
     height: 44px;
@@ -850,5 +884,17 @@ button {
   .banner-frame.is-loading .banner-skeleton span::after {
     animation: none;
     background: none;
+  }
+}
+
+/* Màn hình hẹp: nút Liên hệ chỉ còn biểu tượng */
+@media (max-width: 480px) {
+  .contact-btn {
+    min-width: 34px;
+    padding: 0;
+  }
+
+  .contact-label {
+    display: none;
   }
 }
