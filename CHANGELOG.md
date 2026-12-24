@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Khi ảnh banner tải lâu hơn 120ms, khung hiện skeleton mô phỏng bố cục banner kèm vệt sáng chạy ngang; chế độ giảm chuyển động chỉ hiện khối tĩnh.
 - Bỏ hàng icon và tên ứng dụng ở cột chữ vì banner và thanh chọn ứng dụng đã có; tiêu đề giới thiệu đứng đầu.
 - Đổi 9 banner GIF (khoảng 26 MB) sang MP4 kèm ảnh WebP đầu cảnh (khoảng 2,7 MB). Trang chỉ tải cảnh đang xem, không tải trước cả bộ: mở puwdesk từ 22,5 MB còn khoảng 0,6 MB.
 - Khung banner cố định đúng tỉ lệ 2:1, hết dải trống trên dưới, to hơn trên desktop và giữ nguyên vị trí khi đổi ứng dụng. Trên mobile banner nằm đầu trang; nút chọn cảnh gom về một hàng cuộn ngang.
