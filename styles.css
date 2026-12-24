@@ -205,9 +205,35 @@ button {
   inset: -5px;
 }
 
-:root[data-theme="dark"] #icon-sun,
-:root[data-theme="light"] #icon-moon {
-  display: none;
+/* Icon sáng tối: cùng một hình, mặt trời nở ra rồi bị che khuyết thành mặt trăng, tia nắng xoay và thu vào */
+.theme-core,
+.theme-shade,
+.theme-rays {
+  transform-origin: 12px 12px;
+}
+
+/* Chỉ biến hình sau khi khách bấm, lúc mở trang thì hiện đúng hình ngay */
+.can-morph :is(.theme-core, .theme-shade, .theme-rays) {
+  transition:
+    transform 450ms cubic-bezier(0.77, 0, 0.175, 1),
+    opacity 160ms ease;
+}
+
+:root[data-theme="light"] .can-morph .theme-rays {
+  transition-delay: 0ms, 210ms;
+}
+
+:root[data-theme="light"] .theme-core {
+  transform: scale(0.52);
+}
+
+:root[data-theme="light"] .theme-shade {
+  transform: translate(12px, -12px);
+}
+
+:root[data-theme="dark"] .theme-rays {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
 }
 
 .contact-btn:hover,

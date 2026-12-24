@@ -1398,6 +1398,7 @@ void main() {
   dom.langVi.addEventListener("click", () => chooseLang("vi"));
   dom.langEn.addEventListener("click", () => chooseLang("en"));
   dom.themeToggle.addEventListener("click", () => {
+    dom.themeToggle.classList.add("can-morph");
     applyTheme(currentTheme === "dark" ? "light" : "dark");
   });
 
