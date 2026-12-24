@@ -517,17 +517,8 @@ button {
   overflow: hidden;
   border-radius: 20px;
   background-color: var(--surface);
-}
-
-/* Viền vẽ đè lên trên để không ăn vào ảnh */
-.banner-frame::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border: 1px solid var(--border);
-  border-radius: inherit;
-  pointer-events: none;
+  /* Viền nằm ngoài hình nên rõ như nhau dù cảnh sáng hay tối, ảnh hay video */
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 
 /* Skeleton: mô phỏng bố cục banner, chỉ hiện khi ảnh tải lâu hơn 120ms */
@@ -575,13 +566,14 @@ button {
   to { transform: translateX(100%); }
 }
 
+/* Phủ dư 1px mỗi cạnh: khung có kích thước lẻ thì mép vẫn kín */
 .banner-media,
 .banner-video {
   position: absolute;
-  inset: 0;
+  inset: -1px;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
   object-fit: cover;
 }
 

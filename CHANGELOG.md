@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Viền banner rõ như nhau ở mọi cảnh, lúc ảnh tĩnh cũng như lúc video chạy.
 - Nút chọn cảnh gom thành một thanh rộng bằng banner, cùng kiểu với thanh ứng dụng.
 - Bỏ dải nền và đường kẻ ở thanh trên và chân trang, nền trang chạy suốt màn hình.
 - Chuyển cảnh trong một ứng dụng thì video phát ngay, không còn chớp khung trống hay đứng hình chờ tải.
