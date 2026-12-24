@@ -352,27 +352,6 @@ button {
   min-width: 0;
 }
 
-.app-badge-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.app-icon-img {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.app-name {
-  font-size: 1.24rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
 .hero-headline {
   display: flex;
   flex-direction: column;

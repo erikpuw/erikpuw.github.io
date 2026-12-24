@@ -452,8 +452,6 @@
     homeSub2: document.getElementById("home-sub2"),
     heroSplit: document.getElementById("hero-split"),
     heroCopy: document.getElementById("hero-copy"),
-    appIconImg: document.getElementById("app-icon-img"),
-    appName: document.getElementById("app-name"),
     headlineLine1: document.getElementById("headline-line1"),
     headlineLine2: document.getElementById("headline-line2"),
     heroIntro: document.getElementById("hero-intro"),
@@ -1201,9 +1199,6 @@ void main() {
     const t = app[currentLang];
     const firstMedia = app.media[activeMediaIndex] || app.media[0];
 
-    dom.appIconImg.src = app.icon;
-    dom.appIconImg.alt = app.name;
-    dom.appName.textContent = app.name;
     dom.headlineLine1.textContent = t.line1;
     dom.headlineLine2.textContent = t.line2;
     dom.heroIntro.textContent = t.intro;
