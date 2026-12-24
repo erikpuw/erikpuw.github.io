@@ -131,8 +131,8 @@
         {
           labelVi: "Duyệt AI",
           labelEn: "AI approvals",
-          srcVi: "media/notch-approve-vi.webp",
-          srcEn: "media/notch-approve-en.webp",
+          srcVi: "media/notch-approve-vi.webp?v=2",
+          srcEn: "media/notch-approve-en.webp?v=2",
           animated: true,
         },
         {
