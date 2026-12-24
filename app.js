@@ -445,10 +445,13 @@
         intro: "Use the Floating Garden theme, or set your own videos and pictures as the wallpaper. Written in Rust. It pauses by itself while you play a game or use a fullscreen window.",
       },
       media: [
-        { labelVi: "Ban ngày", labelEn: "Day", src: "media/puwdesk-day.webp", animated: true },
-        { labelVi: "Ban đêm", labelEn: "Night", src: "media/puwdesk-night.webp", animated: true },
-        { labelVi: "Mưa", labelEn: "Rain", src: "media/puwdesk-rain.webp", animated: true },
-        { labelVi: "Bão & Sét", labelEn: "Storm", src: "media/puwdesk-storm.webp", animated: true },
+        {
+          labelVi: "Ngày, đêm, mưa, bão",
+          labelEn: "Day, night, rain, storm",
+          srcVi: "media/puwdesk-garden-vi.webp",
+          srcEn: "media/puwdesk-garden-en.webp",
+          animated: true,
+        },
         {
           labelVi: "Video",
           labelEn: "Video",
@@ -459,7 +462,7 @@
         {
           labelVi: "Hình nền",
           labelEn: "Pictures",
-          srcVi: "media/puwdesk-pictures-vi.webp",
+          srcVi: "media/puwdesk-pictures-vi.webp?v=2",
           srcEn: "media/puwdesk-pictures-en.webp",
           src: "media/puwdesk-pictures-en.webp",
         },
