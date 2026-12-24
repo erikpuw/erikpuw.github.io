@@ -597,13 +597,17 @@ button {
   visibility: visible;
 }
 
-/* Nút chọn cảnh: luôn một hàng để khung banner không xê dịch, dài quá thì cuộn ngang */
+/* Nút chọn cảnh: một thanh rộng bằng banner, chia đều chỗ trống, dài quá thì cuộn ngang */
 .banner-tabs {
   position: relative;
   display: flex;
-  gap: 6px;
+  gap: 2px;
+  width: min(100%, 1280px, max(480px, (100dvh - 300px) * 2));
   max-width: 100%;
-  padding: 3px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--dock-bg);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -613,27 +617,27 @@ button {
 }
 
 .banner-tab {
-  flex: 0 0 auto;
+  flex: 1 0 auto;
   height: 34px;
-  padding: 0 11px;
-  border: 1px solid var(--border);
+  padding: 0 8px;
+  border: 0;
   border-radius: 10px;
-  background-color: var(--surface);
+  background-color: transparent;
+  white-space: nowrap;
   color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .banner-tab:hover {
   color: var(--text);
-  border-color: var(--border-strong);
+  background-color: var(--pill-active);
 }
 
 .banner-tab[aria-selected="true"] {
   background-color: var(--accent-soft);
-  border-color: var(--accent);
   color: var(--accent);
 }
 
