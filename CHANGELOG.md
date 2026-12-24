@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Thay ảnh hiện khi chia sẻ link bằng ảnh mới có icon thật của sáu ứng dụng.
 - Thêm nút Liên hệ (email) cạnh nút đổi ngôn ngữ và sáng tối; trên máy tính bấm vào thì chép luôn địa chỉ.
 - Gộp 4 banner ngày, đêm, mưa, bão của puwdesk thành một banner động 2160×1080, 60fps có chữ, bản tiếng Việt và tiếng Anh riêng; sửa ảnh Hình nền tiếng Việt bị ô chú thích che nút.
 - Thay 5 banner PUW Notch bằng 9 banner động 2160×1080, 60fps, có bản tiếng Việt và tiếng Anh riêng: kính mờ mặc định, các kiểu kính, đủ mười trang, thông báo và bong bóng.
