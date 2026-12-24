@@ -1,8 +1,5 @@
 (() => {
   const OWNER = "erikpuw";
-  const STATS_CACHE = new Map();
-  const STATS_REQUESTS = new Map();
-  const STATS_LAST_ATTEMPT = new Map();
 
   const UI_TEXT = {
     vi: {
@@ -10,7 +7,6 @@
       comingSoon: "Sắp ra mắt",
       githubBtn: "GitHub",
       sourceBtn: "Xem trên GitHub",
-      releasePageBtn: "Tải trên GitHub",
       starsLabel: "Stars",
       downloadsLabel: "Lượt tải",
       copyright: "© 2026 erikpuw. Bảo lưu mọi quyền.",
@@ -21,7 +17,6 @@
       comingSoon: "Coming soon",
       githubBtn: "GitHub",
       sourceBtn: "View on GitHub",
-      releasePageBtn: "Download on GitHub",
       starsLabel: "Stars",
       downloadsLabel: "Downloads",
       copyright: "© 2026 erikpuw. All rights reserved.",
@@ -63,7 +58,6 @@
     {
       id: "puw_notch",
       repo: "puw_notch",
-      version: "v1.0.43",
       hasRelease: true,
       name: "PUW Notch",
       dockLabel: "PUW Notch",
@@ -96,7 +90,6 @@
       id: "jarvis-windows",
       repo: "jarvis-windows",
       hidden: true,
-      version: "",
       hasRelease: false,
       name: "JARVIS",
       dockLabel: "JARVIS",
@@ -122,7 +115,6 @@
     {
       id: "puwbar",
       repo: "puwbar",
-      version: "v1.0.27",
       hasRelease: true,
       name: "PuwBar",
       dockLabel: "PuwBar",
@@ -205,7 +197,6 @@
     {
       id: "puwvga",
       repo: "puwvga",
-      version: "v1.0.3",
       hasRelease: true,
       name: "puwvga",
       dockLabel: "puwvga",
@@ -267,7 +258,6 @@
     {
       id: "puw-player",
       repo: "puw-player",
-      version: "v1.0.3",
       hasRelease: true,
       name: "Puw Player",
       dockLabel: "Puw Player",
@@ -322,7 +312,6 @@
     {
       id: "lenovo-toolkit",
       repo: "lenovo-toolkit",
-      version: "v1.0.4",
       hasRelease: true,
       name: "Lenovo Toolkit",
       dockLabel: "Lenovo Toolkit",
@@ -377,7 +366,6 @@
     {
       id: "puwdesk",
       repo: "puwdesk",
-      version: "v1.0.1",
       hasRelease: true,
       name: "puwdesk",
       dockLabel: "puwdesk",
@@ -541,177 +529,140 @@
     return null;
   }
 
-  function formatDownloadLabel(version) {
-    const base = UI_TEXT[currentLang].download;
-    return version ? `${base} ${version}` : base;
-  }
-
+  // Chưa chắc chắn bản mới nhất (đang tải, GitHub giới hạn hoặc lỗi) thì nút tải mở trang release.
   function applyReleaseActions(hasRelease, version, url, repo) {
     const ui = UI_TEXT[currentLang];
     if (hasRelease) {
-      const hasDirectDownload = Boolean(url);
-      dom.btnDownload.className = hasDirectDownload ? "btn btn-primary" : "btn btn-secondary";
-      dom.btnDownload.href = url || `https://github.com/${OWNER}/${repo}/releases`;
+      dom.btnDownload.className = "btn btn-primary";
+      dom.btnDownload.href = url || `https://github.com/${OWNER}/${repo}/releases/latest`;
       dom.btnDownload.removeAttribute("aria-disabled");
-      dom.btnDownloadIcon.style.display = hasDirectDownload ? "" : "none";
-      dom.btnDownloadLabel.textContent = hasDirectDownload
-        ? formatDownloadLabel(version)
-        : ui.releasePageBtn;
-
-      dom.btnGithub.className = "btn btn-secondary";
+      dom.btnDownloadIcon.style.display = "";
+      dom.btnDownloadLabel.textContent = version ? `${ui.download} ${version}` : ui.download;
       dom.btnGithubLabel.textContent = ui.githubBtn;
-      dom.statDownloadsWrap.hidden = false;
     } else {
       dom.btnDownload.className = "btn btn-soon";
       dom.btnDownload.removeAttribute("href");
       dom.btnDownload.setAttribute("aria-disabled", "true");
       dom.btnDownloadIcon.style.display = "none";
       dom.btnDownloadLabel.textContent = ui.comingSoon;
-
-      dom.btnGithub.className = "btn btn-secondary";
       dom.btnGithubLabel.textContent = ui.sourceBtn;
-      dom.statDownloadsWrap.hidden = true;
     }
+    dom.statDownloadsWrap.hidden = !hasRelease;
   }
 
-  const STATS_TTL_MS = 15 * 60 * 1000;
-  const STATS_RETRY_DELAY_MS = 60 * 1000;
+  const GITHUB_TTL_MS = 15 * 60 * 1000;
+  const GITHUB_RETRY_MS = 60 * 1000;
+  const GITHUB_MAX_PAUSE_MS = 60 * 60 * 1000;
+  const githubMemory = new Map();
+  const githubRequests = new Map();
+  let githubPausedUntil = Number(safeGetStorage("site_gh_paused_until")) || 0;
 
-  function readStatsStorage(repo) {
-    try {
-      const raw = window.localStorage.getItem(`site_gh_stats_v1_${repo}`);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.ts !== "number" || !parsed.data) {
-        return null;
+  function readGitHubCache(key) {
+    if (!githubMemory.has(key)) {
+      try {
+        const saved = JSON.parse(safeGetStorage(`site_gh_v2_${key}`));
+        if (Number.isFinite(saved?.ts) && saved.data) githubMemory.set(key, saved);
+      } catch {
+        // Bỏ qua cache hỏng, dữ liệu sẽ được tải lại.
       }
-      return { data: parsed.data, fresh: Date.now() - parsed.ts <= STATS_TTL_MS };
-    } catch {
-      return null;
     }
+    const entry = githubMemory.get(key);
+    if (!entry) return null;
+    const age = Date.now() - entry.ts;
+    return { data: entry.data, fresh: age >= 0 && age <= GITHUB_TTL_MS };
   }
 
-  function writeStatsStorage(repo, data) {
+  function writeGitHubCache(key, data) {
+    const entry = { ts: Date.now(), data };
+    githubMemory.set(key, entry);
+    safeSetStorage(`site_gh_v2_${key}`, JSON.stringify(entry));
+  }
+
+  // Lưu lại thời điểm được gọi tiếp để tải lại trang cũng không gọi dồn.
+  function pauseGitHub(ms) {
+    githubPausedUntil = Date.now() + Math.min(Math.max(ms || 0, GITHUB_RETRY_MS), GITHUB_MAX_PAUSE_MS);
+    safeSetStorage("site_gh_paused_until", String(githubPausedUntil));
+  }
+
+  async function githubGet(path) {
+    const wait = githubPausedUntil - Date.now();
+    if (wait > 0 && wait <= GITHUB_MAX_PAUSE_MS) throw new Error("GitHub API is paused");
+
+    let res;
     try {
-      window.localStorage.setItem(
-        `site_gh_stats_v1_${repo}`,
-        JSON.stringify({ ts: Date.now(), data })
-      );
-    } catch {
-      // Ignore storage errors
+      res = await fetch(`https://api.github.com${path}`, {
+        headers: { Accept: "application/vnd.github+json" },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (res.ok) return await res.json();
+    } catch (error) {
+      pauseGitHub(GITHUB_RETRY_MS);
+      throw error;
     }
+
+    if (res.status === 404) return [];
+    const limited = res.headers.get("x-ratelimit-remaining") === "0";
+    pauseGitHub(
+      limited
+        ? Number(res.headers.get("x-ratelimit-reset")) * 1000 - Date.now()
+        : Number(res.headers.get("retry-after")) * 1000
+    );
+    throw new Error(`GitHub returned ${res.status}`);
   }
 
-  async function fetchAllReleases(repo, headers) {
-    const all = [];
+  // Một lượt gọi lấy số sao của mọi ứng dụng.
+  async function fetchStars() {
+    const repos = await githubGet(`/users/${OWNER}/repos?per_page=100`);
+    return Object.fromEntries(repos.map((repo) => [repo.name, repo.stargazers_count]));
+  }
+
+  async function fetchReleaseInfo(repo) {
+    const releases = [];
     for (let page = 1; page <= 5; page += 1) {
-      const res = await fetch(
-        `https://api.github.com/repos/${OWNER}/${repo}/releases?per_page=100&page=${page}`,
-        { headers, signal: AbortSignal.timeout(10000) }
-      );
-      if (!res.ok) throw new Error(`GitHub releases returned ${res.status}`);
-      const batch = await res.json();
-      if (!Array.isArray(batch) || batch.length === 0) break;
-      all.push(...batch);
+      const batch = await githubGet(`/repos/${OWNER}/${repo}/releases?per_page=100&page=${page}`);
+      releases.push(...batch.filter((release) => !release.draft));
       if (batch.length < 100) break;
     }
-    return all;
+    if (releases.length === 0) return { hasRelease: false };
+
+    const latest = releases.find((release) => !release.prerelease) || releases[0];
+    return {
+      hasRelease: true,
+      version: latest.tag_name,
+      url: pickDownloadAsset(latest.assets)?.browser_download_url || null,
+      downloads: releases
+        .flatMap((release) => release.assets)
+        .reduce((total, asset) => total + asset.download_count, 0),
+    };
   }
 
-  async function hydrateGitHubStats(app, targetIndex) {
-    const fallbackUrl = `https://github.com/${OWNER}/${app.repo}/releases`;
-    const stored = readStatsStorage(app.repo);
-    let info = STATS_CACHE.get(app.repo) || stored?.data || {
-        hasRelease: Boolean(app.hasRelease),
-        version: app.version || "",
-        url: fallbackUrl,
-        stars: null,
-        downloads: null,
-      };
-
-    STATS_CACHE.set(app.repo, info);
-    if (activeIndex === targetIndex) {
-      applyReleaseActions(info.hasRelease, info.version, info.url, app.repo);
-      dom.statStars.textContent = info.stars === null ? "—" : formatCount(info.stars);
-      dom.statDownloads.textContent = info.downloads === null ? "—" : formatCount(info.downloads);
+  function refreshGitHub(key, load) {
+    if (readGitHubCache(key)?.fresh) return Promise.resolve();
+    if (!githubRequests.has(key)) {
+      const request = load()
+        .then((data) => writeGitHubCache(key, data))
+        .catch(() => {}) // Giữ số liệu đã lưu khi GitHub không trả dữ liệu.
+        .finally(() => githubRequests.delete(key));
+      githubRequests.set(key, request);
     }
-    const lastAttempt = STATS_LAST_ATTEMPT.get(app.repo) || 0;
-    if (stored?.fresh || STATS_REQUESTS.has(app.repo) || Date.now() - lastAttempt < STATS_RETRY_DELAY_MS) return;
+    return githubRequests.get(key);
+  }
 
-    STATS_LAST_ATTEMPT.set(app.repo, Date.now());
-    const request = (async () => {
-      try {
-        const headers = { Accept: "application/vnd.github+json" };
-        const [repoRes, allReleases] = await Promise.all([
-          fetch(`https://api.github.com/repos/${OWNER}/${app.repo}`, {
-            headers,
-            signal: AbortSignal.timeout(10000),
-          }).catch(() => null),
-          fetchAllReleases(app.repo, headers).catch(() => null),
-        ]);
+  function renderGitHubStats(app) {
+    if (APPS[activeIndex] !== app) return;
+    const stars = readGitHubCache("stars")?.data[app.repo];
+    const releases = readGitHubCache(app.repo);
+    const latest = releases?.fresh ? releases.data : {};
+    applyReleaseActions(releases?.data.hasRelease ?? app.hasRelease, latest.version, latest.url, app.repo);
+    dom.statStars.textContent = formatCount(stars);
+    dom.statDownloads.textContent = formatCount(releases?.data.downloads);
+  }
 
-        const updated = { ...info };
-        let repoUpdated = false;
-        if (repoRes?.ok) {
-          try {
-            const repoData = await repoRes.json();
-            if (Number.isFinite(repoData.stargazers_count)) {
-              updated.stars = repoData.stargazers_count;
-              repoUpdated = true;
-            }
-          } catch {
-            // Keep cached repository stats when GitHub returns invalid JSON.
-          }
-        }
-
-        let releasesUpdated = false;
-        if (Array.isArray(allReleases)) {
-          const published = allReleases.filter((rel) => rel && !rel.draft);
-          if (published.length > 0) {
-            updated.hasRelease = true;
-            const latest = published.find((rel) => !rel.prerelease) || published[0];
-            if (typeof latest.tag_name === "string" && latest.tag_name.trim()) {
-              updated.version = latest.tag_name.trim();
-            }
-            const asset = pickDownloadAsset(latest.assets);
-            updated.url = asset?.browser_download_url || null;
-
-            let totalDownloads = 0;
-            for (const rel of published) {
-              if (!Array.isArray(rel.assets)) continue;
-              for (const a of rel.assets) {
-                if (Number.isFinite(a.download_count)) {
-                  totalDownloads += a.download_count;
-                }
-              }
-            }
-            updated.downloads = totalDownloads;
-          } else {
-            updated.hasRelease = false;
-            updated.version = "";
-            updated.url = null;
-            updated.downloads = 0;
-          }
-          releasesUpdated = true;
-        }
-
-        if (repoUpdated || releasesUpdated) {
-          info = updated;
-          STATS_CACHE.set(app.repo, info);
-          if (repoUpdated && releasesUpdated) writeStatsStorage(app.repo, info);
-        }
-      } catch {
-        // Keep the cached values visible when GitHub is unavailable.
-      }
-    })();
-    STATS_REQUESTS.set(app.repo, request);
-    await request;
-    STATS_REQUESTS.delete(app.repo);
-
-    if (activeIndex !== targetIndex) return;
-    applyReleaseActions(info.hasRelease, info.version, info.url, app.repo);
-    dom.statStars.textContent = info.stars === null ? "—" : formatCount(info.stars);
-    dom.statDownloads.textContent = info.downloads === null ? "—" : formatCount(info.downloads);
+  function updateGitHubStats(app) {
+    const render = () => renderGitHubStats(app);
+    render();
+    refreshGitHub("stars", fetchStars).then(render);
+    refreshGitHub(app.repo, () => fetchReleaseInfo(app.repo)).then(render);
   }
 
   function renderBannerTabs(app) {
@@ -1203,24 +1154,16 @@ void main() {
     dom.headlineLine2.textContent = t.line2;
     dom.heroIntro.textContent = t.intro;
 
-    applyReleaseActions(
-      Boolean(app.hasRelease),
-      app.version,
-      null,
-      app.repo
-    );
     dom.btnGithub.href = `https://github.com/${OWNER}/${app.repo}`;
 
     dom.statStarsLabel.textContent = ui.starsLabel;
     dom.statDownloadsLabel.textContent = ui.downloadsLabel;
-    dom.statStars.textContent = "—";
-    dom.statDownloads.textContent = "—";
 
     setBannerMedia(firstMedia, app);
     renderBannerTabs(app);
 
     replaySlide(dom.heroCopy, direction);
-    hydrateGitHubStats(app, activeIndex);
+    updateGitHubStats(app);
   }
 
   function selectApp(index, updateHash = true) {
@@ -1279,8 +1222,10 @@ void main() {
   applyLang(currentLang);
   moveDockPill(false);
   document.addEventListener("visibilitychange", () => {
+    const app = APPS[activeIndex];
     if (document.hidden) homeSilk.pause();
-    else if (APPS[activeIndex].isHome) homeSilk.start();
+    else if (app.isHome) homeSilk.start();
+    else updateGitHubStats(app);
   });
   window.addEventListener("resize", () => {
     moveDockPill(false);

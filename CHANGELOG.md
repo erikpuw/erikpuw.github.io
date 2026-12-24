@@ -9,7 +9,8 @@
 - Đổi ứng dụng chỉ trượt phần chữ, banner chuyển bằng fade 200ms. Chế độ giảm chuyển động hiện ảnh tĩnh kèm nút phát.
 - Phím mũi tên trong hàng nút cảnh đổi cảnh; Alt+mũi tên trả lại cho trình duyệt.
 - Sửa nút sáng/tối hiện cả hai biểu tượng, id thống kê bị trùng làm ẩn nhầm số sao, nội dung bị cắt trên màn hình thấp, và độ tương phản nút tải của puwvga, Lenovo Toolkit, puwdesk ở nền sáng.
-- Giữ số sao, lượt tải và liên kết bản phát hành từ cache khi GitHub tạm thời lỗi; hiển thị cache cũ trong lúc cập nhật, giới hạn mỗi repo một lượt gọi đồng thời và chờ 1 phút trước khi thử lại sau lỗi. Cache hợp lệ trong 15 phút.
+- Giữ số sao, lượt tải và liên kết bản phát hành từ cache khi GitHub tạm thời lỗi; cache hợp lệ trong 15 phút. Số sao của mọi ứng dụng lấy trong một lượt gọi. Khi GitHub báo hết lượt, trang ngừng gọi đến đúng giờ được mở lại, kể cả khi tải lại trang.
+- Bỏ phiên bản ghi cứng trong code. Nút tải chỉ ghi phiên bản khi GitHub vừa xác nhận; nếu không thì mở trang release mới nhất. Dự án chưa có release hiện “Sắp ra mắt”.
 - Dựng lại toàn bộ website thành một trang duy nhất: thanh đầu cố định, thanh chân cố định, khu vực giữa dàn ngang và thanh chọn ứng dụng nằm sát chân trang.
 - Thêm trang Home với nền lụa 3D vẽ trực tiếp bằng WebGL2, tự chạy ngay khi mở trang, tôn trọng chế độ giảm chuyển động.
 - Thanh chọn ứng dụng có khung nổi trượt mượt khi đổi ứng dụng; hỗ trợ cuộn ngang trên mobile.
