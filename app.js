@@ -79,11 +79,11 @@
         intro: "Music, tasks, notifications, weather, a calendar, and a small robot tucked into the top edge of your screen. Free, open source, written in Rust.",
       },
       media: [
-        { labelVi: "Music", labelEn: "Music", src: "media/notch-1.webp", video: "media/notch-1.mp4" },
-        { labelVi: "7.3 MB", labelEn: "7.3 MB", src: "media/notch-2.webp", video: "media/notch-2.mp4" },
-        { labelVi: "LocalSend", labelEn: "LocalSend", src: "media/notch-3.webp", video: "media/notch-3.mp4" },
-        { labelVi: "Cảm xúc", labelEn: "Feelings", src: "media/notch-4.webp", video: "media/notch-4.mp4" },
-        { labelVi: "Agent", labelEn: "Agent", src: "media/notch-5.webp", video: "media/notch-5.mp4" },
+        { labelVi: "Music", labelEn: "Music", src: "media/notch-1.webp", animated: true },
+        { labelVi: "7.3 MB", labelEn: "7.3 MB", src: "media/notch-2.webp", animated: true },
+        { labelVi: "LocalSend", labelEn: "LocalSend", src: "media/notch-3.webp", animated: true },
+        { labelVi: "Cảm xúc", labelEn: "Feelings", src: "media/notch-4.webp", animated: true },
+        { labelVi: "Agent", labelEn: "Agent", src: "media/notch-5.webp", animated: true },
       ],
     },
     {
@@ -139,58 +139,58 @@
         {
           labelVi: "Liquid Glass",
           labelEn: "Liquid Glass",
-          srcVi: "media/puwbar-5-vi.webp",
-          srcEn: "media/puwbar-5-en.webp",
-          src: "media/puwbar-5-en.webp",
+          srcVi: "media/puwbar-liquid-vi.webp?v=4",
+          srcEn: "media/puwbar-liquid-en.webp?v=4",
+          animated: true,
         },
         {
-          labelVi: "6 giao diện",
-          labelEn: "6 XAML Styles",
-          srcVi: "media/puwbar-styles-vi.webp?v=3",
-          srcEn: "media/puwbar-styles-en.webp?v=2",
-          src: "media/puwbar-styles-en.webp?v=2",
+          labelVi: "7 kiểu",
+          labelEn: "7 styles",
+          srcVi: "media/puwbar-styles-vi.webp?v=4",
+          srcEn: "media/puwbar-styles-en.webp?v=4",
+          animated: true,
         },
         {
           labelVi: "Gộp & Tách",
           labelEn: "Merge & Split",
-          srcVi: "media/puwbar-layout-vi.webp",
-          srcEn: "media/puwbar-layout-en.webp",
-          src: "media/puwbar-layout-en.webp",
+          srcVi: "media/puwbar-layout-vi.webp?v=4",
+          srcEn: "media/puwbar-layout-en.webp?v=4",
+          animated: true,
         },
         {
           labelVi: "Start Menu",
           labelEn: "Start Menu",
-          srcVi: "media/puwbar-start-vi.webp",
-          srcEn: "media/puwbar-start-en.webp",
-          src: "media/puwbar-start-en.webp",
+          srcVi: "media/puwbar-start-vi.webp?v=4",
+          srcEn: "media/puwbar-start-en.webp?v=4",
+          animated: true,
         },
         {
           labelVi: "Tìm kiếm",
           labelEn: "Search",
-          srcVi: "media/puwbar-search-vi.webp",
-          srcEn: "media/puwbar-search-en.webp",
-          src: "media/puwbar-search-en.webp",
+          srcVi: "media/puwbar-search-vi.webp?v=4",
+          srcEn: "media/puwbar-search-en.webp?v=4",
+          animated: true,
         },
         {
-          labelVi: "Control Center",
-          labelEn: "Control Center",
-          srcVi: "media/puwbar-control-vi.webp?v=2",
-          srcEn: "media/puwbar-control-en.webp?v=2",
-          src: "media/puwbar-control-en.webp?v=2",
+          labelVi: "Quick Settings",
+          labelEn: "Quick Settings",
+          srcVi: "media/puwbar-control-vi.webp?v=4",
+          srcEn: "media/puwbar-control-en.webp?v=4",
+          animated: true,
         },
         {
           labelVi: "Thông báo & Lịch",
           labelEn: "Notifications",
-          srcVi: "media/puwbar-notif-vi.webp",
-          srcEn: "media/puwbar-notif-en.webp",
-          src: "media/puwbar-notif-en.webp",
+          srcVi: "media/puwbar-notif-vi.webp?v=4",
+          srcEn: "media/puwbar-notif-en.webp?v=4",
+          animated: true,
         },
         {
           labelVi: "Cài đặt",
           labelEn: "Settings",
-          srcVi: "media/puwbar-settings-vi.webp",
-          srcEn: "media/puwbar-settings-en.webp?v=2",
-          src: "media/puwbar-settings-en.webp?v=2",
+          srcVi: "media/puwbar-settings-vi.webp?v=4",
+          srcEn: "media/puwbar-settings-en.webp?v=4",
+          animated: true,
         },
       ],
     },
@@ -387,10 +387,10 @@
         intro: "Use the Floating Garden theme, or set your own videos and pictures as the wallpaper. Written in Rust. It pauses by itself while you play a game or use a fullscreen window.",
       },
       media: [
-        { labelVi: "Ban ngày", labelEn: "Day", src: "media/puwdesk-day.webp", video: "media/puwdesk-day.mp4" },
-        { labelVi: "Ban đêm", labelEn: "Night", src: "media/puwdesk-night.webp", video: "media/puwdesk-night.mp4" },
-        { labelVi: "Mưa", labelEn: "Rain", src: "media/puwdesk-rain.webp", video: "media/puwdesk-rain.mp4" },
-        { labelVi: "Bão & Sét", labelEn: "Storm", src: "media/puwdesk-storm.webp", video: "media/puwdesk-storm.mp4" },
+        { labelVi: "Ban ngày", labelEn: "Day", src: "media/puwdesk-day.webp", animated: true },
+        { labelVi: "Ban đêm", labelEn: "Night", src: "media/puwdesk-night.webp", animated: true },
+        { labelVi: "Mưa", labelEn: "Rain", src: "media/puwdesk-rain.webp", animated: true },
+        { labelVi: "Bão & Sét", labelEn: "Storm", src: "media/puwdesk-storm.webp", animated: true },
         {
           labelVi: "Video",
           labelEn: "Video",
@@ -693,6 +693,11 @@
     return (currentLang === "vi" ? item.srcVi : item.srcEn) || item.src || "";
   }
 
+  // Banner động: tệp MP4 nằm cạnh ảnh WebP khung đầu, cùng tên.
+  function getMediaVideo(item) {
+    return item.animated ? getMediaSrc(item).replace(".webp", ".mp4") : "";
+  }
+
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const preloadedMedia = new Set();
   let bannerLoadTimer = 0;
@@ -734,13 +739,14 @@
 
   // Ảnh tĩnh hiện trước, video chỉ tải sau đó và chỉ cho cảnh đang xem.
   function playBannerVideo(item) {
-    if (!item.video || dom.bannerVideo.getAttribute("src") === item.video) return;
+    const video = getMediaVideo(item);
+    if (!video || dom.bannerVideo.getAttribute("src") === video) return;
     const reduced = reducedMotion.matches;
     dom.bannerVideo.controls = reduced;
     dom.bannerVideo.classList.toggle("is-visible", reduced);
-    dom.bannerVideo.poster = reduced ? item.src : "";
+    dom.bannerVideo.poster = reduced ? getMediaSrc(item) : "";
     dom.bannerVideo.preload = reduced ? "none" : "auto";
-    dom.bannerVideo.src = item.video;
+    dom.bannerVideo.src = video;
     // Trình duyệt chặn tự phát thì giữ nguyên ảnh tĩnh.
     if (!reduced) dom.bannerVideo.play().catch(() => {});
   }

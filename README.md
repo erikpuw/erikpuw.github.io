@@ -15,7 +15,7 @@ Website là một trang tĩnh duy nhất, không cần bước build:
 - `media/`: banner 1280×640 của từng ứng dụng. Ảnh tĩnh là WebP, có bản Việt và Anh. Banner động gồm một MP4 và một WebP cùng tên lấy từ khung hình đầu.
 - `assets/`: favicon, ảnh chia sẻ và giấy phép biểu tượng.
 
-Trang hiện ảnh WebP trước, sau đó mới tải MP4 của cảnh đang xem. Thêm banner động thì khai báo cả `src` và `video` trong `ALL_APPS`.
+Trang hiện ảnh WebP trước, sau đó mới tải MP4 của cảnh đang xem. Thêm banner động thì đặt MP4 cạnh WebP cùng tên và khai báo `animated: true` trong `ALL_APPS`.
 
 Để ẩn hoặc hiện một ứng dụng, đổi `hidden` của mục đó trong `ALL_APPS` ở `app.js`.
 

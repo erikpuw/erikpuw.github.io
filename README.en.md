@@ -15,7 +15,7 @@ The site is a single static page with no build step:
 - `media/`: 1280×640 banners for each app. Stills are WebP with Vietnamese and English versions. An animated banner is an MP4 plus a WebP of its first frame, under the same name.
 - `assets/`: favicon, share image and icon licenses.
 
-The page shows the WebP first, then loads the MP4 for the scene being viewed. When adding an animated banner, set both `src` and `video` in `ALL_APPS`.
+The page shows the WebP first, then loads the MP4 for the scene being viewed. When adding an animated banner, put the MP4 next to its WebP and set `animated: true` in `ALL_APPS`.
 
 To hide or show an app, change its `hidden` flag in `ALL_APPS` inside `app.js`.
 

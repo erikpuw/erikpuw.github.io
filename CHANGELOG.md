@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Thay 8 banner PuwBar bằng banner động 2160×1080, 60fps, có bản tiếng Việt và tiếng Anh riêng; cập nhật đúng 7 kiểu giao diện.
 - Khi ảnh banner tải lâu hơn 120ms, khung hiện skeleton mô phỏng bố cục banner, ánh shimmer chạy bên trong từng khối; chế độ giảm chuyển động chỉ hiện khối tĩnh.
 - Bỏ hàng icon và tên ứng dụng ở cột chữ vì banner và thanh chọn ứng dụng đã có; tiêu đề giới thiệu đứng đầu.
 - Đổi 9 banner GIF (khoảng 26 MB) sang MP4 kèm ảnh WebP đầu cảnh (khoảng 2,7 MB). Trang chỉ tải cảnh đang xem, không tải trước cả bộ: mở puwdesk từ 22,5 MB còn khoảng 0,6 MB.
