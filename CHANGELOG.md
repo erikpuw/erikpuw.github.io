@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Bấm đổi cảnh, hình đứng yên khi video bắt đầu chạy, không còn nhích xuống ở màn hình phóng 125% và 175%.
 - Viền banner rõ như nhau ở mọi cảnh, lúc ảnh tĩnh cũng như lúc video chạy.
 - Nút chọn cảnh gom thành một thanh rộng bằng banner, cùng kiểu với thanh ứng dụng.
 - Bỏ dải nền và đường kẻ ở thanh trên và chân trang, nền trang chạy suốt màn hình.
