@@ -791,6 +791,7 @@ button {
 
   .banner-tab {
     height: 44px;
+    padding: 0 14px;
   }
 
   .stage-wrap {
@@ -879,25 +880,6 @@ button {
   .banner-frame.is-loading .banner-skeleton span::after {
     animation: none;
     background: none;
-  }
-}
-
-/* Điện thoại: nút cảnh xếp lưới ba cột, hàng nào cũng đầy; bốn nút thì xếp hai hàng đôi */
-@media (max-width: 760px) {
-  .banner-tabs {
-    flex-wrap: wrap;
-  }
-
-  .banner-tab {
-    flex: 1 0 30%;
-    height: 40px;
-    padding: 0 4px;
-    font-size: 0.78rem;
-  }
-
-  .banner-tab:first-child:nth-last-child(4),
-  .banner-tab:first-child:nth-last-child(4) ~ .banner-tab {
-    flex-basis: 40%;
   }
 }
 
