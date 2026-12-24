@@ -789,7 +789,10 @@
       btn.tabIndex = i === activeMediaIndex ? 0 : -1;
       btn.textContent = currentLang === "vi" ? item.labelVi : item.labelEn;
       btn.addEventListener("click", () => selectMedia(i));
-      btn.addEventListener("pointerenter", () => preloadMedia(item));
+      btn.addEventListener("pointerenter", () => {
+        preloadMedia(item);
+        preloadVideo(item);
+      });
       dom.bannerTabs.appendChild(btn);
     });
   }
@@ -807,6 +810,7 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const preloadedMedia = new Set();
   let bannerLoadTimer = 0;
+  let bannerFadeIn = true;
 
   function preloadMedia(item) {
     const src = getMediaSrc(item);
@@ -815,43 +819,94 @@
     new Image().src = src;
   }
 
+  const videoBlobs = new Map();
+  const pendingVideos = new Set();
+  let preloads = new AbortController();
+  let scenesQueued = false;
+
+  // Giữ sẵn video trong bộ nhớ để bấm sang cảnh là phát ngay.
+  async function preloadVideo(item) {
+    const src = getMediaVideo(item);
+    if (!src || videoBlobs.has(src) || pendingVideos.has(src)) return;
+    if (reducedMotion.matches || navigator.connection?.saveData) return;
+    pendingVideos.add(src);
+    try {
+      const response = await fetch(src, { priority: "low", signal: preloads.signal });
+      if (response.ok) videoBlobs.set(src, URL.createObjectURL(await response.blob()));
+    } catch {
+      // Lỗi mạng hoặc bị hủy: khi bấm sẽ tải trực tiếp.
+    } finally {
+      pendingVideos.delete(src);
+    }
+  }
+
+  // Cảnh đang xem đã chạy: tải sẵn các cảnh còn lại, lần lượt từng video.
+  async function preloadScenes() {
+    const { media, isHome } = APPS[activeIndex];
+    if (isHome || scenesQueued) return;
+    scenesQueued = true;
+    const { signal } = preloads;
+    media.forEach(preloadMedia);
+    for (const item of [...media.slice(activeMediaIndex + 1), ...media.slice(0, activeMediaIndex + 1)]) {
+      if (signal.aborted) return;
+      await preloadVideo(item);
+    }
+  }
+
+  // Nhường băng thông cho cảnh vừa chọn.
+  function cancelPreloads() {
+    preloads.abort();
+    preloads = new AbortController();
+    scenesQueued = false;
+  }
+
   function finishBannerLoad(event) {
     window.clearTimeout(bannerLoadTimer);
     dom.bannerFrame.classList.remove("is-loading");
     dom.bannerFrame.setAttribute("aria-busy", "false");
     if (event.type !== "load") return;
 
-    dom.bannerMedia.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 200,
-      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-    });
+    if (bannerFadeIn) {
+      dom.bannerMedia.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 200,
+        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+      });
+    }
     const app = APPS[activeIndex];
     if (app.isHome) return;
-    playBannerVideo(app.media[activeMediaIndex]);
-    preloadMedia(app.media[activeMediaIndex + 1]);
+    const item = app.media[activeMediaIndex];
+    playBannerVideo(item);
+    if (!item.animated || reducedMotion.matches) preloadScenes();
   }
 
   dom.bannerMedia.addEventListener("load", finishBannerLoad);
   dom.bannerMedia.addEventListener("error", finishBannerLoad);
   dom.bannerVideo.addEventListener("playing", () => dom.bannerVideo.classList.add("is-visible"));
+  dom.bannerVideo.addEventListener("canplaythrough", preloadScenes);
 
   let canvasPlayback = null;
+  let bannerVideoSrc = "";
 
   // Trình duyệt chặn tự phát (chế độ chặn của Edge, tiết kiệm pin trên iPhone): vẽ video lên canvas.
   function playOnCanvas(src) {
     stopBannerVideo();
     const playback = new AbortController();
-    playback.src = src;
     canvasPlayback = playback;
-    BannerPlayer.start(dom.bannerCanvas, src, {
+    bannerVideoSrc = src;
+    BannerPlayer.start(dom.bannerCanvas, videoBlobs.get(src) || src, {
       signal: playback.signal,
-      onFirstFrame: () => dom.bannerCanvas.classList.add("is-visible"),
+      onFirstFrame: () => {
+        dom.bannerCanvas.classList.add("is-visible");
+        preloadScenes();
+      },
     }).catch(() => {
       // Không vẽ được thì giữ ảnh tĩnh.
     });
   }
 
   function stopBannerVideo() {
+    cancelPreloads();
+    bannerVideoSrc = "";
     canvasPlayback?.abort();
     canvasPlayback = null;
     dom.bannerCanvas.classList.remove("is-visible");
@@ -862,20 +917,20 @@
     dom.bannerVideo.load();
   }
 
-  // Ảnh tĩnh hiện trước, video chỉ tải sau đó và chỉ cho cảnh đang xem.
+  // Ảnh tĩnh hiện trước, video của cảnh đang xem phát sau đó.
   function playBannerVideo(item) {
     const video = getMediaVideo(item);
-    if (!video || dom.bannerVideo.getAttribute("src") === video || canvasPlayback?.src === video) return;
+    if (!video || bannerVideoSrc === video) return;
+    bannerVideoSrc = video;
     const reduced = reducedMotion.matches;
     dom.bannerVideo.controls = reduced;
     dom.bannerVideo.classList.toggle("is-visible", reduced);
     dom.bannerVideo.poster = reduced ? getMediaSrc(item) : "";
     dom.bannerVideo.preload = reduced ? "none" : "auto";
-    dom.bannerVideo.src = video;
+    dom.bannerVideo.src = videoBlobs.get(video) || video;
     if (reduced) return;
     dom.bannerVideo.play().catch((error) => {
-      const current = dom.bannerVideo.getAttribute("src") === video;
-      if (error.name === "NotAllowedError" && current) playOnCanvas(video);
+      if (error.name === "NotAllowedError" && bannerVideoSrc === video) playOnCanvas(video);
     });
   }
 
@@ -894,6 +949,8 @@
     dom.bannerFrame.classList.remove("is-loading");
     dom.bannerFrame.setAttribute("aria-busy", "true");
     dom.bannerMedia.src = src;
+    // Ảnh đã tải sẵn thì đổi ngay, không mờ dần từ khung trống.
+    bannerFadeIn = !dom.bannerMedia.complete;
     bannerLoadTimer = window.setTimeout(() => dom.bannerFrame.classList.add("is-loading"), 120);
   }
 
@@ -967,7 +1024,12 @@
         ? `${HOME_SVG}<span class="dock-label">${app.dockLabel}</span>`
         : `<img class="dock-icon" src="${app.icon}" alt=""><span class="dock-label">${app.dockLabel}</span>`;
       btn.addEventListener("click", () => selectApp(index));
-      if (!app.isHome) btn.addEventListener("pointerenter", () => preloadMedia(app.media[0]));
+      if (!app.isHome) {
+        btn.addEventListener("pointerenter", () => {
+          preloadMedia(app.media[0]);
+          preloadVideo(app.media[0]);
+        });
+      }
       dom.appDock.appendChild(btn);
     });
     dom.appDock.addEventListener(

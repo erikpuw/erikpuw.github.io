@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Chuyển cảnh trong một ứng dụng thì video phát ngay, không còn chớp khung trống hay đứng hình chờ tải.
 - Banner động tự chạy ngay khi mở hoặc tải lại trang, kể cả khi trình duyệt chặn video tự phát.
 - Mặc định mở tiếng Anh, máy đặt múi giờ Việt Nam thì mở tiếng Việt; nhớ lựa chọn khi khách tự bấm đổi.
 - Thay ảnh hiện khi chia sẻ link bằng ảnh mới có icon thật của sáu ứng dụng.
