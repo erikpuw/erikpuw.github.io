@@ -531,7 +531,7 @@
   let activeIndex = 0;
   let activeMediaIndex = 0;
   let dockPill = null;
-  let currentLang = safeGetStorage("site_lang") === "en" ? "en" : "vi";
+  let currentLang = detectLang();
   let currentTheme = safeGetStorage("site_theme") === "light" ? "light" : "dark";
 
   function safeGetStorage(key) {
@@ -540,6 +540,23 @@
     } catch {
       return null;
     }
+  }
+
+  // Mặc định tiếng Anh, máy đặt múi giờ Việt Nam thì tiếng Việt. Khách tự bấm thì giữ lựa chọn đó.
+  function detectLang() {
+    const chosen = safeGetStorage("lang_choice");
+    if (chosen === "vi" || chosen === "en") return chosen;
+    // Bản cũ tự lưu "vi" cho mọi khách, chỉ "en" là do khách bấm.
+    if (safeGetStorage("site_lang") === "en") return "en";
+
+    // So theo tên múi giờ vì UTC+7 dùng chung nhiều nước.
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return zone === "Asia/Ho_Chi_Minh" || zone === "Asia/Saigon" ? "vi" : "en";
+  }
+
+  function chooseLang(lang) {
+    safeSetStorage("lang_choice", lang);
+    applyLang(lang);
   }
 
   function safeSetStorage(key, value) {
@@ -600,7 +617,6 @@
     dom.themeToggle.setAttribute("aria-label", UI_TEXT[lang].themeLabel);
     dom.contactLabel.textContent = UI_TEXT[lang].contactLabel;
     dom.contactBtn.setAttribute("aria-label", UI_TEXT[lang].contactLabel);
-    safeSetStorage("site_lang", lang);
     renderApp(null, false);
   }
 
@@ -1286,8 +1302,8 @@ void main() {
   });
 
   dom.contactBtn.addEventListener("click", openContact);
-  dom.langVi.addEventListener("click", () => applyLang("vi"));
-  dom.langEn.addEventListener("click", () => applyLang("en"));
+  dom.langVi.addEventListener("click", () => chooseLang("vi"));
+  dom.langEn.addEventListener("click", () => chooseLang("en"));
   dom.themeToggle.addEventListener("click", () => {
     applyTheme(currentTheme === "dark" ? "light" : "dark");
   });
