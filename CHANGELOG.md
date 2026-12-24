@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Nút chọn cảnh đổi sang chữ có vạch màu bên dưới, không còn giống thanh ứng dụng.
 - Bấm đổi cảnh, hình đứng yên khi video bắt đầu chạy, không còn nhích xuống ở màn hình phóng 125% và 175%.
 - Viền banner rõ như nhau ở mọi cảnh, lúc ảnh tĩnh cũng như lúc video chạy.
 - Nút chọn cảnh gom thành một thanh rộng bằng banner, cùng kiểu với thanh ứng dụng.
