@@ -22,7 +22,7 @@ The site is a single static page with no build step:
 
 The page shows the WebP first, then plays the MP4 for the scene being viewed and preloads the other scenes of that app. When adding an animated banner, put the MP4 next to its WebP and set `animated: true` in `ALL_APPS`.
 
-To add a language, declare its name and time zones in `LANGS`, then add the translations to `UI_TEXT`, `HOME_TEXT` and each entry in `ALL_APPS`. Banners exist in Vietnamese and English only; other languages use the English ones.
+To add a language, declare its name and time zones in `LANGS`, then add the translations to `UI_TEXT`, `HOME_TEXT` and each entry in `ALL_APPS`. Set `allLangs: true` on scenes that have a banner for every language; their file names end in the language code (`vi`, `en`, `ch`, `jp`, `kr`, `th`). Other scenes use the English banner outside Vietnamese.
 
 To hide or show an app, change its `hidden` flag in `ALL_APPS` inside `app.js`.
 

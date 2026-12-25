@@ -5,9 +5,9 @@
   const LANGS = {
     vi: { name: "Tiếng Việt", tag: "vi", zones: ["Asia/Ho_Chi_Minh", "Asia/Saigon"] },
     en: { name: "English", tag: "en", zones: [] },
-    zh: { name: "简体中文", tag: "zh-CN", zones: ["Asia/Shanghai", "Asia/Urumqi", "Asia/Chongqing", "Asia/Harbin", "Asia/Kashgar"] },
-    ja: { name: "日本語", tag: "ja", zones: ["Asia/Tokyo"] },
-    ko: { name: "한국어", tag: "ko", zones: ["Asia/Seoul"] },
+    ch: { name: "简体中文", tag: "zh-CN", zones: ["Asia/Shanghai", "Asia/Urumqi", "Asia/Chongqing", "Asia/Harbin", "Asia/Kashgar"] },
+    jp: { name: "日本語", tag: "ja", zones: ["Asia/Tokyo"] },
+    kr: { name: "한국어", tag: "ko", zones: ["Asia/Seoul"] },
     th: { name: "ไทย", tag: "th", zones: ["Asia/Bangkok"] },
   };
 
@@ -38,7 +38,7 @@
       contactLabel: "Contact",
       contactCopied: "Copied",
     },
-    zh: {
+    ch: {
       download: "下载",
       comingSoon: "即将推出",
       githubBtn: "GitHub",
@@ -51,7 +51,7 @@
       contactLabel: "联系",
       contactCopied: "已复制",
     },
-    ja: {
+    jp: {
       download: "ダウンロード",
       comingSoon: "近日公開",
       githubBtn: "GitHub",
@@ -64,7 +64,7 @@
       contactLabel: "お問い合わせ",
       contactCopied: "コピーしました",
     },
-    ko: {
+    kr: {
       download: "다운로드",
       comingSoon: "출시 예정",
       githubBtn: "GitHub",
@@ -107,21 +107,21 @@
       sub1: "AI, Windows customization, entertainment and system tools by erikpuw.",
       sub2: "Software built in Vietnam.",
     },
-    zh: {
+    ch: {
       eyebrow: "WINDOWS 软件",
       line1: "打造更好的",
       line2: "工作空间。",
       sub1: "erikpuw 开发的 AI、Windows 个性化、娱乐和系统工具。",
       sub2: "越南开发的软件。",
     },
-    ja: {
+    jp: {
       eyebrow: "WINDOWS向けソフトウェア",
       line1: "もっと快適な",
       line2: "作業環境を。",
       sub1: "AI、Windowsのカスタマイズ、エンタメ、システムツールをerikpuwがお届けします。",
       sub2: "ベトナムで開発されたソフトウェアです。",
     },
-    ko: {
+    kr: {
       eyebrow: "WINDOWS용 소프트웨어",
       line1: "더 나은",
       line2: "작업 공간.",
@@ -176,17 +176,17 @@
         line2: "for Windows.",
         intro: "Music, tasks, notifications, weather, a calendar, and a small robot tucked into the top edge of your screen. Free, open source, written in Rust.",
       },
-      zh: {
+      ch: {
         line1: "灵动岛风格的刘海栏，",
         line2: "专为 Windows 打造。",
         intro: "音乐、待办、通知、天气、日历，还有一个小机器人，都收在屏幕顶部边缘。免费、开源，使用 Rust 编写。",
       },
-      ja: {
+      jp: {
         line1: "Dynamic Island風のノッチを",
         line2: "Windowsに。",
         intro: "音楽、タスク、通知、天気、カレンダー、そして小さなロボットが画面の上端に収まります。無料のオープンソースで、Rust製です。",
       },
-      ko: {
+      kr: {
         line1: "Dynamic Island 스타일 노치를",
         line2: "Windows에서.",
         intro: "음악, 할 일, 알림, 날씨, 캘린더, 그리고 작은 로봇이 화면 위쪽 가장자리에 쏙 들어갑니다. 무료 오픈 소스이며 Rust로 작성했습니다.",
@@ -198,55 +198,55 @@
       },
       media: [
         {
-          label: { vi: "Mở & thu gọn", en: "Open & close", zh: "展开与收起", ja: "開閉", ko: "열기/접기", th: "เปิดและย่อ" },
+          label: { vi: "Mở & thu gọn", en: "Open & close", ch: "展开与收起", jp: "開閉", kr: "열기/접기", th: "เปิดและย่อ" },
           srcVi: "media/notch-intro-vi.webp",
           srcEn: "media/notch-intro-en.webp",
           animated: true,
         },
         {
-          label: { vi: "Kiểu kính", en: "Glass styles", zh: "玻璃样式", ja: "ガラスの種類", ko: "유리 스타일", th: "สไตล์กระจก" },
+          label: { vi: "Kiểu kính", en: "Glass styles", ch: "玻璃样式", jp: "ガラスの種類", kr: "유리 스타일", th: "สไตล์กระจก" },
           srcVi: "media/notch-glass-vi.webp",
           srcEn: "media/notch-glass-en.webp",
           animated: true,
         },
         {
-          label: { vi: "Mười trang", en: "Ten pages", zh: "十个页面", ja: "10ページ", ko: "10개 페이지", th: "สิบหน้า" },
+          label: { vi: "Mười trang", en: "Ten pages", ch: "十个页面", jp: "10ページ", kr: "10개 페이지", th: "สิบหน้า" },
           srcVi: "media/notch-pages-vi.webp",
           srcEn: "media/notch-pages-en.webp",
           animated: true,
         },
         {
-          label: { vi: "Thông báo", en: "Alerts", zh: "提醒", ja: "お知らせ", ko: "알림", th: "การแจ้งเตือน" },
+          label: { vi: "Thông báo", en: "Alerts", ch: "提醒", jp: "お知らせ", kr: "알림", th: "การแจ้งเตือน" },
           srcVi: "media/notch-banners-vi.webp",
           srcEn: "media/notch-banners-en.webp",
           animated: true,
         },
         {
-          label: { vi: "Bong bóng", en: "Bubble", zh: "气泡", ja: "バブル", ko: "버블", th: "บับเบิล" },
+          label: { vi: "Bong bóng", en: "Bubble", ch: "气泡", jp: "バブル", kr: "버블", th: "บับเบิล" },
           srcVi: "media/notch-bubble-vi.webp",
           srcEn: "media/notch-bubble-en.webp",
           animated: true,
         },
         {
-          label: { vi: "LocalSend", en: "LocalSend", zh: "LocalSend", ja: "LocalSend", ko: "LocalSend", th: "LocalSend" },
+          label: { vi: "LocalSend", en: "LocalSend", ch: "LocalSend", jp: "LocalSend", kr: "LocalSend", th: "LocalSend" },
           srcVi: "media/notch-localsend-vi.webp",
           srcEn: "media/notch-localsend-en.webp",
           animated: true,
         },
         {
-          label: { vi: "Robot", en: "Robot", zh: "机器人", ja: "ロボット", ko: "로봇", th: "หุ่นยนต์" },
+          label: { vi: "Robot", en: "Robot", ch: "机器人", jp: "ロボット", kr: "로봇", th: "หุ่นยนต์" },
           srcVi: "media/notch-robot-vi.webp",
           srcEn: "media/notch-robot-en.webp",
           animated: true,
         },
         {
-          label: { vi: "Duyệt AI", en: "AI approvals", zh: "AI 审批", ja: "AIの承認", ko: "AI 승인", th: "อนุมัติ AI" },
+          label: { vi: "Duyệt AI", en: "AI approvals", ch: "AI 审批", jp: "AIの承認", kr: "AI 승인", th: "อนุมัติ AI" },
           srcVi: "media/notch-approve-vi.webp?v=2",
           srcEn: "media/notch-approve-en.webp?v=2",
           animated: true,
         },
         {
-          label: { vi: "Nhẹ máy", en: "Lightweight", zh: "轻量", ja: "軽量", ko: "가벼움", th: "เบาเครื่อง" },
+          label: { vi: "Nhẹ máy", en: "Lightweight", ch: "轻量", jp: "軽量", kr: "가벼움", th: "เบาเครื่อง" },
           srcVi: "media/notch-light-vi.webp?v=2",
           srcEn: "media/notch-light-en.webp?v=2",
           animated: true,
@@ -277,17 +277,17 @@
         line2: "Intelligent System.",
         intro: "A versatile, local-first Vietnamese voice AI assistant with multi-user security and autonomous cognitive evolution.",
       },
-      zh: {
+      ch: {
         line1: "Just A Rather Very",
         line2: "Intelligent System.",
         intro: "多功能 AI 助手，支持越南语语音和多用户安全保护，完全在本地运行。",
       },
-      ja: {
+      jp: {
         line1: "Just A Rather Very",
         line2: "Intelligent System.",
         intro: "ベトナム語音声に対応した多機能AIアシスタント。複数ユーザーのセキュリティを備え、すべてローカルで動作します。",
       },
-      ko: {
+      kr: {
         line1: "Just A Rather Very",
         line2: "Intelligent System.",
         intro: "베트남어 음성을 지원하는 다기능 AI 비서입니다. 다중 사용자 보안을 갖추고 모두 로컬에서 실행됩니다.",
@@ -297,7 +297,7 @@
         line2: "Intelligent System.",
         intro: "ผู้ช่วย AI อเนกประสงค์ รองรับเสียงภาษาเวียดนาม มีความปลอดภัยสำหรับผู้ใช้หลายคน และทำงานในเครื่องทั้งหมด",
       },
-      media: [{ label: { vi: "Giao diện", en: "Overview", zh: "概览", ja: "概要", ko: "개요", th: "ภาพรวม" }, src: "media/jarvis-1.webp" }],
+      media: [{ label: { vi: "Giao diện", en: "Overview", ch: "概览", jp: "概要", kr: "개요", th: "ภาพรวม" }, src: "media/jarvis-1.webp" }],
     },
     {
       id: "puwbar",
@@ -322,17 +322,17 @@
         line2: "for Windows 11.",
         intro: "Turns the taskbar into rounded floating glass pills for apps, the System Tray, and Widgets. Windows installer under 1 MB, no MOD tools needed.",
       },
-      zh: {
+      ch: {
         line1: "悬浮磨砂玻璃任务栏，",
         line2: "适用于 Windows 11。",
         intro: "把任务栏拆成一组组圆角悬浮玻璃块，分别放置应用、系统托盘和小组件。Windows 安装包不到 1 MB，无需 MOD 工具。",
       },
-      ja: {
+      jp: {
         line1: "浮かぶすりガラスのタスクバーを",
         line2: "Windows 11に。",
         intro: "タスクバーを、アプリ、システムトレイ、ウィジェットごとの角丸ガラスに分けて浮かせます。Windowsインストーラーは1 MB未満、MODツールは不要です。",
       },
-      ko: {
+      kr: {
         line1: "떠 있는 반투명 유리 작업 표시줄,",
         line2: "Windows 11용.",
         intro: "작업 표시줄을 앱, 시스템 트레이, 위젯별로 둥근 유리 조각으로 나누어 띄웁니다. Windows 설치 파일은 1 MB 미만이며 MOD 도구가 필요 없습니다.",
@@ -344,49 +344,49 @@
       },
       media: [
         {
-          label: { vi: "Liquid Glass", en: "Liquid Glass", zh: "Liquid Glass", ja: "Liquid Glass", ko: "Liquid Glass", th: "Liquid Glass" },
+          label: { vi: "Liquid Glass", en: "Liquid Glass", ch: "Liquid Glass", jp: "Liquid Glass", kr: "Liquid Glass", th: "Liquid Glass" },
           srcVi: "media/puwbar-liquid-vi.webp?v=4",
           srcEn: "media/puwbar-liquid-en.webp?v=4",
           animated: true,
         },
         {
-          label: { vi: "7 kiểu", en: "7 styles", zh: "7 种样式", ja: "7スタイル", ko: "7가지 스타일", th: "7 สไตล์" },
+          label: { vi: "7 kiểu", en: "7 styles", ch: "7 种样式", jp: "7スタイル", kr: "7가지 스타일", th: "7 สไตล์" },
           srcVi: "media/puwbar-styles-vi.webp?v=4",
           srcEn: "media/puwbar-styles-en.webp?v=4",
           animated: true,
         },
         {
-          label: { vi: "Gộp & Tách", en: "Merge & Split", zh: "合并与拆分", ja: "結合と分割", ko: "합치기/나누기", th: "รวมและแยก" },
+          label: { vi: "Gộp & Tách", en: "Merge & Split", ch: "合并与拆分", jp: "結合と分割", kr: "합치기/나누기", th: "รวมและแยก" },
           srcVi: "media/puwbar-layout-vi.webp?v=4",
           srcEn: "media/puwbar-layout-en.webp?v=4",
           animated: true,
         },
         {
-          label: { vi: "Start Menu", en: "Start Menu", zh: "开始菜单", ja: "スタートメニュー", ko: "시작 메뉴", th: "เมนูเริ่ม" },
+          label: { vi: "Start Menu", en: "Start Menu", ch: "开始菜单", jp: "スタートメニュー", kr: "시작 메뉴", th: "เมนูเริ่ม" },
           srcVi: "media/puwbar-start-vi.webp?v=4",
           srcEn: "media/puwbar-start-en.webp?v=4",
           animated: true,
         },
         {
-          label: { vi: "Tìm kiếm", en: "Search", zh: "搜索", ja: "検索", ko: "검색", th: "ค้นหา" },
+          label: { vi: "Tìm kiếm", en: "Search", ch: "搜索", jp: "検索", kr: "검색", th: "ค้นหา" },
           srcVi: "media/puwbar-search-vi.webp?v=4",
           srcEn: "media/puwbar-search-en.webp?v=4",
           animated: true,
         },
         {
-          label: { vi: "Quick Settings", en: "Quick Settings", zh: "快速设置", ja: "クイック設定", ko: "빠른 설정", th: "การตั้งค่าด่วน" },
+          label: { vi: "Quick Settings", en: "Quick Settings", ch: "快速设置", jp: "クイック設定", kr: "빠른 설정", th: "การตั้งค่าด่วน" },
           srcVi: "media/puwbar-control-vi.webp?v=4",
           srcEn: "media/puwbar-control-en.webp?v=4",
           animated: true,
         },
         {
-          label: { vi: "Thông báo & Lịch", en: "Notifications", zh: "通知", ja: "通知", ko: "알림", th: "การแจ้งเตือน" },
+          label: { vi: "Thông báo & Lịch", en: "Notifications", ch: "通知", jp: "通知", kr: "알림", th: "การแจ้งเตือน" },
           srcVi: "media/puwbar-notif-vi.webp?v=4",
           srcEn: "media/puwbar-notif-en.webp?v=4",
           animated: true,
         },
         {
-          label: { vi: "Cài đặt", en: "Settings", zh: "设置", ja: "設定", ko: "설정", th: "ตั้งค่า" },
+          label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
           srcVi: "media/puwbar-settings-vi.webp?v=4",
           srcEn: "media/puwbar-settings-en.webp?v=4",
           animated: true,
@@ -416,17 +416,17 @@
         line2: "Intel, NVIDIA and AMD.",
         intro: "Color, resolution, scaling, Display Mode (MUX) and each vendor's 3D settings, in a single window. Written in Rust, ~2.3 MB installer, no WebView, nothing left running in the background.",
       },
-      zh: {
+      ch: {
         line1: "一个控制面板，管理",
         line2: "Intel、NVIDIA 和 AMD。",
         intro: "色彩、分辨率、缩放、显示模式 (MUX) 以及各厂商的 3D 设置，集中在一个窗口里。使用 Rust 编写，安装包约 2.3 MB，不用 WebView，也不在后台运行。",
       },
-      ja: {
+      jp: {
         line1: "Intel、NVIDIA、AMDを",
         line2: "ひとつのパネルで。",
         intro: "色、解像度、スケーリング、ディスプレイモード（MUX）、各社の3D設定をひとつのウィンドウにまとめました。Rust製でインストーラーは約2.3 MB。WebViewは使わず、バックグラウンドにも常駐しません。",
       },
-      ko: {
+      kr: {
         line1: "Intel, NVIDIA, AMD를",
         line2: "하나의 제어판으로.",
         intro: "색상, 해상도, 배율, 디스플레이 모드(MUX), 제조사별 3D 설정을 한 창에 모았습니다. Rust로 작성했고 설치 파일은 약 2.3 MB입니다. WebView를 쓰지 않으며 백그라운드에서 실행되지 않습니다.",
@@ -438,34 +438,29 @@
       },
       media: [
         {
-          label: { vi: "Tổng quan", en: "Dashboard", zh: "仪表板", ja: "ダッシュボード", ko: "대시보드", th: "แดชบอร์ด" },
-          srcVi: "media/puwvga-overview-vi.webp",
+          label: { vi: "Tổng quan", en: "Dashboard", ch: "仪表板", jp: "ダッシュボード", kr: "대시보드", th: "แดชบอร์ด" },
+          allLangs: true,
           srcEn: "media/puwvga-overview-en.webp",
-          src: "media/puwvga-overview-en.webp",
         },
         {
-          label: { vi: "Màu & Độ sáng", en: "Color & Brightness", zh: "色彩与亮度", ja: "色と明るさ", ko: "색상과 밝기", th: "สีและความสว่าง" },
-          srcVi: "media/puwvga-color-vi.webp",
+          label: { vi: "Màu & Độ sáng", en: "Color & Brightness", ch: "色彩与亮度", jp: "色と明るさ", kr: "색상과 밝기", th: "สีและความสว่าง" },
+          allLangs: true,
           srcEn: "media/puwvga-color-en.webp",
-          src: "media/puwvga-color-en.webp",
         },
         {
-          label: { vi: "Màn hình & MUX", en: "Display & MUX", zh: "显示与 MUX", ja: "ディスプレイとMUX", ko: "디스플레이와 MUX", th: "จอภาพและ MUX" },
-          srcVi: "media/puwvga-display-vi.webp",
+          label: { vi: "Màn hình & MUX", en: "Display & MUX", ch: "显示与 MUX", jp: "ディスプレイとMUX", kr: "디스플레이와 MUX", th: "จอภาพและ MUX" },
+          allLangs: true,
           srcEn: "media/puwvga-display-en.webp",
-          src: "media/puwvga-display-en.webp",
         },
         {
-          label: { vi: "3D & Video", en: "3D & Video", zh: "3D 与视频", ja: "3Dとビデオ", ko: "3D와 비디오", th: "3D และวิดีโอ" },
-          srcVi: "media/puwvga-3d-vi.webp",
+          label: { vi: "3D & Video", en: "3D & Video", ch: "3D 与视频", jp: "3Dとビデオ", kr: "3D와 비디오", th: "3D และวิดีโอ" },
+          allLangs: true,
           srcEn: "media/puwvga-3d-en.webp",
-          src: "media/puwvga-3d-en.webp",
         },
         {
-          label: { vi: "Cài đặt", en: "Settings", zh: "设置", ja: "設定", ko: "설정", th: "ตั้งค่า" },
-          srcVi: "media/puwvga-settings-vi.webp",
+          label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
+          allLangs: true,
           srcEn: "media/puwvga-settings-en.webp",
-          src: "media/puwvga-settings-en.webp",
         },
       ],
     },
@@ -492,17 +487,17 @@
         line2: "for Windows.",
         intro: "Puw Player plays music that is already on your computer. No streaming, no account, no subscription. The only network use is looking up lyrics (LRCLIB, off by default).",
       },
-      zh: {
+      ch: {
         line1: "离线音乐播放器，",
         line2: "适用于 Windows。",
         intro: "Puw Player 播放你电脑里已有的音乐。没有流媒体，没有账号，也没有订阅。唯一会联网的功能是查找歌词（LRCLIB，默认关闭）。",
       },
-      ja: {
+      jp: {
         line1: "オフライン音楽プレーヤーを",
         line2: "Windowsに。",
         intro: "Puw Playerは、パソコンにある音楽を再生します。ストリーミングもアカウントもサブスクリプションもありません。通信するのは歌詞検索（LRCLIB、初期設定はオフ）だけです。",
       },
-      ko: {
+      kr: {
         line1: "오프라인 음악 플레이어,",
         line2: "Windows용.",
         intro: "Puw Player는 컴퓨터에 있는 음악을 재생합니다. 스트리밍도, 계정도, 구독도 없습니다. 네트워크는 가사 검색(LRCLIB, 기본값 꺼짐)에만 사용합니다.",
@@ -514,28 +509,24 @@
       },
       media: [
         {
-          label: { vi: "Bài hát", en: "Songs", zh: "歌曲", ja: "曲", ko: "노래", th: "เพลง" },
-          srcVi: "media/player-songs-vi.webp",
+          label: { vi: "Bài hát", en: "Songs", ch: "歌曲", jp: "曲", kr: "노래", th: "เพลง" },
+          allLangs: true,
           srcEn: "media/player-songs-en.webp",
-          src: "media/player-songs-en.webp",
         },
         {
-          label: { vi: "Playlist", en: "Playlist", zh: "播放列表", ja: "プレイリスト", ko: "재생목록", th: "เพลย์ลิสต์" },
-          srcVi: "media/player-playlist-vi.webp",
+          label: { vi: "Playlist", en: "Playlist", ch: "播放列表", jp: "プレイリスト", kr: "재생목록", th: "เพลย์ลิสต์" },
+          allLangs: true,
           srcEn: "media/player-playlist-en.webp",
-          src: "media/player-playlist-en.webp",
         },
         {
-          label: { vi: "Lời bài hát", en: "Lyrics", zh: "歌词", ja: "歌詞", ko: "가사", th: "เนื้อเพลง" },
-          srcVi: "media/player-lyrics-vi.webp",
+          label: { vi: "Lời bài hát", en: "Lyrics", ch: "歌词", jp: "歌詞", kr: "가사", th: "เนื้อเพลง" },
+          allLangs: true,
           srcEn: "media/player-lyrics-en.webp",
-          src: "media/player-lyrics-en.webp",
         },
         {
-          label: { vi: "Cài đặt", en: "Settings", zh: "设置", ja: "設定", ko: "설정", th: "ตั้งค่า" },
-          srcVi: "media/player-settings-vi.webp",
+          label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
+          allLangs: true,
           srcEn: "media/player-settings-en.webp",
-          src: "media/player-settings-en.webp",
         },
       ],
     },
@@ -562,17 +553,17 @@
         line2: "Lenovo laptops.",
         intro: "Power modes, fans and sensors, battery, lights and Fn keys in one light window that lives in the tray. A Rust port of LenovoLegionToolkit with a Slint interface, about 6.4 MB installer, no .NET.",
       },
-      zh: {
+      ch: {
         line1: "联想笔记本的",
         line2: "Windows 小工具。",
         intro: "电源模式、风扇与传感器、电池、灯光和 Fn 键，集中在一个常驻系统托盘的轻量窗口里。它是 LenovoLegionToolkit 的 Rust 移植版，安装包约 6.4 MB，无需 .NET。",
       },
-      ja: {
+      jp: {
         line1: "Lenovoノートのための",
         line2: "小さなWindowsアプリ。",
         intro: "電源モード、ファンとセンサー、バッテリー、ライト、Fnキーを、システムトレイに常駐する軽いウィンドウにまとめました。LenovoLegionToolkitのRust移植版で、インストーラーは約6.4 MB、.NETは不要です。",
       },
-      ko: {
+      kr: {
         line1: "Lenovo 노트북을 위한",
         line2: "작은 Windows 앱.",
         intro: "전원 모드, 팬과 센서, 배터리, 조명, Fn 키를 시스템 트레이에 상주하는 가벼운 창 하나에 담았습니다. LenovoLegionToolkit의 Rust 포팅 버전이며 설치 파일은 약 6.4 MB, .NET이 필요 없습니다.",
@@ -584,28 +575,24 @@
       },
       media: [
         {
-          label: { vi: "Nguồn & GPU", en: "Power & GPU", zh: "电源与 GPU", ja: "電源とGPU", ko: "전원과 GPU", th: "พลังงานและ GPU" },
-          srcVi: "media/lenovo-power-vi.webp",
+          label: { vi: "Nguồn & GPU", en: "Power & GPU", ch: "电源与 GPU", jp: "電源とGPU", kr: "전원과 GPU", th: "พลังงานและ GPU" },
+          allLangs: true,
           srcEn: "media/lenovo-power-en.webp",
-          src: "media/lenovo-power-en.webp",
         },
         {
-          label: { vi: "Pin", en: "Battery", zh: "电池", ja: "バッテリー", ko: "배터리", th: "แบตเตอรี่" },
-          srcVi: "media/lenovo-battery-vi.webp",
+          label: { vi: "Pin", en: "Battery", ch: "电池", jp: "バッテリー", kr: "배터리", th: "แบตเตอรี่" },
+          allLangs: true,
           srcEn: "media/lenovo-battery-en.webp",
-          src: "media/lenovo-battery-en.webp",
         },
         {
-          label: { vi: "Thiết bị", en: "Device", zh: "设备", ja: "デバイス", ko: "장치", th: "อุปกรณ์" },
-          srcVi: "media/lenovo-device-vi.webp",
+          label: { vi: "Thiết bị", en: "Device", ch: "设备", jp: "デバイス", kr: "장치", th: "อุปกรณ์" },
+          allLangs: true,
           srcEn: "media/lenovo-device-en.webp",
-          src: "media/lenovo-device-en.webp",
         },
         {
-          label: { vi: "Cài đặt", en: "Settings", zh: "设置", ja: "設定", ko: "설정", th: "ตั้งค่า" },
-          srcVi: "media/lenovo-settings-vi.webp",
+          label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
+          allLangs: true,
           srcEn: "media/lenovo-settings-en.webp",
-          src: "media/lenovo-settings-en.webp",
         },
       ],
     },
@@ -632,17 +619,17 @@
         line2: "garden above the clouds.",
         intro: "Use the Floating Garden theme, or set your own videos and pictures as the wallpaper. Written in Rust. It pauses by itself while you play a game or use a fullscreen window.",
       },
-      zh: {
+      ch: {
         line1: "Windows 动态壁纸，",
         line2: "云端之上的花园。",
         intro: "使用 Floating Garden 主题，或把自己的视频和图片设为壁纸。使用 Rust 编写，玩游戏或打开全屏窗口时会自动暂停。",
       },
-      ja: {
+      jp: {
         line1: "Windowsのライブ壁紙、",
         line2: "雲の上に浮かぶ庭。",
         intro: "Floating Gardenテーマのほか、自分の動画や画像も壁紙にできます。Rust製で、ゲーム中や全画面表示中は自動で一時停止します。",
       },
-      ko: {
+      kr: {
         line1: "Windows용 라이브 배경화면,",
         line2: "구름 위의 정원.",
         intro: "Floating Garden 테마를 쓰거나 내 동영상과 사진을 배경화면으로 설정하세요. Rust로 작성했으며 게임을 하거나 전체 화면 창을 쓰는 동안 자동으로 멈춥니다.",
@@ -654,31 +641,31 @@
       },
       media: [
         {
-          label: { vi: "Ngày, đêm, mưa, bão", en: "Day, night, rain, storm", zh: "昼夜、雨、暴风雨", ja: "昼、夜、雨、嵐", ko: "낮, 밤, 비, 폭풍", th: "กลางวัน กลางคืน ฝน พายุ" },
+          label: { vi: "Ngày, đêm, mưa, bão", en: "Day, night, rain, storm", ch: "昼夜、雨、暴风雨", jp: "昼、夜、雨、嵐", kr: "낮, 밤, 비, 폭풍", th: "กลางวัน กลางคืน ฝน พายุ" },
           srcVi: "media/puwdesk-garden-vi.webp",
           srcEn: "media/puwdesk-garden-en.webp",
           animated: true,
         },
         {
-          label: { vi: "Video", en: "Video", zh: "视频", ja: "動画", ko: "동영상", th: "วิดีโอ" },
+          label: { vi: "Video", en: "Video", ch: "视频", jp: "動画", kr: "동영상", th: "วิดีโอ" },
           srcVi: "media/puwdesk-video-vi.webp",
           srcEn: "media/puwdesk-video-en.webp",
           src: "media/puwdesk-video-en.webp",
         },
         {
-          label: { vi: "Hình nền", en: "Pictures", zh: "图片", ja: "画像", ko: "사진", th: "รูปภาพ" },
+          label: { vi: "Hình nền", en: "Pictures", ch: "图片", jp: "画像", kr: "사진", th: "รูปภาพ" },
           srcVi: "media/puwdesk-pictures-vi.webp?v=2",
           srcEn: "media/puwdesk-pictures-en.webp",
           src: "media/puwdesk-pictures-en.webp",
         },
         {
-          label: { vi: "Theme", en: "Theme", zh: "主题", ja: "テーマ", ko: "테마", th: "ธีม" },
+          label: { vi: "Theme", en: "Theme", ch: "主题", jp: "テーマ", kr: "테마", th: "ธีม" },
           srcVi: "media/puwdesk-theme-vi.webp",
           srcEn: "media/puwdesk-theme-en.webp",
           src: "media/puwdesk-theme-en.webp",
         },
         {
-          label: { vi: "Chung", en: "General", zh: "常规", ja: "全般", ko: "일반", th: "ทั่วไป" },
+          label: { vi: "Chung", en: "General", ch: "常规", jp: "全般", kr: "일반", th: "ทั่วไป" },
           srcVi: "media/puwdesk-general-vi.webp",
           srcEn: "media/puwdesk-general-en.webp",
           src: "media/puwdesk-general-en.webp",
@@ -1111,6 +1098,7 @@
 
   function getMediaSrc(item) {
     if (!item) return "";
+    if (item.allLangs) return item.srcEn.replace("-en.", `-${currentLang}.`);
     return (currentLang === "vi" ? item.srcVi : item.srcEn) || item.src || "";
   }
 

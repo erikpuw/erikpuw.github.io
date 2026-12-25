@@ -22,7 +22,7 @@ Website là một trang tĩnh duy nhất, không cần bước build:
 
 Trang hiện ảnh WebP trước, rồi phát MP4 của cảnh đang xem và tải sẵn các cảnh còn lại của ứng dụng đó. Thêm banner động thì đặt MP4 cạnh WebP cùng tên và khai báo `animated: true` trong `ALL_APPS`.
 
-Thêm ngôn ngữ thì khai báo tên và múi giờ trong `LANGS`, rồi thêm bản dịch vào `UI_TEXT`, `HOME_TEXT` và từng mục của `ALL_APPS`. Banner chỉ có bản Việt và Anh, các ngôn ngữ khác dùng bản Anh.
+Thêm ngôn ngữ thì khai báo tên và múi giờ trong `LANGS`, rồi thêm bản dịch vào `UI_TEXT`, `HOME_TEXT` và từng mục của `ALL_APPS`. Cảnh có đủ banner cho mọi ngôn ngữ thì đặt `allLangs: true`, tên tệp kết thúc bằng mã ngôn ngữ (`vi`, `en`, `ch`, `jp`, `kr`, `th`). Cảnh khác dùng bản Anh khi trang không phải tiếng Việt.
 
 Để ẩn hoặc hiện một ứng dụng, đổi `hidden` của mục đó trong `ALL_APPS` ở `app.js`.
 
