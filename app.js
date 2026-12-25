@@ -199,56 +199,47 @@
       media: [
         {
           label: { vi: "Mở & thu gọn", en: "Open & close", ch: "展开与收起", jp: "開閉", kr: "열기/접기", th: "เปิดและย่อ" },
-          srcVi: "media/notch-intro-vi.webp",
-          srcEn: "media/notch-intro-en.webp",
+          src: "media/notch-intro-en.webp",
           animated: true,
         },
         {
           label: { vi: "Kiểu kính", en: "Glass styles", ch: "玻璃样式", jp: "ガラスの種類", kr: "유리 스타일", th: "สไตล์กระจก" },
-          srcVi: "media/notch-glass-vi.webp",
-          srcEn: "media/notch-glass-en.webp",
+          src: "media/notch-glass-en.webp",
           animated: true,
         },
         {
           label: { vi: "Mười trang", en: "Ten pages", ch: "十个页面", jp: "10ページ", kr: "10개 페이지", th: "สิบหน้า" },
-          srcVi: "media/notch-pages-vi.webp",
-          srcEn: "media/notch-pages-en.webp",
+          src: "media/notch-pages-en.webp",
           animated: true,
         },
         {
           label: { vi: "Thông báo", en: "Alerts", ch: "提醒", jp: "お知らせ", kr: "알림", th: "การแจ้งเตือน" },
-          srcVi: "media/notch-banners-vi.webp",
-          srcEn: "media/notch-banners-en.webp",
+          src: "media/notch-banners-en.webp",
           animated: true,
         },
         {
-          label: { vi: "Bong bóng", en: "Bubble", ch: "气泡", jp: "バブル", kr: "버블", th: "บับเบิล" },
-          srcVi: "media/notch-bubble-vi.webp",
-          srcEn: "media/notch-bubble-en.webp",
+          label: { vi: "Bong bóng", en: "Bubble", ch: "气泡", jp: "バブル", kr: "말풍선", th: "ฟองเล็ก" },
+          src: "media/notch-bubble-en.webp",
           animated: true,
         },
         {
           label: { vi: "LocalSend", en: "LocalSend", ch: "LocalSend", jp: "LocalSend", kr: "LocalSend", th: "LocalSend" },
-          srcVi: "media/notch-localsend-vi.webp",
-          srcEn: "media/notch-localsend-en.webp",
+          src: "media/notch-localsend-en.webp",
           animated: true,
         },
         {
           label: { vi: "Robot", en: "Robot", ch: "机器人", jp: "ロボット", kr: "로봇", th: "หุ่นยนต์" },
-          srcVi: "media/notch-robot-vi.webp",
-          srcEn: "media/notch-robot-en.webp",
+          src: "media/notch-robot-en.webp",
           animated: true,
         },
         {
           label: { vi: "Duyệt AI", en: "AI approvals", ch: "AI 审批", jp: "AIの承認", kr: "AI 승인", th: "อนุมัติ AI" },
-          srcVi: "media/notch-approve-vi.webp?v=2",
-          srcEn: "media/notch-approve-en.webp?v=2",
+          src: "media/notch-approve-en.webp?v=2",
           animated: true,
         },
         {
           label: { vi: "Nhẹ máy", en: "Lightweight", ch: "轻量", jp: "軽量", kr: "가벼움", th: "เบาเครื่อง" },
-          srcVi: "media/notch-light-vi.webp?v=2",
-          srcEn: "media/notch-light-en.webp?v=2",
+          src: "media/notch-light-en.webp?v=2",
           animated: true,
         },
       ],
@@ -345,50 +336,42 @@
       media: [
         {
           label: { vi: "Liquid Glass", en: "Liquid Glass", ch: "Liquid Glass", jp: "Liquid Glass", kr: "Liquid Glass", th: "Liquid Glass" },
-          allLangs: true,
-          srcEn: "media/puwbar-liquid-en.webp?v=4",
+          src: "media/puwbar-liquid-en.webp?v=4",
           animated: true,
         },
         {
           label: { vi: "7 kiểu", en: "7 styles", ch: "7 种样式", jp: "7スタイル", kr: "7가지 스타일", th: "7 สไตล์" },
-          allLangs: true,
-          srcEn: "media/puwbar-styles-en.webp?v=4",
+          src: "media/puwbar-styles-en.webp?v=4",
           animated: true,
         },
         {
           label: { vi: "Gộp & Tách", en: "Merge & Split", ch: "合并与拆分", jp: "統合と分割", kr: "합치기/나누기", th: "รวมและแยก" },
-          allLangs: true,
-          srcEn: "media/puwbar-layout-en.webp?v=4",
+          src: "media/puwbar-layout-en.webp?v=4",
           animated: true,
         },
         {
           label: { vi: "Start Menu", en: "Start Menu", ch: "开始菜单", jp: "スタートメニュー", kr: "시작 메뉴", th: "เมนูเริ่ม" },
-          allLangs: true,
-          srcEn: "media/puwbar-start-en.webp?v=4",
+          src: "media/puwbar-start-en.webp?v=4",
           animated: true,
         },
         {
           label: { vi: "Tìm kiếm", en: "Search", ch: "搜索", jp: "検索", kr: "검색", th: "ค้นหา" },
-          allLangs: true,
-          srcEn: "media/puwbar-search-en.webp?v=4",
+          src: "media/puwbar-search-en.webp?v=4",
           animated: true,
         },
         {
           label: { vi: "Quick Settings", en: "Quick Settings", ch: "快速设置", jp: "クイック設定", kr: "빠른 설정", th: "การตั้งค่าด่วน" },
-          allLangs: true,
-          srcEn: "media/puwbar-control-en.webp?v=4",
+          src: "media/puwbar-control-en.webp?v=4",
           animated: true,
         },
         {
           label: { vi: "Thông báo & Lịch", en: "Notifications", ch: "通知", jp: "通知", kr: "알림", th: "การแจ้งเตือน" },
-          allLangs: true,
-          srcEn: "media/puwbar-notif-en.webp?v=4",
+          src: "media/puwbar-notif-en.webp?v=4",
           animated: true,
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          allLangs: true,
-          srcEn: "media/puwbar-settings-en.webp?v=5",
+          src: "media/puwbar-settings-en.webp?v=5",
           animated: true,
         },
       ],
@@ -439,28 +422,23 @@
       media: [
         {
           label: { vi: "Tổng quan", en: "Dashboard", ch: "仪表板", jp: "ダッシュボード", kr: "대시보드", th: "แดชบอร์ด" },
-          allLangs: true,
-          srcEn: "media/puwvga-overview-en.webp",
+          src: "media/puwvga-overview-en.webp",
         },
         {
           label: { vi: "Màu & Độ sáng", en: "Color & Brightness", ch: "色彩与亮度", jp: "色と明るさ", kr: "색상과 밝기", th: "สีและความสว่าง" },
-          allLangs: true,
-          srcEn: "media/puwvga-color-en.webp",
+          src: "media/puwvga-color-en.webp",
         },
         {
           label: { vi: "Màn hình & MUX", en: "Display & MUX", ch: "显示与 MUX", jp: "ディスプレイとMUX", kr: "디스플레이와 MUX", th: "จอภาพและ MUX" },
-          allLangs: true,
-          srcEn: "media/puwvga-display-en.webp",
+          src: "media/puwvga-display-en.webp",
         },
         {
           label: { vi: "3D & Video", en: "3D & Video", ch: "3D 与视频", jp: "3Dとビデオ", kr: "3D와 비디오", th: "3D และวิดีโอ" },
-          allLangs: true,
-          srcEn: "media/puwvga-3d-en.webp",
+          src: "media/puwvga-3d-en.webp",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          allLangs: true,
-          srcEn: "media/puwvga-settings-en.webp",
+          src: "media/puwvga-settings-en.webp",
         },
       ],
     },
@@ -510,23 +488,19 @@
       media: [
         {
           label: { vi: "Bài hát", en: "Songs", ch: "歌曲", jp: "曲", kr: "노래", th: "เพลง" },
-          allLangs: true,
-          srcEn: "media/player-songs-en.webp",
+          src: "media/player-songs-en.webp",
         },
         {
           label: { vi: "Playlist", en: "Playlist", ch: "播放列表", jp: "プレイリスト", kr: "재생목록", th: "เพลย์ลิสต์" },
-          allLangs: true,
-          srcEn: "media/player-playlist-en.webp",
+          src: "media/player-playlist-en.webp",
         },
         {
           label: { vi: "Lời bài hát", en: "Lyrics", ch: "歌词", jp: "歌詞", kr: "가사", th: "เนื้อเพลง" },
-          allLangs: true,
-          srcEn: "media/player-lyrics-en.webp",
+          src: "media/player-lyrics-en.webp",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          allLangs: true,
-          srcEn: "media/player-settings-en.webp",
+          src: "media/player-settings-en.webp",
         },
       ],
     },
@@ -576,23 +550,19 @@
       media: [
         {
           label: { vi: "Nguồn & GPU", en: "Power & GPU", ch: "电源与 GPU", jp: "電源とGPU", kr: "전원과 GPU", th: "พลังงานและ GPU" },
-          allLangs: true,
-          srcEn: "media/lenovo-power-en.webp",
+          src: "media/lenovo-power-en.webp",
         },
         {
           label: { vi: "Pin", en: "Battery", ch: "电池", jp: "バッテリー", kr: "배터리", th: "แบตเตอรี่" },
-          allLangs: true,
-          srcEn: "media/lenovo-battery-en.webp",
+          src: "media/lenovo-battery-en.webp",
         },
         {
           label: { vi: "Thiết bị", en: "Device", ch: "设备", jp: "デバイス", kr: "장치", th: "อุปกรณ์" },
-          allLangs: true,
-          srcEn: "media/lenovo-device-en.webp",
+          src: "media/lenovo-device-en.webp",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          allLangs: true,
-          srcEn: "media/lenovo-settings-en.webp",
+          src: "media/lenovo-settings-en.webp",
         },
       ],
     },
@@ -642,29 +612,24 @@
       media: [
         {
           label: { vi: "Ngày, đêm, mưa, bão", en: "Day, night, rain, storm", ch: "昼夜、雨、暴风雨", jp: "昼、夜、雨、嵐", kr: "낮, 밤, 비, 폭풍", th: "กลางวัน กลางคืน ฝน พายุ" },
-          allLangs: true,
-          srcEn: "media/puwdesk-garden-en.webp",
+          src: "media/puwdesk-garden-en.webp",
           animated: true,
         },
         {
           label: { vi: "Video", en: "Video", ch: "视频", jp: "動画", kr: "동영상", th: "วิดีโอ" },
-          allLangs: true,
-          srcEn: "media/puwdesk-video-en.webp",
+          src: "media/puwdesk-video-en.webp",
         },
         {
           label: { vi: "Hình nền", en: "Pictures", ch: "图片", jp: "画像", kr: "사진", th: "รูปภาพ" },
-          allLangs: true,
-          srcEn: "media/puwdesk-pictures-en.webp?v=2",
+          src: "media/puwdesk-pictures-en.webp?v=2",
         },
         {
           label: { vi: "Theme", en: "Theme", ch: "主题", jp: "テーマ", kr: "테마", th: "ธีม" },
-          allLangs: true,
-          srcEn: "media/puwdesk-theme-en.webp",
+          src: "media/puwdesk-theme-en.webp",
         },
         {
           label: { vi: "Chung", en: "General", ch: "常规", jp: "全般", kr: "일반", th: "ทั่วไป" },
-          allLangs: true,
-          srcEn: "media/puwdesk-general-en.webp",
+          src: "media/puwdesk-general-en.webp",
         },
       ],
     },
@@ -1094,8 +1059,7 @@
 
   function getMediaSrc(item) {
     if (!item) return "";
-    if (item.allLangs) return item.srcEn.replace("-en.", `-${currentLang}.`);
-    return (currentLang === "vi" ? item.srcVi : item.srcEn) || item.src || "";
+    return item.src.replace("-en.", `-${currentLang}.`);
   }
 
   // Banner động: tệp MP4 nằm cạnh ảnh WebP khung đầu, cùng tên.
