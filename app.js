@@ -388,7 +388,7 @@
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
           allLangs: true,
-          srcEn: "media/puwbar-settings-en.webp?v=4",
+          srcEn: "media/puwbar-settings-en.webp?v=5",
           animated: true,
         },
       ],
@@ -1229,6 +1229,16 @@
       if (error.name === "NotAllowedError" && bannerVideoSrc === video) playOnCanvas(video);
     });
   }
+
+  // Tiến trình đồ họa của trình duyệt khởi động lại thì video mất bộ giải mã và dừng hẳn: phát lại cảnh đó.
+  let lastVideoRetry = -Infinity;
+  dom.bannerVideo.addEventListener("error", () => {
+    if (!bannerVideoSrc || dom.bannerVideo.error?.code !== MediaError.MEDIA_ERR_DECODE) return;
+    if (performance.now() - lastVideoRetry < 5000) return;
+    lastVideoRetry = performance.now();
+    bannerVideoSrc = "";
+    playBannerVideo(APPS[activeIndex].media[activeMediaIndex]);
+  });
 
   function setBannerMedia(item, app) {
     const src = getMediaSrc(item);
