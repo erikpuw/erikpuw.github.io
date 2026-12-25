@@ -437,16 +437,17 @@ button {
   color: var(--text-muted);
 }
 
+/* Cờ đi liền chữ đầu câu, câu dài xuống dòng thì chia đều hai dòng */
 .home-vn-line {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  display: block;
+  text-wrap: balance;
+  word-break: keep-all;
 }
 
 .vn-flag {
+  margin-right: 8px;
   border-radius: 2px;
-  flex-shrink: 0;
+  vertical-align: 0;
 }
 
 .hero-split {
