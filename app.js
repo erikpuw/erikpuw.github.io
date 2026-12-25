@@ -423,23 +423,23 @@
       media: [
         {
           label: { vi: "Tổng quan", en: "Dashboard", ch: "仪表板", jp: "ダッシュボード", kr: "대시보드", th: "แดชบอร์ด" },
-          src: "media/puwvga-overview-en.webp",
+          src: "media/puwvga-overview-en.webp?v=2",
         },
         {
           label: { vi: "Màu & Độ sáng", en: "Color & Brightness", ch: "色彩与亮度", jp: "色と明るさ", kr: "색상과 밝기", th: "สีและความสว่าง" },
-          src: "media/puwvga-color-en.webp",
+          src: "media/puwvga-color-en.webp?v=2",
         },
         {
           label: { vi: "Màn hình & MUX", en: "Display & MUX", ch: "显示与 MUX", jp: "ディスプレイとMUX", kr: "디스플레이와 MUX", th: "จอภาพและ MUX" },
-          src: "media/puwvga-display-en.webp",
+          src: "media/puwvga-display-en.webp?v=2",
         },
         {
           label: { vi: "3D & Video", en: "3D & Video", ch: "3D 与视频", jp: "3Dとビデオ", kr: "3D와 비디오", th: "3D และวิดีโอ" },
-          src: "media/puwvga-3d-en.webp",
+          src: "media/puwvga-3d-en.webp?v=2",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          src: "media/puwvga-settings-en.webp",
+          src: "media/puwvga-settings-en.webp?v=2",
         },
       ],
     },
@@ -489,19 +489,19 @@
       media: [
         {
           label: { vi: "Bài hát", en: "Songs", ch: "歌曲", jp: "曲", kr: "노래", th: "เพลง" },
-          src: "media/player-songs-en.webp",
+          src: "media/player-songs-en.webp?v=2",
         },
         {
           label: { vi: "Playlist", en: "Playlist", ch: "播放列表", jp: "プレイリスト", kr: "재생목록", th: "เพลย์ลิสต์" },
-          src: "media/player-playlist-en.webp",
+          src: "media/player-playlist-en.webp?v=2",
         },
         {
           label: { vi: "Lời bài hát", en: "Lyrics", ch: "歌词", jp: "歌詞", kr: "가사", th: "เนื้อเพลง" },
-          src: "media/player-lyrics-en.webp",
+          src: "media/player-lyrics-en.webp?v=2",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          src: "media/player-settings-en.webp",
+          src: "media/player-settings-en.webp?v=2",
         },
       ],
     },
@@ -551,19 +551,19 @@
       media: [
         {
           label: { vi: "Nguồn & GPU", en: "Power & GPU", ch: "电源与 GPU", jp: "電源とGPU", kr: "전원과 GPU", th: "พลังงานและ GPU" },
-          src: "media/lenovo-power-en.webp",
+          src: "media/lenovo-power-en.webp?v=2",
         },
         {
           label: { vi: "Pin", en: "Battery", ch: "电池", jp: "バッテリー", kr: "배터리", th: "แบตเตอรี่" },
-          src: "media/lenovo-battery-en.webp",
+          src: "media/lenovo-battery-en.webp?v=2",
         },
         {
           label: { vi: "Thiết bị", en: "Device", ch: "设备", jp: "デバイス", kr: "장치", th: "อุปกรณ์" },
-          src: "media/lenovo-device-en.webp?v=2",
+          src: "media/lenovo-device-en.webp?v=3",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          src: "media/lenovo-settings-en.webp",
+          src: "media/lenovo-settings-en.webp?v=2",
         },
       ],
     },
