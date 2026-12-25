@@ -439,7 +439,7 @@
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          src: "media/puwvga-settings-en.webp?v=2",
+          src: "media/puwvga-settings-en.webp?v=3",
         },
       ],
     },
@@ -563,7 +563,7 @@
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          src: "media/lenovo-settings-en.webp?v=2",
+          src: "media/lenovo-settings-en.webp?v=3",
         },
       ],
     },
