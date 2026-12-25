@@ -49,7 +49,7 @@
     `
     .snow-fall { position: fixed; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
     .snow-fall div { position: absolute; }
-    .hero-actions { position: relative; }
+    .hero-actions, .banner-stage, .dock-wrap { position: relative; }
     .snow-pile { position: absolute; overflow: visible; pointer-events: none; fill: #eef4fc; }
     [data-theme="light"] .snow-pile { fill: #b4c8e3; }
     .snow-specks { position: fixed; left: 0; width: 100%; height: 220px; z-index: 0; pointer-events: none; }
