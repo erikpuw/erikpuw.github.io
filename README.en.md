@@ -16,7 +16,7 @@ The site is a single static page with no build step:
 
 - `index.html`, `styles.css`, `app.js`: layout and logic.
 - `banner-player.js`: plays the animated banners when the browser blocks video autoplay.
-- `snow.js`: falling snow that settles on the buttons. It stops on 1 January 2027; after that, delete the file and its line in `index.html`.
+- `snow.js`: falling snow that settles on the buttons and scatters when the pointer sweeps it. It stops on 1 January 2027; after that, delete the file and its line in `index.html`.
 - `icons/`: app icons.
 - `media/`: 1280×640 banners for each app. Stills are WebP with Vietnamese and English versions. An animated banner is an MP4 plus a WebP of its first frame, under the same name.
 - `assets/`: favicon, share image and icon licenses.
