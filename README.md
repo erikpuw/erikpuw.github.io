@@ -4,7 +4,7 @@
 
 Phần mềm Windows của erikpuw, do người Việt Nam phát triển.
 
-Mời bạn ghé [erikpuw.github.io](https://erikpuw.github.io/) để xem từng ứng dụng, phiên bản mới nhất và tải trực tiếp từ GitHub Releases.
+Mời bạn ghé [erikpuw.github.io](https://erikpuw.github.io/) để xem từng ứng dụng, phiên bản mới nhất, số sao, lượt fork, lượt tải và tải trực tiếp từ GitHub Releases.
 
 Trang có sáu ngôn ngữ: Việt, Anh, Trung giản thể, Nhật, Hàn và Thái. Lần đầu mở, trang chọn ngôn ngữ theo múi giờ của máy, không khớp thì dùng tiếng Anh. Bạn đổi lại ở nút có quả địa cầu trên đầu trang.
 

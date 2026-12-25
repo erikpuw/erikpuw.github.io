@@ -4,7 +4,7 @@
 
 A home for Windows software by erikpuw, built in Vietnam.
 
-Visit [erikpuw.github.io](https://erikpuw.github.io/) to browse each app, check the latest version, and download directly from GitHub Releases.
+Visit [erikpuw.github.io](https://erikpuw.github.io/) to browse each app, check the latest version, stars, forks and downloads, and download directly from GitHub Releases.
 
 The site is available in Vietnamese, English, Simplified Chinese, Japanese, Korean and Thai. On your first visit it picks a language from your time zone and falls back to English. You can change it with the globe button at the top of the page.
 

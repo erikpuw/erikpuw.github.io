@@ -18,6 +18,7 @@
       githubBtn: "GitHub",
       sourceBtn: "Xem trên GitHub",
       starsLabel: "Stars",
+      forksLabel: "Forks",
       downloadsLabel: "Lượt tải",
       copyright: "© 2026 erikpuw. Bảo lưu mọi quyền.",
       themeLabel: "Đổi giao diện sáng tối",
@@ -31,6 +32,7 @@
       githubBtn: "GitHub",
       sourceBtn: "View on GitHub",
       starsLabel: "Stars",
+      forksLabel: "Forks",
       downloadsLabel: "Downloads",
       copyright: "© 2026 erikpuw. All rights reserved.",
       themeLabel: "Toggle light/dark theme",
@@ -44,6 +46,7 @@
       githubBtn: "GitHub",
       sourceBtn: "在 GitHub 上查看",
       starsLabel: "星标",
+      forksLabel: "复刻",
       downloadsLabel: "下载量",
       copyright: "© 2026 erikpuw 保留所有权利。",
       themeLabel: "切换浅色/深色主题",
@@ -57,6 +60,7 @@
       githubBtn: "GitHub",
       sourceBtn: "GitHubで見る",
       starsLabel: "スター",
+      forksLabel: "フォーク",
       downloadsLabel: "ダウンロード数",
       copyright: "© 2026 erikpuw. 無断転載を禁じます。",
       themeLabel: "ライト/ダークテーマを切り替え",
@@ -70,6 +74,7 @@
       githubBtn: "GitHub",
       sourceBtn: "GitHub에서 보기",
       starsLabel: "스타",
+      forksLabel: "포크",
       downloadsLabel: "다운로드 수",
       copyright: "© 2026 erikpuw. 모든 권리 보유.",
       themeLabel: "라이트/다크 테마 전환",
@@ -83,6 +88,7 @@
       githubBtn: "GitHub",
       sourceBtn: "ดูบน GitHub",
       starsLabel: "ดาว",
+      forksLabel: "ฟอร์ก",
       downloadsLabel: "ยอดดาวน์โหลด",
       copyright: "© 2026 erikpuw สงวนลิขสิทธิ์",
       themeLabel: "สลับธีมสว่าง/มืด",
@@ -666,6 +672,8 @@
     btnGithubLabel: document.getElementById("btn-github-label"),
     statStars: document.getElementById("stat-stars"),
     statStarsLabel: document.getElementById("stat-stars-label"),
+    statForks: document.getElementById("stat-forks"),
+    statForksLabel: document.getElementById("stat-forks-label"),
     statDownloadsWrap: document.getElementById("stat-downloads-wrap"),
     statDownloads: document.getElementById("stat-downloads"),
     statDownloadsLabel: document.getElementById("stat-downloads-label"),
@@ -928,10 +936,12 @@
     throw new Error(`GitHub returned ${res.status}`);
   }
 
-  // Một lượt gọi lấy số sao của mọi ứng dụng.
-  async function fetchStars() {
+  // Một lượt gọi lấy số sao và số fork của mọi ứng dụng.
+  async function fetchRepoCounts() {
     const repos = await githubGet(`/users/${OWNER}/repos?per_page=100`);
-    return Object.fromEntries(repos.map((repo) => [repo.name, repo.stargazers_count]));
+    return Object.fromEntries(
+      repos.map((repo) => [repo.name, { stars: repo.stargazers_count, forks: repo.forks_count }])
+    );
   }
 
   async function fetchReleaseInfo(repo) {
@@ -1010,22 +1020,24 @@
   }
 
   const starCounter = createCounter(dom.statStars);
+  const forkCounter = createCounter(dom.statForks);
   const downloadCounter = createCounter(dom.statDownloads);
 
   function renderGitHubStats(app) {
     if (APPS[activeIndex] !== app) return;
-    const stars = readGitHubCache("stars")?.data[app.repo];
+    const counts = readGitHubCache("repos")?.data[app.repo];
     const releases = readGitHubCache(app.repo);
     const latest = releases?.fresh ? releases.data : {};
     applyReleaseActions(releases?.data.hasRelease ?? app.hasRelease, latest.version, latest.url, app.repo);
-    starCounter.show(stars);
+    starCounter.show(counts?.stars);
+    forkCounter.show(counts?.forks);
     downloadCounter.show(releases?.data.downloads);
   }
 
   function updateGitHubStats(app) {
     const render = () => renderGitHubStats(app);
     render();
-    refreshGitHub("stars", fetchStars).then(render);
+    refreshGitHub("repos", fetchRepoCounts).then(render);
     refreshGitHub(app.repo, () => fetchReleaseInfo(app.repo)).then(render);
   }
 
@@ -1626,6 +1638,7 @@ void main() {
     dom.btnGithub.href = `https://github.com/${OWNER}/${app.repo}`;
 
     dom.statStarsLabel.textContent = ui.starsLabel;
+    dom.statForksLabel.textContent = ui.forksLabel;
     dom.statDownloadsLabel.textContent = ui.downloadsLabel;
 
     setBannerMedia(firstMedia, app);
@@ -1634,6 +1647,7 @@ void main() {
     replaySlide(dom.heroCopy, direction);
     if (direction) {
       starCounter.reset();
+      forkCounter.reset();
       downloadCounter.reset();
     }
     updateGitHubStats(app);

@@ -586,7 +586,7 @@ button {
   display: none;
 }
 
-/* Thống kê Star & Download ở cuối cột trái */
+/* Thống kê Star, Fork & Download ở cuối cột trái */
 .app-stats {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,9 @@
 # Thay đổi
 
+## 2026-12-25
+
+- Mỗi ứng dụng hiện thêm lượt fork, nằm giữa số sao và lượt tải.
+
 ## 2026-12-24
 
 - Nút chọn cảnh đổi sang chữ có vạch màu bên dưới, không còn giống thanh ứng dụng.
