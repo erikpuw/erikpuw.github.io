@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="erikpuw, phần mềm cho Windows, cùng biểu tượng của sáu ứng dụng">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <div class="page-shell">
@@ -34,11 +34,17 @@
             </svg>
             <span id="contact-label" class="contact-label">Liên hệ</span>
           </button>
-          <div class="lang-switch" role="group" aria-label="Ngôn ngữ">
-            <button type="button" id="lang-vi" class="lang-btn is-active" aria-pressed="true">VI</button>
-            <span class="lang-sep" aria-hidden="true">/</span>
-            <button type="button" id="lang-en" class="lang-btn" aria-pressed="false">EN</button>
-          </div>
+          <button type="button" id="lang-btn" class="lang-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/>
+            </svg>
+            <span id="lang-name">Tiếng Việt</span>
+            <svg class="lang-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div id="lang-menu" class="lang-menu" role="menu" hidden></div>
           <span class="ctrl-divider" aria-hidden="true"></span>
           <button type="button" id="theme-toggle" class="theme-btn" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện">
             <svg class="theme-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -187,6 +193,6 @@
   </div>
 
   <script src="banner-player.js?v=1"></script>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

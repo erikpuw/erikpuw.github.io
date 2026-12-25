@@ -6,6 +6,8 @@ A home for Windows software by erikpuw, built in Vietnam.
 
 Visit [erikpuw.github.io](https://erikpuw.github.io/) to browse each app, check the latest version, and download directly from GitHub Releases.
 
+The site is available in Vietnamese, English, Simplified Chinese, Japanese, Korean and Thai. On your first visit it picks a language from your time zone and falls back to English. You can change it with the globe button at the top of the page.
+
 To get in touch, use the Contact button at the top of the page to send an email.
 
 ## Structure
@@ -19,6 +21,8 @@ The site is a single static page with no build step:
 - `assets/`: favicon, share image and icon licenses.
 
 The page shows the WebP first, then plays the MP4 for the scene being viewed and preloads the other scenes of that app. When adding an animated banner, put the MP4 next to its WebP and set `animated: true` in `ALL_APPS`.
+
+To add a language, declare its name and time zones in `LANGS`, then add the translations to `UI_TEXT`, `HOME_TEXT` and each entry in `ALL_APPS`. Banners exist in Vietnamese and English only; other languages use the English ones.
 
 To hide or show an app, change its `hidden` flag in `ALL_APPS` inside `app.js`.
 
