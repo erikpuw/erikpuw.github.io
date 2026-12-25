@@ -489,19 +489,19 @@
       media: [
         {
           label: { vi: "Bài hát", en: "Songs", ch: "歌曲", jp: "曲", kr: "노래", th: "เพลง" },
-          src: "media/player-songs-en.webp?v=2",
+          src: "media/player-songs-en.webp?v=3",
         },
         {
           label: { vi: "Playlist", en: "Playlist", ch: "播放列表", jp: "プレイリスト", kr: "재생목록", th: "เพลย์ลิสต์" },
-          src: "media/player-playlist-en.webp?v=2",
+          src: "media/player-playlist-en.webp?v=3",
         },
         {
           label: { vi: "Lời bài hát", en: "Lyrics", ch: "歌词", jp: "歌詞", kr: "가사", th: "เนื้อเพลง" },
-          src: "media/player-lyrics-en.webp?v=2",
+          src: "media/player-lyrics-en.webp?v=3",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
-          src: "media/player-settings-en.webp?v=2",
+          src: "media/player-settings-en.webp?v=3",
         },
       ],
     },
