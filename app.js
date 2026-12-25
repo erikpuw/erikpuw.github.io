@@ -323,7 +323,7 @@
         intro: "Turns the taskbar into rounded floating glass pills for apps, the System Tray, and Widgets. Windows installer under 1 MB, no MOD tools needed.",
       },
       ch: {
-        line1: "悬浮磨砂玻璃任务栏，",
+        line1: "悬浮毛玻璃任务栏，",
         line2: "适用于 Windows 11。",
         intro: "把任务栏拆成一组组圆角悬浮玻璃块，分别放置应用、系统托盘和小组件。Windows 安装包不到 1 MB，无需 MOD 工具。",
       },
@@ -356,7 +356,7 @@
           animated: true,
         },
         {
-          label: { vi: "Gộp & Tách", en: "Merge & Split", ch: "合并与拆分", jp: "結合と分割", kr: "합치기/나누기", th: "รวมและแยก" },
+          label: { vi: "Gộp & Tách", en: "Merge & Split", ch: "合并与拆分", jp: "統合と分割", kr: "합치기/나누기", th: "รวมและแยก" },
           allLangs: true,
           srcEn: "media/puwbar-layout-en.webp?v=4",
           animated: true,
@@ -622,22 +622,22 @@
       ch: {
         line1: "Windows 动态壁纸，",
         line2: "云端之上的花园。",
-        intro: "使用 Floating Garden 主题，或把自己的视频和图片设为壁纸。使用 Rust 编写，玩游戏或打开全屏窗口时会自动暂停。",
+        intro: "使用“空中花园”主题，或把自己的视频和图片设为壁纸。使用 Rust 编写，玩游戏或打开全屏窗口时会自动暂停。",
       },
       jp: {
         line1: "Windowsのライブ壁紙、",
         line2: "雲の上に浮かぶ庭。",
-        intro: "Floating Gardenテーマのほか、自分の動画や画像も壁紙にできます。Rust製で、ゲーム中や全画面表示中は自動で一時停止します。",
+        intro: "「空中庭園」テーマのほか、自分の動画や画像も壁紙にできます。Rust製で、ゲーム中や全画面表示中は自動で一時停止します。",
       },
       kr: {
-        line1: "Windows용 라이브 배경화면,",
+        line1: "Windows용 라이브 배경 화면,",
         line2: "구름 위의 정원.",
-        intro: "Floating Garden 테마를 쓰거나 내 동영상과 사진을 배경화면으로 설정하세요. Rust로 작성했으며 게임을 하거나 전체 화면 창을 쓰는 동안 자동으로 멈춥니다.",
+        intro: "‘하늘 정원’ 테마를 쓰거나 내 동영상과 사진을 배경 화면으로 설정하세요. Rust로 작성했으며 게임을 하거나 전체 화면 창을 쓰는 동안 자동으로 멈춥니다.",
       },
       th: {
         line1: "วอลเปเปอร์เคลื่อนไหวสำหรับ Windows",
         line2: "สวนลอยเหนือเมฆ",
-        intro: "ใช้ธีม Floating Garden หรือตั้งวิดีโอและรูปภาพของคุณเป็นวอลเปเปอร์ เขียนด้วย Rust และหยุดชั่วคราวเองเมื่อคุณเล่นเกมหรือเปิดหน้าต่างเต็มจอ",
+        intro: "ใช้ธีมสวนลอยฟ้า หรือตั้งวิดีโอและรูปภาพของคุณเป็นวอลเปเปอร์ เขียนด้วย Rust และหยุดชั่วคราวเองเมื่อคุณเล่นเกมหรือเปิดหน้าต่างเต็มจอ",
       },
       media: [
         {
