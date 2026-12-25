@@ -559,7 +559,7 @@
         },
         {
           label: { vi: "Thiết bị", en: "Device", ch: "设备", jp: "デバイス", kr: "장치", th: "อุปกรณ์" },
-          src: "media/lenovo-device-en.webp",
+          src: "media/lenovo-device-en.webp?v=2",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
