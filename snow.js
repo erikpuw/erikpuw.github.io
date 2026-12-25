@@ -1,121 +1,229 @@
 // Tuyết rơi mùa lễ, tự tắt khi sang 1/1/2027 theo giờ máy khách.
+// Tuyết rơi là hai tấm ảnh lặp do CSS trượt, tuyết đọng chỉ vẽ lại lúc dày thêm hoặc bị gạt.
 (() => {
   const END = new Date(2027, 0, 1).getTime();
   if (Date.now() >= END) return;
 
-  const canvas = document.createElement("canvas");
-  canvas.setAttribute("aria-hidden", "true");
-  // Nằm trên nền lụa, dưới chữ, banner và nút.
-  canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none";
-  document.getElementById("home-silk").after(canvas);
-
-  const ctx = canvas.getContext("2d");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  // Tuyết đọng dày dần trên mép các nút này, đủ dày sau PILE_SECONDS.
   const PILE_SECONDS = 18;
+  const GROW_MS = 600;
   const COLUMN = 3;
-  const piles = [...document.querySelectorAll(".btn, .top-controls, .banner-tabs, .app-dock")].map((el) => ({
-    el,
-    radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
-    seed: Math.random() * 100,
-    // Độ phủ 0 đến 1 của từng cột rộng COLUMN px, về 0 khi chuột gạt qua.
-    cover: [],
-  }));
-  let shown = [];
-  let specks = [];
-  let pointer = null;
-  let width = 0;
-  let height = 0;
-  let flakes = [];
-  let frame = 0;
-  let last = 0;
+  // Chừa chỗ phía trên nút cho lớp tuyết dày nhất.
+  const HEADROOM = 12;
+  // Tuyết rơi chậm nên 30 khung mỗi giây là đủ, trình duyệt bớt nửa số lần ghép hình.
+  const FALL_FPS = 30;
+  const FALL_PARTS = 12;
+  const SWAY = 14;
+  const SVG = "http://www.w3.org/2000/svg";
+  const root = document.documentElement;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // depth 0 là bông ở xa: nhỏ, mờ, rơi chậm.
-  function createFlake() {
-    const depth = Math.random();
-    return {
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: 0.8 + depth * 2,
-      speed: 22 + depth * 38,
-      sway: 6 + Math.random() * 12,
-      phase: Math.random() * Math.PI * 2,
-      alpha: 0.3 + depth * 0.5,
-    };
+  // Bông ở xa nhỏ, mờ và rơi chậm hơn.
+  const LAYERS = [
+    { name: "far", tile: 440, count: 11, radius: [0.8, 1.6], alpha: [0.3, 0.5], seconds: 16 },
+    { name: "near", tile: 620, count: 17, radius: [1.6, 2.8], alpha: [0.5, 0.8], seconds: 12 },
+  ];
+
+  const between = (min, max) => min + Math.random() * (max - min);
+
+  function flakeImages({ tile, count, radius, alpha }) {
+    const circles = Array.from({ length: count }, () => {
+      const r = between(...radius);
+      return `<circle cx="${between(r, tile - r).toFixed(1)}" cy="${between(r, tile - r).toFixed(1)}" r="${r.toFixed(1)}" opacity="${between(...alpha).toFixed(2)}"/>`;
+    }).join("");
+    return ["#fff", "#7c97bd"].map((color) => {
+      const svg = `<svg xmlns="${SVG}" width="${tile}" height="${tile}" fill="${color}">${circles}</svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    });
   }
 
-  function resize() {
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    const count = Math.min(120, Math.round((width * height) / 11000));
-    flakes = flakes.slice(0, count);
-    while (flakes.length < count) flakes.push(createFlake());
+  // Rơi đúng một ô ảnh rồi lặp, vừa rơi vừa lắc ngang theo hình sin.
+  function fallFrames(tile) {
+    return Array.from({ length: FALL_PARTS + 1 }, (_, i) => {
+      const sway = (Math.sin((i / FALL_PARTS) * Math.PI * 2) * SWAY).toFixed(1);
+      return `${((i / FALL_PARTS) * 100).toFixed(3)}% { transform: translate(${sway}px, ${((i / FALL_PARTS) * tile).toFixed(1)}px); }`;
+    }).join(" ");
   }
 
-  // Cập nhật vị trí nút, vì nút dời chỗ khi đổi ứng dụng, ngôn ngữ hoặc cuộn trang.
-  function measurePile(pile, seconds) {
-    const box = pile.el.getBoundingClientRect();
-    const radius = Math.min(pile.radius, box.height / 2);
-    pile.box = box;
-    pile.corner = radius;
+  const style = document.createElement("style");
+  style.textContent =
+    `
+    .snow-fall { position: fixed; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
+    .snow-fall div { position: absolute; }
+    .hero-actions { position: relative; }
+    .snow-pile { position: absolute; overflow: visible; pointer-events: none; fill: #eef4fc; }
+    [data-theme="light"] .snow-pile { fill: #b4c8e3; }
+    .snow-specks { position: fixed; left: 0; width: 100%; height: 220px; z-index: 0; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .snow-fall, .snow-pile, .snow-specks { display: none; } }
+    ` +
+    LAYERS.map((layer) => {
+      const [dark, light] = flakeImages(layer);
+      const { name, tile, seconds } = layer;
+      return `
+    .snow-${name} { inset: -${tile}px -${SWAY}px 0; background: ${dark} 0 0 / ${tile}px; animation: snow-${name} ${seconds}s steps(${(seconds * FALL_FPS) / FALL_PARTS}) infinite; }
+    [data-theme="light"] .snow-${name} { background-image: ${light}; }
+    @keyframes snow-${name} { ${fallFrames(tile)} }`;
+    }).join("");
+  document.head.append(style);
+
+  // Nằm trên nền lụa, dưới chữ, banner và nút.
+  const falling = document.createElement("div");
+  falling.className = "snow-fall";
+  falling.setAttribute("aria-hidden", "true");
+  for (const { name } of LAYERS) falling.appendChild(document.createElement("div")).className = `snow-${name}`;
+  const canvas = document.createElement("canvas");
+  canvas.className = "snow-specks";
+  canvas.setAttribute("aria-hidden", "true");
+  document.getElementById("home-silk").after(falling, canvas);
+
+  const piles = [...document.querySelectorAll(".btn, .top-controls, .banner-tabs, .app-dock")].map((el) => {
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("class", "snow-pile");
+    svg.setAttribute("aria-hidden", "true");
+    const path = svg.appendChild(document.createElementNS(SVG, "path"));
+    // Đặt cạnh nút chứ không ở trong, vì thanh cuộn ngang cắt mất phần nằm ngoài mép.
+    el.after(svg);
+    // cover: độ phủ 0 đến 1 của từng cột rộng COLUMN px, về 0 khi chuột gạt qua.
+    return { el, svg, path, seed: Math.random() * 100, cover: [], width: 0 };
+  });
+
+  function layoutPile(pile) {
+    const { el, svg, cover } = pile;
+    pile.width = el.offsetWidth;
+    svg.style.display = pile.width ? "" : "none";
+    if (!pile.width) return;
+    pile.corner = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, el.offsetHeight / 2);
     // Bỏ phần góc bo quá dốc, tuyết không bám được.
-    pile.from = box.left + radius * 0.3;
-    pile.to = box.right - radius * 0.3;
-    if (!box.width) return;
-    const { cover } = pile;
+    pile.from = pile.corner * 0.3;
+    pile.to = pile.width - pile.from;
+    svg.style.left = `${el.offsetLeft}px`;
+    svg.style.top = `${el.offsetTop - HEADROOM}px`;
+    svg.setAttribute("width", pile.width);
+    svg.setAttribute("height", HEADROOM + pile.corner);
     const columns = Math.ceil((pile.to - pile.from) / COLUMN) + 1;
     while (cover.length < columns) cover.push(cover.at(-1) || 0);
-    for (let i = 0; i < cover.length; i += 1) cover[i] = Math.min(1, cover[i] + seconds / PILE_SECONDS);
+    cover.length = columns;
+    drawPile(pile);
   }
 
-  function edgeY(pile, x) {
-    const { box, corner } = pile;
-    const inset = corner - Math.min(x - box.left, box.right - x);
-    return inset > 0 ? box.top + corner - Math.sqrt(corner * corner - inset * inset) : box.top;
+  // Tọa độ tính từ góc trên trái của nút.
+  function edgeY({ corner, width }, x) {
+    const inset = corner - Math.min(x, width - x);
+    return inset > 0 ? corner - Math.sqrt(corner * corner - inset * inset) : 0;
   }
 
   function pileDepth(pile, x) {
     const along = x - pile.from;
-    const taper = Math.sqrt(Math.min(1, along / 16, (pile.to - x) / 16));
+    const taper = Math.sqrt(Math.max(0, Math.min(1, along / 16, (pile.to - x) / 16)));
     const lumps = 5.6 + Math.sin(along / 17 + pile.seed) * 1.7 + Math.sin(along / 7.3 + pile.seed * 2) * 0.8;
-    return Math.max(0, lumps * taper * pile.cover[Math.round(along / COLUMN)]);
+    return lumps * taper * pile.cover[Math.round(along / COLUMN)];
   }
 
   function drawPile(pile) {
-    const steps = Math.ceil((pile.to - pile.from) / COLUMN);
-    const at = (i) => Math.min(pile.from + i * COLUMN, pile.to);
-    ctx.beginPath();
-    for (let i = 0; i <= steps; i += 1) ctx.lineTo(at(i), edgeY(pile, at(i)) - pileDepth(pile, at(i)));
-    for (let i = steps; i >= 0; i -= 1) ctx.lineTo(at(i), edgeY(pile, at(i)));
-    ctx.fill();
+    const top = [];
+    const bottom = [];
+    for (let i = 0; i < pile.cover.length; i += 1) {
+      const x = Math.min(pile.from + i * COLUMN, pile.to);
+      const y = edgeY(pile, x) + HEADROOM;
+      top.push(`${x.toFixed(1)} ${(y - pileDepth(pile, x)).toFixed(1)}`);
+      bottom.unshift(`${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    pile.path.setAttribute("d", `M${top.join("L")}L${bottom.join("L")}Z`);
+  }
+
+  let growTimer = 0;
+
+  function grow() {
+    if (document.hidden) return;
+    let growing = false;
+    for (const pile of piles) {
+      if (!pile.width || pile.cover.every((value) => value === 1)) continue;
+      growing = true;
+      pile.cover = pile.cover.map((value) => Math.min(1, value + GROW_MS / 1000 / PILE_SECONDS));
+      drawPile(pile);
+    }
+    if (!growing) {
+      clearInterval(growTimer);
+      growTimer = 0;
+    }
+  }
+
+  function startGrowing() {
+    if (!growTimer && !reducedMotion.matches) growTimer = setInterval(grow, GROW_MS);
+  }
+
+  const resizeObserver = new ResizeObserver(() => {
+    piles.forEach(layoutPile);
+    startGrowing();
+  });
+  for (const { el } of piles) {
+    resizeObserver.observe(el);
+    resizeObserver.observe(el.parentElement);
+  }
+
+  const ctx = canvas.getContext("2d");
+  let specks = [];
+  let speckFrame = 0;
+  let lastFrame = 0;
+  let bandTop = 0;
+  let pointer = null;
+
+  function drawSpecks(now) {
+    const seconds = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    specks = specks.filter((speck) => speck.life > 0);
+    for (const speck of specks) {
+      speck.speedY += 420 * seconds;
+      speck.x += speck.speedX * seconds;
+      speck.y += speck.speedY * seconds;
+      speck.life -= seconds / 0.9;
+      ctx.globalAlpha = Math.max(0, speck.life);
+      ctx.beginPath();
+      ctx.arc(speck.x, speck.y - bandTop, speck.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    speckFrame = specks.length ? requestAnimationFrame(drawSpecks) : 0;
+  }
+
+  // Khung vẽ hạt văng chỉ là một dải ngang quanh mép nút vừa quét.
+  function startSpecks(edge) {
+    bandTop = Math.round(edge - 70);
+    canvas.style.top = `${bandTop}px`;
+    if (speckFrame) return;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(canvas.clientWidth * scale);
+    canvas.height = Math.round(canvas.clientHeight * scale);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = root.dataset.theme === "light" ? "#b4c8e3" : "#eef4fc";
+    lastFrame = performance.now();
+    speckFrame = requestAnimationFrame(drawSpecks);
   }
 
   // Gạt tuyết quanh điểm x, mỗi cột còn tuyết văng ra một hạt theo hướng chuột.
-  function sweep(pile, x, pushX) {
+  function sweep(pile, box, x, pushX) {
     const reach = 12;
     const first = Math.max(0, Math.ceil((x - reach - pile.from) / COLUMN));
-    const final = Math.min(pile.cover.length - 1, Math.floor((Math.min(x + reach, pile.to) - pile.from) / COLUMN));
+    const final = Math.min(pile.cover.length - 1, Math.floor((x + reach - pile.from) / COLUMN));
+    let swept = false;
     for (let i = first; i <= final; i += 1) {
-      const at = pile.from + i * COLUMN;
+      const at = Math.min(pile.from + i * COLUMN, pile.to);
       const left = Math.max(0, Math.abs(at - x) / reach - 0.5) * 2;
       const cover = pile.cover[i];
       if (cover <= left) continue;
       const depth = pileDepth(pile, at);
       pile.cover[i] = left;
+      swept = true;
       if (specks.length >= 160 || Math.random() > (cover - left) * 1.4) continue;
       specks.push({
-        x: at,
-        y: edgeY(pile, at) - depth * Math.random(),
-        speedX: pushX + (Math.random() - 0.5) * 150,
-        speedY: -50 - Math.random() * 150,
-        radius: 0.8 + Math.random() * 1.6,
+        x: box.left + at,
+        y: box.top + edgeY(pile, at) - depth * Math.random(),
+        speedX: pushX + between(-75, 75),
+        speedY: between(-200, -50),
+        radius: between(0.8, 2.4),
         life: 1,
       });
     }
+    return swept;
   }
 
   function onPointerMove(event) {
@@ -128,80 +236,33 @@
     const pushX = Math.max(-220, Math.min(220, (dx / seconds) * 0.25));
     // Chuột đi nhanh thì mỗi lần báo cách nhau xa, nên dò dọc cả quãng đường.
     const steps = Math.ceil(Math.hypot(dx, dy) / 4);
-    for (let i = 1; i <= steps; i += 1) {
-      const x = last.x + (dx * i) / steps;
-      const y = last.y + (dy * i) / steps;
-      for (const pile of shown) {
+    for (const pile of piles) {
+      if (!pile.width) continue;
+      const box = pile.el.getBoundingClientRect();
+      let swept = false;
+      for (let i = 1; i <= steps; i += 1) {
+        const x = last.x + (dx * i) / steps - box.left;
+        const y = last.y + (dy * i) / steps - box.top;
         if (x < pile.from || x > pile.to) continue;
         const edge = edgeY(pile, x);
-        if (y > edge - 14 && y < edge + 6) sweep(pile, x, pushX);
+        if (y > edge - 14 && y < edge + 6) swept = sweep(pile, box, x, pushX) || swept;
       }
+      if (!swept) continue;
+      drawPile(pile);
+      startGrowing();
+      startSpecks(box.top);
     }
   }
 
-  function drawSpecks(seconds) {
-    specks = specks.filter((speck) => speck.life > 0);
-    for (const speck of specks) {
-      speck.speedY += 420 * seconds;
-      speck.x += speck.speedX * seconds;
-      speck.y += speck.speedY * seconds;
-      speck.life -= seconds / 0.9;
-      ctx.globalAlpha = Math.max(0, speck.life);
-      ctx.beginPath();
-      ctx.arc(speck.x, speck.y, speck.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function tick(now) {
-    if (Date.now() >= END) {
-      canvas.remove();
-      return;
-    }
-    // Quay lại tab sau lúc ẩn thì tuyết rơi tiếp, không nhảy một đoạn dài.
-    const seconds = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    ctx.clearRect(0, 0, width, height);
-    const light = document.documentElement.dataset.theme === "light";
-    for (const pile of piles) measurePile(pile, seconds);
-    shown = piles.filter((pile) => pile.box.width);
-    ctx.fillStyle = light ? "#7c97bd" : "#ffffff";
-    for (const flake of flakes) {
-      const before = flake.y;
-      flake.y += flake.speed * seconds;
-      flake.phase += seconds * 0.8;
-      const x = flake.x + Math.sin(flake.phase) * flake.sway;
-      const landed = shown.some((pile) => {
-        if (x <= pile.from || x >= pile.to) return false;
-        const surface = edgeY(pile, x) - pileDepth(pile, x);
-        return before < surface && flake.y >= surface;
-      });
-      if (landed || flake.y > height + 4) {
-        flake.y = -4;
-        flake.x = Math.random() * width;
-        continue;
-      }
-      ctx.globalAlpha = flake.alpha;
-      ctx.beginPath();
-      ctx.arc(x, flake.y, flake.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = light ? "#b4c8e3" : "#eef4fc";
-    shown.forEach(drawPile);
-    drawSpecks(seconds);
-    frame = requestAnimationFrame(tick);
-  }
-
-  function update() {
-    cancelAnimationFrame(frame);
-    canvas.hidden = reducedMotion.matches;
-    if (!reducedMotion.matches) frame = requestAnimationFrame(tick);
-  }
-
-  resize();
-  update();
-  window.addEventListener("resize", resize);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
-  reducedMotion.addEventListener("change", update);
+  reducedMotion.addEventListener("change", startGrowing);
+
+  setTimeout(() => {
+    window.removeEventListener("pointermove", onPointerMove);
+    reducedMotion.removeEventListener("change", startGrowing);
+    resizeObserver.disconnect();
+    clearInterval(growTimer);
+    cancelAnimationFrame(speckFrame);
+    for (const node of [style, canvas, falling, ...piles.map((pile) => pile.svg)]) node.remove();
+  }, END - Date.now());
 })();
