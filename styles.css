@@ -876,21 +876,6 @@ button {
   z-index: 2;
 }
 
-.footer-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.footer-brand {
-  font-size: 0.96rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  white-space: nowrap;
-}
-
 .footer-copy {
   font-size: 0.84rem;
   color: var(--text-muted);
