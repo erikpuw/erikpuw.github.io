@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+- Trang Home có lời chúc Giáng sinh, Tết Dương và Tết Âm, tự hiện hằng năm, chữ viết tay, đủ sáu ngôn ngữ.
+- Pháo hoa, con giáp và hoa rơi mỗi năm một khác.
 - Tuyết rơi mỗi năm tự chạy từ 20/12 đến hết ngày 1/1.
 - Trang Home có câu giới thiệu mới "Windows đẹp hơn, máy vẫn nhẹ.", đủ sáu ngôn ngữ.
 - Chân trang chỉ còn dòng bản quyền, bỏ chữ erikpuw lớn đứng trước.

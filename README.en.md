@@ -17,6 +17,8 @@ The site is a single static page with no build step:
 - `index.html`, `styles.css`, `app.js`: layout and logic.
 - `banner-player.js`: plays the animated banners when the browser blocks video autoplay.
 - `snow.js`: falling snow that settles on the buttons and scatters when the pointer sweeps it. It runs every year from 20 December through 1 January.
+- `holidays.js`: a greeting on the home page that appears by itself every year. Christmas runs 20 to 26 December, New Year 1 to 7 January, and Lunar New Year for its first seven days. The fireworks, zodiac animal and flowers change with the year.
+- `assets/fonts/`: handwriting fonts for the greeting, cut down to the characters it uses. Changing the greeting means fetching the fonts again.
 - `icons/`: app icons.
 - `media/`: 1280×640 banners for each app. Stills are WebP with Vietnamese and English versions. An animated banner is an MP4 plus a WebP of its first frame, under the same name.
 - `assets/`: favicon, share image and icon licenses.

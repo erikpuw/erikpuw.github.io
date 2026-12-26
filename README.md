@@ -17,6 +17,8 @@ Website là một trang tĩnh duy nhất, không cần bước build:
 - `index.html`, `styles.css`, `app.js`: giao diện và logic.
 - `banner-player.js`: phát banner động khi trình duyệt chặn video tự phát.
 - `snow.js`: tuyết rơi, đọng trên nút và văng ra khi chuột lướt qua, mỗi năm tự chạy từ 20/12 đến hết ngày 1/1.
+- `holidays.js`: lời chúc ở Home, mỗi năm tự hiện. Giáng sinh từ 20/12 đến hết 26/12, Tết Dương từ 1/1 đến hết 7/1, Tết Âm từ mùng 1 đến hết mùng 7. Pháo hoa, con giáp và loại hoa đổi theo năm.
+- `assets/fonts/`: phông viết tay của lời chúc, chỉ có đúng những chữ đang dùng. Sửa lời chúc thì phải lấy lại phông.
 - `icons/`: biểu tượng từng ứng dụng.
 - `media/`: banner 1280×640 của từng ứng dụng. Ảnh tĩnh là WebP, có bản Việt và Anh. Banner động gồm một MP4 và một WebP cùng tên lấy từ khung hình đầu.
 - `assets/`: favicon, ảnh chia sẻ và giấy phép biểu tượng.
