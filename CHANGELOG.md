@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Tuyết rơi mỗi năm tự chạy từ 20/12 đến hết ngày 1/1.
 - Trang Home có câu giới thiệu mới "Windows đẹp hơn, máy vẫn nhẹ.", đủ sáu ngôn ngữ.
 - Chân trang chỉ còn dòng bản quyền, bỏ chữ erikpuw lớn đứng trước.
 

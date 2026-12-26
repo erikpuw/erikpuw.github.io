@@ -16,7 +16,7 @@ Website là một trang tĩnh duy nhất, không cần bước build:
 
 - `index.html`, `styles.css`, `app.js`: giao diện và logic.
 - `banner-player.js`: phát banner động khi trình duyệt chặn video tự phát.
-- `snow.js`: tuyết rơi, đọng trên nút và văng ra khi chuột lướt qua, tự tắt khi sang 1/1/2027. Sau đó xóa tệp này và dòng gọi nó trong `index.html`.
+- `snow.js`: tuyết rơi, đọng trên nút và văng ra khi chuột lướt qua, mỗi năm tự chạy từ 20/12 đến hết ngày 1/1.
 - `icons/`: biểu tượng từng ứng dụng.
 - `media/`: banner 1280×640 của từng ứng dụng. Ảnh tĩnh là WebP, có bản Việt và Anh. Banner động gồm một MP4 và một WebP cùng tên lấy từ khung hình đầu.
 - `assets/`: favicon, ảnh chia sẻ và giấy phép biểu tượng.

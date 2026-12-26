@@ -1,8 +1,12 @@
-// Tuyết rơi mùa lễ, tự tắt khi sang 1/1/2027 theo giờ máy khách.
+// Tuyết rơi mùa lễ, mỗi năm tự chạy từ 20/12 đến hết 1/1 theo giờ máy khách.
 // Tuyết rơi là hai tấm ảnh lặp do CSS trượt, tuyết đọng chỉ vẽ lại lúc dày thêm hoặc bị gạt.
 (() => {
-  const END = new Date(2027, 0, 1).getTime();
-  if (Date.now() >= END) return;
+  const today = new Date();
+  const year = today.getFullYear();
+  const newYearsDay = today.getMonth() === 0 && today.getDate() === 1;
+  if (!newYearsDay && today < new Date(year, 11, 20)) return;
+  // 0 giờ ngày 2/1, để trang đang mở cũng tự tắt.
+  const END = new Date(newYearsDay ? year : year + 1, 0, 2).getTime();
 
   const PILE_SECONDS = 18;
   const GROW_MS = 600;
