@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Trang Home có câu giới thiệu mới "Windows đẹp hơn, máy vẫn nhẹ.", đủ sáu ngôn ngữ.
 - Chân trang chỉ còn dòng bản quyền, bỏ chữ erikpuw lớn đứng trước.
 
 ## 2026-12-25
