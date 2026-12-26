@@ -146,7 +146,7 @@
     const style = document.createElement("style");
     style.textContent = `
       ${Object.entries(FONTS).map(([lang, { file, wish, title }]) => `
-      @font-face { font-family: "Holiday ${lang}"; src: url("assets/fonts/${file}.woff2") format("woff2"); font-display: swap; }
+      @font-face { font-family: "Holiday ${lang}"; src: url("assets/fonts/${file}.woff2") format("woff2"); font-display: block; }
       .holiday:lang(${lang}) { font-family: "Holiday ${lang}", var(--font-sans); --wish: ${wish}; --title: ${title}; }`).join("")}
       .holiday { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(720px, 100vw - 64px); height: clamp(76px, 100dvh - 565px, 190px); --fit: 1; --gold-a: #fff3cf; --gold-b: #e3b661; }
       [data-theme="light"] .holiday { --gold-a: #b98422; --gold-b: #7d5410; }
@@ -166,6 +166,13 @@
       @media (max-height: 720px) and (min-width: 481px) { .holiday { --fit: 0.74; } }
     `;
     document.head.append(style);
+
+    // Khách đưa tay tới nút ngôn ngữ thì tải sẵn phông các tiếng, bấm đổi là có ngay chữ viết tay.
+    const langBtn = document.getElementById("lang-btn");
+    const loadFonts = () => {
+      for (const lang of Object.keys(FONTS)) document.fonts.load(`1em "Holiday ${lang}"`).catch(() => {});
+    };
+    for (const type of ["pointerenter", "focus"]) langBtn.addEventListener(type, loadFonts, { once: true });
 
     const box = document.createElement("div");
     box.className = "holiday";
