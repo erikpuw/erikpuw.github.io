@@ -643,7 +643,7 @@
     {
       id: "puwpet",
       repo: "puwpet",
-      hasRelease: false,
+      hasRelease: true,
       name: "puwpet",
       dockLabel: "puwpet",
       icon: "icons/puwpet.png",

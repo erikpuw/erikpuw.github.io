@@ -2,7 +2,7 @@
 
 ## 2026-12-27
 
-- Thêm puwpet, thú cưng nhỏ chạy theo chuột, có hai banner động và hai banner tĩnh, đủ sáu ngôn ngữ. Ứng dụng chưa phát hành nên nút tải ghi "Sắp ra mắt".
+- Thêm puwpet, thú cưng nhỏ chạy theo chuột, có hai banner động và hai banner tĩnh, đủ sáu ngôn ngữ.
 
 ## 2026-12-26
 
