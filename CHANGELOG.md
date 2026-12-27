@@ -3,6 +3,7 @@
 ## 2026-12-27
 
 - Thêm puwpet, thú cưng nhỏ chạy theo chuột, có hai banner động và hai banner tĩnh, đủ sáu ngôn ngữ.
+- Lời chúc Giáng sinh ở Home hiện đến hết 31/12, nối liền với lời chúc năm mới.
 
 ## 2026-12-26
 

@@ -1,9 +1,11 @@
 // Lời chúc dịp lễ dưới câu giới thiệu ở Home, tự chạy hằng năm theo giờ máy khách:
-// Giáng sinh 20/12 đến hết 26/12 có dây đèn, Tết Dương 1/1 đến hết 7/1 có pháo hoa,
+// Giáng sinh 20/12 đến hết 31/12 có dây đèn, Tết Dương 1/1 đến hết 7/1 có pháo hoa,
 // Tết Âm mùng 1 đến hết mùng 7 có pháo hoa, hoa rơi, con giáp và tên năm.
 // Kiểu nổ, bộ màu và loại hoa chọn theo năm nên năm sau khác năm trước.
 (() => {
   const SHOW_DAYS = 7;
+  // Từ 20/12 đến hết 31/12, liền với Tết Dương.
+  const CHRISTMAS_DAYS = 12;
   // Trình duyệt chỉ hẹn giờ được tối đa gần 25 ngày, xa hơn thì hẹn nhiều chặng.
   const MAX_DELAY = 2 ** 31 - 1;
   // Mùng 1 theo lịch Việt Nam, tính là ngày thứ mấy của tháng 1 (37 là 6/2). Bắt đầu từ 2027, hết năm 2100.
@@ -63,14 +65,14 @@
   const lunarName = (year, stems, branches, gap) => stems[year % 10] + gap + branches[year % 12];
 
   function seasonsOf(year) {
-    const season = (kind, month, day) => ({
+    const season = (kind, month, day, days = SHOW_DAYS) => ({
       kind,
       year,
       start: new Date(year, month, day),
-      end: new Date(year, month, day + SHOW_DAYS),
+      end: new Date(year, month, day + days),
     });
     const tet = TET_DAYS[year - TET_FROM];
-    return [season("newYear", 0, 1), ...(tet ? [season("tet", 0, tet)] : []), season("christmas", 11, 20)];
+    return [season("newYear", 0, 1), ...(tet ? [season("tet", 0, tet)] : []), season("christmas", 11, 20, CHRISTMAS_DAYS)];
   }
 
   // Trang mở sẵn thì tự hiện đúng lúc sang ngày lễ.
