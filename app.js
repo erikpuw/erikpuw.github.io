@@ -640,6 +640,70 @@
         },
       ],
     },
+    {
+      id: "puwpet",
+      repo: "puwpet",
+      hasRelease: false,
+      name: "puwpet",
+      dockLabel: "puwpet",
+      icon: "icons/puwpet.png",
+      accentLight: "#B4501C",
+      accentDark: "#FDA172",
+      softLight: "rgba(180, 80, 28, 0.12)",
+      softDark: "rgba(253, 161, 114, 0.15)",
+      tintLight: "#FBF4ED",
+      tintDark: "#140E0A",
+      vi: {
+        line1: "Thú cưng nhỏ chạy theo chuột",
+        line2: "trên Windows.",
+        intro: "Chọn một trong bốn chú mèo và hai chú chó. Bé biết chạy, lăn tròn, vồ chuột, ngồi chờ rồi ngủ. Viết bằng Rust, tự ẩn khi bạn chơi game hay xem phim toàn màn hình.",
+      },
+      en: {
+        line1: "A small pet that follows",
+        line2: "your mouse.",
+        intro: "Pick one of four cats and two dogs for your Windows desktop. It runs, rolls, pounces, sits and falls asleep. Written in Rust. It hides by itself while a game or video is in full screen.",
+      },
+      ch: {
+        line1: "跟着鼠标跑的小宠物，",
+        line2: "就在 Windows 上。",
+        intro: "四只猫、两只狗任选一只，会跑、会打滚、会扑鼠标，也会坐下等你，等久了就睡着。使用 Rust 编写，全屏玩游戏或看视频时会自动隐藏。",
+      },
+      jp: {
+        line1: "マウスを追いかける",
+        line2: "小さなペット。",
+        intro: "Windowsのデスクトップで一緒に過ごすペットです。猫4匹と犬2匹から1匹を選べます。走って、転がって、飛びついて、待ちくたびれると眠ります。Rust製で、ゲームや動画の全画面表示中は自動で隠れます。",
+      },
+      kr: {
+        line1: "마우스를 따라다니는",
+        line2: "작은 반려동물.",
+        intro: "Windows 바탕 화면에서 함께 지내는 반려동물입니다. 고양이 네 마리와 강아지 두 마리 중 하나를 고르세요. 달리고, 구르고, 덮치고, 앉아서 기다리다 잠듭니다. Rust로 작성했으며 게임이나 동영상을 전체 화면으로 볼 때는 자동으로 숨습니다.",
+      },
+      th: {
+        line1: "สัตว์เลี้ยงตัวเล็กที่วิ่งตามเมาส์",
+        line2: "บน Windows",
+        intro: "เลือกได้จากแมวสี่ตัวและหมาสองตัว วิ่ง กลิ้ง กระโจน นั่งรอ แล้วก็หลับ เขียนด้วย Rust และซ่อนตัวเองเมื่อคุณเล่นเกมหรือดูวิดีโอเต็มจอ",
+      },
+      media: [
+        {
+          label: { vi: "Theo chuột", en: "Follow", ch: "跟随鼠标", jp: "追いかける", kr: "따라다니기", th: "วิ่งตามเมาส์" },
+          src: "media/puwpet-chase-en.webp",
+          animated: true,
+        },
+        {
+          label: { vi: "Trò nghịch", en: "Tricks", ch: "小把戏", jp: "しぐさ", kr: "재롱", th: "ลูกเล่น" },
+          src: "media/puwpet-tricks-en.webp",
+          animated: true,
+        },
+        {
+          label: { vi: "Sáu thú cưng", en: "Six pets", ch: "六只宠物", jp: "6匹のペット", kr: "여섯 반려동물", th: "สัตว์เลี้ยงหกตัว" },
+          src: "media/puwpet-pets-en.webp",
+        },
+        {
+          label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า" },
+          src: "media/puwpet-settings-en.webp",
+        },
+      ],
+    },
   ];
 
   const APPS = ALL_APPS.filter((app) => !app.hidden);

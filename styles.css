@@ -780,7 +780,7 @@ button {
   outline-offset: -2px;
 }
 
-/* Thanh Dock 7 ứng dụng với icon thật */
+/* Thanh Dock ứng dụng với icon thật */
 .dock-wrap {
   position: relative;
   z-index: 2;
@@ -897,6 +897,13 @@ button {
 .footer-github:hover {
   color: var(--text);
   background-color: var(--pill-active);
+}
+
+/* Cửa sổ vừa qua cỡ máy tính bảng: thu lề nút để đủ chỗ cho cả thanh ứng dụng */
+@media (min-width: 961px) and (max-width: 1000px) {
+  .dock-item {
+    padding: 0 10px;
+  }
 }
 
 /* Laptop màn hình thấp */
