@@ -3,6 +3,7 @@
 ## 2026-12-28
 
 - Xếp lại thanh ứng dụng: PUW Notch, PuwBar, puwpet, puwdesk, Lenovo Toolkit, puwvga, Puw Player.
+- Ảnh hiện ra khi chia sẻ link có đủ bảy ứng dụng, thêm puwpet.
 
 ## 2026-12-27
 
