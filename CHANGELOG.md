@@ -1,5 +1,9 @@
 # Thay đổi
 
+## 2026-12-28
+
+- Xếp lại thanh ứng dụng: PUW Notch, PuwBar, puwpet, puwdesk, Lenovo Toolkit, puwvga, Puw Player.
+
 ## 2026-12-27
 
 - Thêm puwpet, thú cưng nhỏ chạy theo chuột, có hai banner động và hai banner tĩnh, đủ sáu ngôn ngữ.
