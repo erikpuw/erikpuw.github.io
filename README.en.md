@@ -15,6 +15,7 @@ To get in touch, use the Contact button at the top of the page to send an email.
 The site is a single static page with no build step:
 
 - `index.html`, `styles.css`, `app.js`: layout and logic.
+- `puwnotch.html`, `puwbar.html`, `puwpet.html`...: one link per app, such as `erikpuw.github.io/puwpet`. Each file carries its own picture and introduction for link previews, then sends the visitor to that app on the main page.
 - `banner-player.js`: plays the animated banners when the browser blocks video autoplay.
 - `snow.js`: falling snow that settles on the buttons and scatters when the pointer sweeps it. It runs every year from 20 December through 1 January.
 - `holidays.js`: a greeting on the home page that appears by itself every year. Christmas runs 20 to 31 December, New Year 1 to 7 January, and Lunar New Year for its first seven days. The fireworks, zodiac animal and flowers change with the year.
@@ -27,7 +28,7 @@ The page shows the WebP first, then plays the MP4 for the scene being viewed and
 
 To add a language, declare its name and time zones in `LANGS`, then add the translations to `UI_TEXT`, `HOME_TEXT` and each entry in `ALL_APPS`. Each scene's `src` points to the English banner, and every language needs its own file; file names end in the language code (`vi`, `en`, `ch`, `jp`, `kr`, `th`).
 
-To hide or show an app, change its `hidden` flag in `ALL_APPS` inside `app.js`.
+To hide or show an app, change its `hidden` flag in `ALL_APPS` inside `app.js`. Every visible app needs a link file named after its `id`, or after `link` if the entry sets one.
 
 ## License
 

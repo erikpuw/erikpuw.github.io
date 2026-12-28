@@ -162,6 +162,7 @@
     },
     {
       id: "puw_notch",
+      link: "puwnotch",
       repo: "puw_notch",
       hasRelease: true,
       name: "PUW Notch",
@@ -1717,17 +1718,21 @@ void main() {
     updateGitHubStats(app);
   }
 
-  function selectApp(index, updateHash = true) {
+  // Mỗi ứng dụng có link riêng, ví dụ /puwpet: tệp puwpet.html mang ảnh chia sẻ rồi đưa người xem về đây.
+  // Mở trang thẳng từ ổ đĩa thì không đổi được đường dẫn, nên vẫn dùng dấu #.
+  function showAddress() {
+    const { id, isHome, link = id } = APPS[activeIndex];
+    history.replaceState(null, "", window.location.protocol === "file:" ? `#${id}` : `/${isHome ? "" : link}`);
+  }
+
+  function selectApp(index) {
     const nextIndex = (index + APPS.length) % APPS.length;
-    if (nextIndex === activeIndex && updateHash) return;
+    if (nextIndex === activeIndex) return;
     const direction = nextIndex >= activeIndex ? "next" : "prev";
     activeIndex = nextIndex;
     activeMediaIndex = 0;
     renderApp(direction, true);
-    const app = APPS[activeIndex];
-    if (updateHash && window.location.hash !== `#${app.id}`) {
-      history.replaceState(null, "", `#${app.id}`);
-    }
+    showAddress();
   }
 
   function initFromHash() {
@@ -1776,6 +1781,7 @@ void main() {
   });
 
   activeIndex = initFromHash();
+  showAddress();
   renderLangMenu();
   renderDock();
   applyTheme(currentTheme);

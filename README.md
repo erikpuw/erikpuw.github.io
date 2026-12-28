@@ -15,6 +15,7 @@ Cần liên hệ thì bấm nút Liên hệ ở đầu trang để gửi email.
 Website là một trang tĩnh duy nhất, không cần bước build:
 
 - `index.html`, `styles.css`, `app.js`: giao diện và logic.
+- `puwnotch.html`, `puwbar.html`, `puwpet.html`...: link riêng của từng ứng dụng, ví dụ `erikpuw.github.io/puwpet`. Mỗi tệp có ảnh và lời giới thiệu riêng khi chia sẻ link, người bấm vào thì tới đúng ứng dụng trên trang chính.
 - `banner-player.js`: phát banner động khi trình duyệt chặn video tự phát.
 - `snow.js`: tuyết rơi, đọng trên nút và văng ra khi chuột lướt qua, mỗi năm tự chạy từ 20/12 đến hết ngày 1/1.
 - `holidays.js`: lời chúc ở Home, mỗi năm tự hiện. Giáng sinh từ 20/12 đến hết 31/12, Tết Dương từ 1/1 đến hết 7/1, Tết Âm từ mùng 1 đến hết mùng 7. Pháo hoa, con giáp và loại hoa đổi theo năm.
@@ -27,7 +28,7 @@ Trang hiện ảnh WebP trước, rồi phát MP4 của cảnh đang xem và t�
 
 Thêm ngôn ngữ thì khai báo tên và múi giờ trong `LANGS`, rồi thêm bản dịch vào `UI_TEXT`, `HOME_TEXT` và từng mục của `ALL_APPS`. Mỗi cảnh khai báo `src` là banner bản Anh và cần đủ tệp cho mọi ngôn ngữ, tên tệp kết thúc bằng mã ngôn ngữ (`vi`, `en`, `ch`, `jp`, `kr`, `th`).
 
-Để ẩn hoặc hiện một ứng dụng, đổi `hidden` của mục đó trong `ALL_APPS` ở `app.js`.
+Để ẩn hoặc hiện một ứng dụng, đổi `hidden` của mục đó trong `ALL_APPS` ở `app.js`. Ứng dụng đang hiện cần có tệp link riêng cùng tên với `id`, hoặc với `link` nếu mục đó có khai báo.
 
 ## Bản quyền
 
