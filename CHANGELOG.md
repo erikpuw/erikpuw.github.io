@@ -5,6 +5,7 @@
 - Xếp lại thanh ứng dụng: PUW Notch, PuwBar, puwpet, puwdesk, Lenovo Toolkit, puwvga, Puw Player.
 - Ảnh hiện ra khi chia sẻ link có đủ bảy ứng dụng, thêm puwpet.
 - Mỗi ứng dụng có link riêng không còn dấu `#`, ví dụ `erikpuw.github.io/puwpet`. Chia sẻ link nào thì hiện ảnh và lời giới thiệu của ứng dụng đó.
+- Banner puwpet dựng lại theo hình thú cưng mới, thêm cảnh mèo gõ phím cùng bạn.
 
 ## 2026-12-27
 
