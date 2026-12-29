@@ -806,7 +806,6 @@
 
   function formatCount(num) {
     if (!Number.isFinite(num) || num < 0) return "—";
-    if (num >= 1000) return `${(num / 1000).toFixed(num >= 10000 ? 0 : 1)}K`;
     return num.toLocaleString("en-US");
   }
 
@@ -1058,7 +1057,7 @@
         const text = formatCount(num);
         if (text === shown) return;
 
-        // Khác kiểu số (thêm chữ số, có dấu chấm, chữ K) thì dựng lại và cuộn từ 0.
+        // Khác kiểu số (thêm chữ số, thêm dấu phẩy) thì dựng lại và cuộn từ 0.
         if (text.replace(/\d/g, "0") !== shown.replace(/\d/g, "0")) {
           el.replaceChildren(
             ...[...text].map((char, i) => {
