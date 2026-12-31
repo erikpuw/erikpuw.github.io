@@ -1,5 +1,9 @@
 # Thay đổi
 
+## 2026-12-31
+
+- Lời chúc năm mới ở Home hiện từ 31/12 đến hết 1/1 hằng năm. Lời chúc Giáng sinh dừng ở hết 30/12.
+
 ## 2026-12-28
 
 - Xếp lại thanh ứng dụng: PUW Notch, PuwBar, puwpet, puwdesk, Lenovo Toolkit, puwvga, Puw Player.
