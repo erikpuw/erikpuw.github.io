@@ -3,6 +3,7 @@
 ## 2026-12-31
 
 - Lời chúc năm mới ở Home hiện từ 31/12 đến hết 1/1 hằng năm. Lời chúc Giáng sinh dừng ở hết 30/12.
+- Dựng lại toàn bộ banner puwpet theo `puw3D-engine` tự phát triển, không dùng engine bên ngoài. Thêm hai cảnh động mới là vuốt ve và lúc nghỉ, cập nhật lời giới thiệu đủ sáu ngôn ngữ.
 
 ## 2026-12-28
 
