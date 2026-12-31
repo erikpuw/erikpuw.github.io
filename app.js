@@ -479,32 +479,32 @@
       vi: {
         line1: "Hình nền động cho Windows,",
         line2: "khu vườn nổi trên mây.",
-        intro: "Dùng theme Floating Garden, hoặc lấy video và ảnh của bạn làm hình nền. Viết bằng Rust, tự tạm dừng khi bạn chơi game hay mở cửa sổ toàn màn hình.",
+        intro: "Dùng theme Floating Garden, hoặc lấy video và ảnh của bạn làm hình nền. Theme sử dụng puw3D-engine tự phát triển. Viết bằng Rust, tự tạm dừng khi bạn chơi game hay mở cửa sổ toàn màn hình.",
       },
       en: {
         line1: "Live wallpapers for Windows,",
         line2: "garden above the clouds.",
-        intro: "Use the Floating Garden theme, or set your own videos and pictures as the wallpaper. Written in Rust. It pauses by itself while you play a game or use a fullscreen window.",
+        intro: "Use the Floating Garden theme, or set your own videos and pictures as the wallpaper. The theme is powered by our own puw3D-engine. Written in Rust. It pauses by itself while you play a game or use a fullscreen window.",
       },
       ch: {
         line1: "Windows 动态壁纸，",
         line2: "云端之上的花园。",
-        intro: "使用“空中花园”主题，或把自己的视频和图片设为壁纸。使用 Rust 编写，玩游戏或打开全屏窗口时会自动暂停。",
+        intro: "使用“空中花园”主题，或把自己的视频和图片设为壁纸。主题由自主开发的 puw3D-engine 驱动。使用 Rust 编写，玩游戏或打开全屏窗口时会自动暂停。",
       },
       jp: {
         line1: "Windowsのライブ壁紙、",
         line2: "雲の上に浮かぶ庭。",
-        intro: "「空中庭園」テーマのほか、自分の動画や画像も壁紙にできます。Rust製で、ゲーム中や全画面表示中は自動で一時停止します。",
+        intro: "「空中庭園」テーマのほか、自分の動画や画像も壁紙にできます。テーマは独自開発の puw3D-engine で動きます。Rust製で、ゲーム中や全画面表示中は自動で一時停止します。",
       },
       kr: {
         line1: "Windows용 라이브 배경 화면,",
         line2: "구름 위의 정원.",
-        intro: "‘하늘 정원’ 테마를 쓰거나 내 동영상과 사진을 배경 화면으로 설정하세요. Rust로 작성했으며 게임을 하거나 전체 화면 창을 쓰는 동안 자동으로 멈춥니다.",
+        intro: "‘하늘 정원’ 테마를 쓰거나 내 동영상과 사진을 배경 화면으로 설정하세요. 테마는 자체 개발한 puw3D-engine을 사용합니다. Rust로 작성했으며 게임을 하거나 전체 화면 창을 쓰는 동안 자동으로 멈춥니다.",
       },
       th: {
         line1: "วอลเปเปอร์เคลื่อนไหวสำหรับ Windows",
         line2: "สวนลอยเหนือเมฆ",
-        intro: "ใช้ธีมสวนลอยฟ้า หรือตั้งวิดีโอและรูปภาพของคุณเป็นวอลเปเปอร์ เขียนด้วย Rust และหยุดชั่วคราวเองเมื่อคุณเล่นเกมหรือเปิดหน้าต่างเต็มจอ",
+        intro: "ใช้ธีมสวนลอยฟ้า หรือตั้งวิดีโอและรูปภาพของคุณเป็นวอลเปเปอร์ ตัวธีมใช้ puw3D-engine ที่พัฒนาขึ้นเอง เขียนด้วย Rust และหยุดชั่วคราวเองเมื่อคุณเล่นเกมหรือเปิดหน้าต่างเต็มจอ",
       },
       media: [
         {
