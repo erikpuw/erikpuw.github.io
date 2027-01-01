@@ -17,7 +17,7 @@ Website là một trang tĩnh duy nhất, không cần bước build:
 - `index.html`, `styles.css`, `app.js`: giao diện và logic.
 - `puwnotch.html`, `puwbar.html`, `puwpet.html`...: link riêng của từng ứng dụng, ví dụ `erikpuw.github.io/puwpet`. Mỗi tệp có ảnh và lời giới thiệu riêng khi chia sẻ link, người bấm vào thì tới đúng ứng dụng trên trang chính.
 - `banner-player.js`: phát banner động khi trình duyệt chặn video tự phát.
-- `snow.js`: tuyết rơi, đọng trên nút và văng ra khi chuột lướt qua, mỗi năm tự chạy từ 20/12 đến hết ngày 1/1.
+- `snow.js`: tuyết rơi, đọng trên nút và văng ra khi chuột lướt qua, mỗi năm tự chạy từ 20/12 đến hết ngày 31/12.
 - `holidays.js`: lời chúc ở Home, mỗi năm tự hiện. Giáng sinh từ 20/12 đến hết 30/12, Tết Dương từ 31/12 đến hết 1/1, Tết Âm từ mùng 1 đến hết mùng 7. Pháo hoa, con giáp và loại hoa đổi theo năm.
 - `assets/fonts/`: phông viết tay của lời chúc, chỉ có đúng những chữ đang dùng. Sửa lời chúc thì phải lấy lại phông.
 - `icons/`: biểu tượng từng ứng dụng.

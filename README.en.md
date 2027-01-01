@@ -17,7 +17,7 @@ The site is a single static page with no build step:
 - `index.html`, `styles.css`, `app.js`: layout and logic.
 - `puwnotch.html`, `puwbar.html`, `puwpet.html`...: one link per app, such as `erikpuw.github.io/puwpet`. Each file carries its own picture and introduction for link previews, then sends the visitor to that app on the main page.
 - `banner-player.js`: plays the animated banners when the browser blocks video autoplay.
-- `snow.js`: falling snow that settles on the buttons and scatters when the pointer sweeps it. It runs every year from 20 December through 1 January.
+- `snow.js`: falling snow that settles on the buttons and scatters when the pointer sweeps it. It runs every year from 20 December through 31 December.
 - `holidays.js`: a greeting on the home page that appears by itself every year. Christmas runs 20 to 30 December, New Year 31 December to 1 January, and Lunar New Year for its first seven days. The fireworks, zodiac animal and flowers change with the year.
 - `assets/fonts/`: handwriting fonts for the greeting, cut down to the characters it uses. Changing the greeting means fetching the fonts again.
 - `icons/`: app icons.
