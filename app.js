@@ -513,6 +513,11 @@
           animated: true,
         },
         {
+          label: { vi: "Câu cá", en: "Fishing Island", ch: "垂钓小岛", jp: "釣りの島", kr: "낚시 섬", th: "เกาะตกปลา" },
+          src: "media/puwdesk-fishing-en.webp",
+          animated: true,
+        },
+        {
           label: { vi: "Video", en: "Video", ch: "视频", jp: "動画", kr: "동영상", th: "วิดีโอ" },
           src: "media/puwdesk-video-en.webp",
         },
@@ -522,7 +527,7 @@
         },
         {
           label: { vi: "Theme", en: "Theme", ch: "主题", jp: "テーマ", kr: "테마", th: "ธีม" },
-          src: "media/puwdesk-theme-en.webp",
+          src: "media/puwdesk-theme-en.webp?v=2",
         },
         {
           label: { vi: "Chung", en: "General", ch: "常规", jp: "全般", kr: "일반", th: "ทั่วไป" },

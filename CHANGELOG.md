@@ -1,5 +1,10 @@
 # Thay đổi
 
+## 2027-01-01
+
+- Thêm video giới thiệu theme Câu cá của puwdesk dựng bằng `puw3D-engine` tự phát triển, đủ sáu ngôn ngữ.
+- Cập nhật lại banner Theme của puwdesk ở cả sáu ngôn ngữ để hiện đầy đủ Đảo nổi và Bà Nà Hills – Cầu Vàng.
+
 ## 2026-12-31
 
 - Lời chúc năm mới ở Home hiện từ 31/12 đến hết 1/1 hằng năm. Lời chúc Giáng sinh dừng ở hết 30/12.
