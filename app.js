@@ -669,7 +669,7 @@
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า", es: "Ajustes", pt: "Configurações", de: "Einstellungen", ru: "Настройки", fr: "Paramètres" },
-          src: "media/puwpet-settings-en.webp?v=3",
+          src: "media/puwpet-settings-en.webp?v=4",
         },
       ],
     },
@@ -766,7 +766,7 @@
         },
         {
           label: { vi: "Chung", en: "General", ch: "常规", jp: "全般", kr: "일반", th: "ทั่วไป", es: "General", pt: "Geral", de: "Allgemein", ru: "Общие", fr: "Général" },
-          src: "media/puwdesk-general-en.webp",
+          src: "media/puwdesk-general-en.webp?v=2",
         },
       ],
     },
@@ -1508,7 +1508,7 @@
     if (!item) return "";
     const src = item.src.replace("-en.", `-${currentLang}.`);
     if (!["es", "pt", "de", "ru", "fr"].includes(currentLang)) return src;
-    return `${src.split("?")[0]}?v=8`;
+    return `${src.split("?")[0]}?v=9`;
   }
 
   // Banner động: tệp MP4 nằm cạnh ảnh WebP khung đầu, cùng tên.
