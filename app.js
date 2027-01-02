@@ -841,19 +841,19 @@
       media: [
         {
           label: { vi: "Nguồn & GPU", en: "Power & GPU", ch: "电源与 GPU", jp: "電源とGPU", kr: "전원과 GPU", th: "พลังงานและ GPU", es: "Energía y GPU", pt: "Energia e GPU", de: "Energie & GPU", ru: "Питание и GPU", fr: "Énergie et GPU" },
-          src: "media/lenovo-power-en.webp?v=2",
+          src: "media/lenovo-power-en.webp?v=3",
         },
         {
           label: { vi: "Pin", en: "Battery", ch: "电池", jp: "バッテリー", kr: "배터리", th: "แบตเตอรี่", es: "Batería", pt: "Bateria", de: "Akku", ru: "Батарея", fr: "Batterie" },
-          src: "media/lenovo-battery-en.webp?v=2",
+          src: "media/lenovo-battery-en.webp?v=3",
         },
         {
           label: { vi: "Thiết bị", en: "Device", ch: "设备", jp: "デバイス", kr: "장치", th: "อุปกรณ์", es: "Dispositivo", pt: "Dispositivo", de: "Gerät", ru: "Устройство", fr: "Appareil" },
-          src: "media/lenovo-device-en.webp?v=3",
+          src: "media/lenovo-device-en.webp?v=4",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า", es: "Ajustes", pt: "Configurações", de: "Einstellungen", ru: "Настройки", fr: "Paramètres" },
-          src: "media/lenovo-settings-en.webp?v=3",
+          src: "media/lenovo-settings-en.webp?v=4",
         },
       ],
     },
@@ -1508,7 +1508,7 @@
     if (!item) return "";
     const src = item.src.replace("-en.", `-${currentLang}.`);
     if (!["es", "pt", "de", "ru", "fr"].includes(currentLang)) return src;
-    return `${src.split("?")[0]}?v=11`;
+    return `${src.split("?")[0]}?v=12`;
   }
 
   // Banner động: tệp MP4 nằm cạnh ảnh WebP khung đầu, cùng tên.
