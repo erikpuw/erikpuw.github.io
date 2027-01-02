@@ -1,0 +1,59 @@
+{
+  "updatedAt": "2027-01-02T13:56:47.608Z",
+  "totals": {
+    "stars": 190,
+    "forks": 19,
+    "downloads": 3183
+  },
+  "repos": {
+    "puw_notch": {
+      "stars": 56,
+      "forks": 6,
+      "downloads": 714,
+      "hasRelease": true,
+      "version": "v1.0.68"
+    },
+    "puwbar": {
+      "stars": 81,
+      "forks": 7,
+      "downloads": 1747,
+      "hasRelease": true,
+      "version": "v1.0.40"
+    },
+    "puwpet": {
+      "stars": 25,
+      "forks": 3,
+      "downloads": 159,
+      "hasRelease": true,
+      "version": "v2.0.2"
+    },
+    "puwdesk": {
+      "stars": 5,
+      "forks": 3,
+      "downloads": 208,
+      "hasRelease": true,
+      "version": "v1.0.10"
+    },
+    "lenovo-toolkit": {
+      "stars": 9,
+      "forks": 0,
+      "downloads": 60,
+      "hasRelease": true,
+      "version": "v1.0.9"
+    },
+    "puwvga": {
+      "stars": 8,
+      "forks": 0,
+      "downloads": 139,
+      "hasRelease": true,
+      "version": "v1.0.10"
+    },
+    "puw-player": {
+      "stars": 6,
+      "forks": 0,
+      "downloads": 156,
+      "hasRelease": true,
+      "version": "v1.0.9"
+    }
+  }
+}

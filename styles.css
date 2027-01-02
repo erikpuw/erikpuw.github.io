@@ -489,6 +489,66 @@ button {
   vertical-align: 0;
 }
 
+.home-stats-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.home-stats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-shadow: none;
+}
+
+.home-stats[hidden] {
+  display: none;
+}
+
+.home-stats .stat-item strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+
+.home-thanks {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+  text-wrap: balance;
+}
+
+@media (max-width: 640px) {
+  .home-stats-block {
+    margin-top: 4px;
+    gap: 8px;
+  }
+
+  .home-stats {
+    gap: 8px 16px;
+    padding: 8px 16px;
+    font-size: 0.84rem;
+  }
+
+  .home-thanks {
+    font-size: 0.82rem;
+  }
+}
+
 .hero-split {
   position: relative;
   z-index: 2;

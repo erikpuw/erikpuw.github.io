@@ -180,6 +180,7 @@
       line2: "máy vẫn nhẹ.",
       sub1: "AI, tùy biến, giải trí và công cụ hệ thống. Chạy mượt, ít tốn tài nguyên.",
       sub2: "Phần mềm do người Việt Nam phát triển.",
+      thanks: "Cảm ơn bạn đã ủng hộ — đây là động lực để mình tiếp tục phát triển.",
     },
     en: {
       eyebrow: "SOFTWARE FOR WINDOWS",
@@ -187,6 +188,7 @@
       line2: "same fast PC.",
       sub1: "AI, customization, entertainment and system tools. Smooth and light on resources.",
       sub2: "Software built in Vietnam.",
+      thanks: "Thank you for your support — it keeps me motivated to keep building.",
     },
     ch: {
       eyebrow: "WINDOWS 软件",
@@ -194,6 +196,7 @@
       line2: "电脑依然轻快。",
       sub1: "AI、个性化、娱乐和系统工具，运行流畅，占用资源少。",
       sub2: "越南开发的软件。",
+      thanks: "感谢你的支持，这是我持续开发的动力。",
     },
     jp: {
       eyebrow: "WINDOWS向けソフトウェア",
@@ -202,6 +205,7 @@
       sub1: "AI、カスタマイズ、エンタメ、システムツール。なめらかに動き、PCに負担をかけません。",
       // \u200b: chỗ được phép xuống dòng.
       sub2: "ベトナムで開発された\u200bソフトウェアです。",
+      thanks: "応援ありがとうございます。開発を続ける原動力になっています。",
     },
     kr: {
       eyebrow: "WINDOWS용 소프트웨어",
@@ -209,6 +213,7 @@
       line2: "여전히 가벼운 PC.",
       sub1: "AI, 꾸미기, 엔터테인먼트, 시스템 도구. 부드럽게 실행되고 리소스를 적게 씁니다.",
       sub2: "베트남에서 개발한 소프트웨어입니다.",
+      thanks: "응원해 주셔서 감사합니다. 계속 개발해 나가는 큰 힘이 됩니다.",
     },
     th: {
       eyebrow: "ซอฟต์แวร์สำหรับ WINDOWS",
@@ -216,6 +221,7 @@
       line2: "เครื่องยังลื่น",
       sub1: "AI การปรับแต่ง ความบันเทิง และเครื่องมือระบบ ทำงานลื่นไหล ใช้ทรัพยากรน้อย",
       sub2: "ซอฟต์แวร์ที่พัฒนาในเวียดนาม",
+      thanks: "ขอบคุณสำหรับการสนับสนุน เป็นกำลังใจสำคัญในการพัฒนาต่อไป",
     },
     es: {
       eyebrow: "SOFTWARE PARA WINDOWS",
@@ -223,6 +229,7 @@
       line2: "igual de rápido.",
       sub1: "IA, personalización, entretenimiento y herramientas del sistema. Fluido y ligero.",
       sub2: "Software desarrollado en Vietnam.",
+      thanks: "Gracias por tu apoyo, es lo que me motiva a seguir creando.",
     },
     pt: {
       eyebrow: "SOFTWARE PARA WINDOWS",
@@ -230,6 +237,7 @@
       line2: "igualmente rápido.",
       sub1: "IA, personalização, entretenimento e ferramentas do sistema. Fluido e leve.",
       sub2: "Software desenvolvido no Vietnã.",
+      thanks: "Obrigado pelo apoio — é o que me motiva a continuar criando.",
     },
     de: {
       eyebrow: "SOFTWARE FÜR WINDOWS",
@@ -237,6 +245,7 @@
       line2: "genauso schnell.",
       sub1: "KI, Anpassung, Unterhaltung und Systemwerkzeuge. Flüssig und ressourcenschonend.",
       sub2: "Software aus Vietnam.",
+      thanks: "Danke für deine Unterstützung — sie motiviert mich, weiterzuentwickeln.",
     },
     ru: {
       eyebrow: "ПРОГРАММЫ ДЛЯ WINDOWS",
@@ -244,6 +253,7 @@
       line2: "всё так же быстро.",
       sub1: "ИИ, персонализация, развлечения и системные утилиты. Плавно и легко для ПК.",
       sub2: "Программы, созданные во Вьетнаме.",
+      thanks: "Спасибо за поддержку — это вдохновляет развивать приложения дальше.",
     },
     fr: {
       eyebrow: "LOGICIELS POUR WINDOWS",
@@ -251,6 +261,7 @@
       line2: "toujours aussi fluide.",
       sub1: "IA, personnalisation, divertissement et outils système. Léger et rapide.",
       sub2: "Logiciels développés au Vietnam.",
+      thanks: "Merci pour votre soutien — c'est ce qui me motive à continuer.",
     },
   };
 
@@ -1055,6 +1066,14 @@
     homeLine2: document.getElementById("home-line2"),
     homeSub1: document.getElementById("home-sub1"),
     homeSub2: document.getElementById("home-sub2"),
+    homeStats: document.getElementById("home-stats"),
+    homeStatStars: document.getElementById("home-stat-stars"),
+    homeStatStarsLabel: document.getElementById("home-stat-stars-label"),
+    homeStatForks: document.getElementById("home-stat-forks"),
+    homeStatForksLabel: document.getElementById("home-stat-forks-label"),
+    homeStatDownloads: document.getElementById("home-stat-downloads"),
+    homeStatDownloadsLabel: document.getElementById("home-stat-downloads-label"),
+    homeThanks: document.getElementById("home-thanks"),
     heroSplit: document.getElementById("hero-split"),
     heroCopy: document.getElementById("hero-copy"),
     headlineLine1: document.getElementById("headline-line1"),
@@ -1456,16 +1475,79 @@
   const starCounter = createCounter(dom.statStars);
   const forkCounter = createCounter(dom.statForks);
   const downloadCounter = createCounter(dom.statDownloads);
+  const homeStarCounter = createCounter(dom.homeStatStars);
+  const homeForkCounter = createCounter(dom.homeStatForks);
+  const homeDownloadCounter = createCounter(dom.homeStatDownloads);
+
+  const STATIC_STATS_KEY = "site_static_stats_v1";
+  let staticStatsMemory = null;
+  let staticStatsRequest = null;
+
+  function readStaticStatsCache() {
+    if (!staticStatsMemory) {
+      try {
+        const saved = JSON.parse(safeGetStorage(STATIC_STATS_KEY));
+        if (Number.isFinite(saved?.ts) && saved.data?.totals) staticStatsMemory = saved;
+      } catch {
+        // Bỏ qua cache hỏng, tải lại tệp stats.json.
+      }
+    }
+    if (!staticStatsMemory) return null;
+    const age = Date.now() - staticStatsMemory.ts;
+    return { data: staticStatsMemory.data, fresh: age >= 0 && age <= GITHUB_TTL_MS };
+  }
+
+  function loadStaticStats() {
+    const cached = readStaticStatsCache();
+    if (cached?.fresh) return Promise.resolve(cached.data);
+    if (!staticStatsRequest) {
+      staticStatsRequest = fetch("./stats.json", { cache: "no-cache" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.totals) {
+            const entry = { ts: Date.now(), data };
+            staticStatsMemory = entry;
+            safeSetStorage(STATIC_STATS_KEY, JSON.stringify(entry));
+            return data;
+          }
+          return cached?.data || null;
+        })
+        .catch(() => cached?.data || null)
+        .finally(() => {
+          staticStatsRequest = null;
+        });
+    }
+    return staticStatsRequest;
+  }
+
+  function renderHomeStats(resetCounters) {
+    const totals = readStaticStatsCache()?.data?.totals;
+    if (!totals) {
+      dom.homeStats.hidden = true;
+      return;
+    }
+    dom.homeStats.hidden = false;
+    if (resetCounters) {
+      homeStarCounter.reset();
+      homeForkCounter.reset();
+      homeDownloadCounter.reset();
+    }
+    homeStarCounter.show(totals.stars);
+    homeForkCounter.show(totals.forks);
+    homeDownloadCounter.show(totals.downloads);
+  }
 
   function renderGitHubStats(app) {
     if (APPS[activeIndex] !== app) return;
-    const counts = readGitHubCache("repos")?.data[app.repo];
+    const fallback = readStaticStatsCache()?.data?.repos?.[app.repo];
+    const counts = readGitHubCache("repos")?.data[app.repo] || fallback;
     const releases = readGitHubCache(app.repo);
     const latest = releases?.fresh ? releases.data : {};
-    applyReleaseActions(releases?.data.hasRelease ?? app.hasRelease, latest.version, latest.url, app.repo);
+    const hasRelease = releases?.data?.hasRelease ?? fallback?.hasRelease ?? app.hasRelease;
+    applyReleaseActions(hasRelease, latest.version || fallback?.version, latest.url, app.repo);
     starCounter.show(counts?.stars);
     forkCounter.show(counts?.forks);
-    downloadCounter.show(releases?.data.downloads);
+    downloadCounter.show(releases?.data?.downloads ?? fallback?.downloads);
   }
 
   function updateGitHubStats(app) {
@@ -2052,11 +2134,19 @@ void main() {
       dom.homeLine2.textContent = h.line2;
       dom.homeSub1.textContent = h.sub1;
       dom.homeSub2.textContent = h.sub2;
+      dom.homeThanks.textContent = h.thanks;
+      dom.homeStatStarsLabel.textContent = ui.starsLabel;
+      dom.homeStatForksLabel.textContent = ui.forksLabel;
+      dom.homeStatDownloadsLabel.textContent = ui.downloadsLabel;
       dom.homeHero.hidden = false;
       dom.heroSplit.hidden = true;
       stopBannerVideo();
       homeSilk.start();
       replaySlide(dom.homeHero, direction);
+      renderHomeStats(Boolean(direction));
+      loadStaticStats().then(() => {
+        if (APPS[activeIndex]?.isHome) renderHomeStats(false);
+      });
       return;
     }
 
