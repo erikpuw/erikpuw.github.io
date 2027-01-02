@@ -22,6 +22,11 @@
       ja: () => "メリークリスマス",
       ko: () => "메리 크리스마스",
       th: () => "สุขสันต์วันคริสต์มาส",
+      es: () => "Feliz Navidad",
+      pt: () => "Feliz Natal",
+      de: () => "Frohe Weihnachten",
+      ru: () => "С Рождеством",
+      fr: () => "Joyeux Noël",
     },
     newYear: {
       vi: () => "Chúc mừng năm mới",
@@ -30,6 +35,11 @@
       ja: () => "あけましておめでとう",
       ko: () => "새해 복 많이 받으세요",
       th: () => "สวัสดีปีใหม่",
+      es: () => "Feliz Año Nuevo",
+      pt: () => "Feliz Ano Novo",
+      de: () => "Frohes neues Jahr",
+      ru: () => "С Новым годом",
+      fr: () => "Bonne année",
     },
     tet: {
       vi: (year) => `Mừng Xuân ${lunarName(year, STEMS_VI, BRANCHES_VI, " ")}`,
@@ -38,6 +48,11 @@
       ja: () => "旧正月おめでとう",
       ko: () => "행복한 설날 보내세요",
       th: () => "สุขสันต์วันตรุษจีน",
+      es: () => "Feliz Año Nuevo Lunar",
+      pt: () => "Feliz Ano Novo Lunar",
+      de: () => "Frohes Mondneujahr",
+      ru: () => "С Лунным Новым годом",
+      fr: () => "Bonne année lunaire",
     },
   };
   // Tệp phông chỉ chứa đúng các chữ của lời chúc và chữ số, sửa lời chúc thì phải lấy lại phông.
@@ -152,7 +167,7 @@
       ${Object.entries(FONTS).map(([lang, { file, wish, title }]) => `
       @font-face { font-family: "Holiday ${lang}"; src: url("assets/fonts/${file}.woff2") format("woff2"); font-display: block; }
       .holiday:lang(${lang}) { font-family: "Holiday ${lang}", var(--font-sans); --wish: ${wish}; --title: ${title}; }`).join("")}
-      .holiday { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(720px, 100vw - 64px); height: clamp(76px, 100dvh - 565px, 190px); --fit: 1; --gold-a: #fff3cf; --gold-b: #e3b661; }
+      .holiday { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(720px, 100vw - 64px); height: clamp(76px, 100dvh - 565px, 190px); --wish: 1; --title: 1; --fit: 1; --gold-a: #fff3cf; --gold-b: #e3b661; }
       [data-theme="light"] .holiday { --gold-a: #b98422; --gold-b: #7d5410; }
       .holiday canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
       .holiday p { position: relative; margin: 0; }
@@ -199,7 +214,7 @@
     const setText = () => {
       const { lang } = root;
       const branch = year % 12;
-      const greeting = GREETINGS[kind][lang](year);
+      const greeting = (GREETINGS[kind][lang] || GREETINGS[kind].en)(year);
       wish.textContent = greeting;
       titleText.textContent = christmas ? greeting : year;
       animal.textContent = LOCAL_ANIMALS[lang]?.[branch] || ANIMALS[branch];

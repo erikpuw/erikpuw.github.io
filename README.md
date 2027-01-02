@@ -6,7 +6,7 @@ Phần mềm Windows của erikpuw, do người Việt Nam phát triển.
 
 Mời bạn ghé [erikpuw.github.io](https://erikpuw.github.io/) để xem từng ứng dụng, phiên bản mới nhất, số sao, lượt fork, lượt tải và tải trực tiếp từ GitHub Releases.
 
-Trang có sáu ngôn ngữ: Việt, Anh, Trung giản thể, Nhật, Hàn và Thái. Lần đầu mở, trang chọn ngôn ngữ theo múi giờ của máy, không khớp thì dùng tiếng Anh. Bạn đổi lại ở nút có quả địa cầu trên đầu trang.
+Trang có mười một ngôn ngữ: Việt, Anh, Trung giản thể, Nhật, Hàn, Thái, Tây Ban Nha, Bồ Đào Nha, Đức, Nga và Pháp. Lần đầu mở, trang chọn ngôn ngữ theo múi giờ của máy, không khớp thì dùng tiếng Anh. Bạn đổi lại ở nút có quả địa cầu trên đầu trang.
 
 Cần liên hệ thì bấm nút Liên hệ ở đầu trang để gửi email.
 
@@ -26,7 +26,7 @@ Website là một trang tĩnh duy nhất, không cần bước build:
 
 Trang hiện ảnh WebP trước, rồi phát MP4 của cảnh đang xem và tải sẵn các cảnh còn lại của ứng dụng đó. Thêm banner động thì đặt MP4 cạnh WebP cùng tên và khai báo `animated: true` trong `ALL_APPS`.
 
-Thêm ngôn ngữ thì khai báo tên và múi giờ trong `LANGS`, rồi thêm bản dịch vào `UI_TEXT`, `HOME_TEXT` và từng mục của `ALL_APPS`. Mỗi cảnh khai báo `src` là banner bản Anh và cần đủ tệp cho mọi ngôn ngữ, tên tệp kết thúc bằng mã ngôn ngữ (`vi`, `en`, `ch`, `jp`, `kr`, `th`).
+Thêm ngôn ngữ thì khai báo tên và múi giờ trong `LANGS`, rồi thêm bản dịch vào `UI_TEXT`, `HOME_TEXT` và từng mục của `ALL_APPS`. Mỗi cảnh khai báo `src` là banner bản Anh và cần đủ tệp cho mọi ngôn ngữ, tên tệp kết thúc bằng mã ngôn ngữ (`vi`, `en`, `ch`, `jp`, `kr`, `th`, `es`, `pt`, `de`, `ru`, `fr`).
 
 Để ẩn hoặc hiện một ứng dụng, đổi `hidden` của mục đó trong `ALL_APPS` ở `app.js`. Ứng dụng đang hiện cần có tệp link riêng cùng tên với `id`, hoặc với `link` nếu mục đó có khai báo.
 
