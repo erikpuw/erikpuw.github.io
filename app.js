@@ -1508,7 +1508,7 @@
     if (!item) return "";
     const src = item.src.replace("-en.", `-${currentLang}.`);
     if (!["es", "pt", "de", "ru", "fr"].includes(currentLang)) return src;
-    return `${src.split("?")[0]}?v=13`;
+    return `${src.split("?")[0]}?v=14`;
   }
 
   // Banner động: tệp MP4 nằm cạnh ảnh WebP khung đầu, cùng tên.
