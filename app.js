@@ -928,23 +928,23 @@
       media: [
         {
           label: { vi: "Tổng quan", en: "Dashboard", ch: "仪表板", jp: "ダッシュボード", kr: "대시보드", th: "แดชบอร์ด", es: "Panel", pt: "Painel", de: "Übersicht", ru: "Обзор", fr: "Tableau" },
-          src: "media/puwvga-overview-en.webp?v=3",
+          src: "media/puwvga-overview-en.webp?v=4",
         },
         {
           label: { vi: "Màu & Độ sáng", en: "Color & Brightness", ch: "色彩与亮度", jp: "色と明るさ", kr: "색상과 밝기", th: "สีและความสว่าง", es: "Color y brillo", pt: "Cor e brilho", de: "Farbe & Helligkeit", ru: "Цвет и яркость", fr: "Couleur et luminosité" },
-          src: "media/puwvga-color-en.webp?v=3",
+          src: "media/puwvga-color-en.webp?v=4",
         },
         {
           label: { vi: "Màn hình & MUX", en: "Display & MUX", ch: "显示与 MUX", jp: "ディスプレイとMUX", kr: "디스플레이와 MUX", th: "จอภาพและ MUX", es: "Pantalla y MUX", pt: "Tela e MUX", de: "Anzeige & MUX", ru: "Дисплей и MUX", fr: "Écran et MUX" },
-          src: "media/puwvga-display-en.webp?v=3",
+          src: "media/puwvga-display-en.webp?v=4",
         },
         {
           label: { vi: "3D & Video", en: "3D & Video", ch: "3D 与视频", jp: "3Dとビデオ", kr: "3D와 비디오", th: "3D และวิดีโอ", es: "3D y video", pt: "3D e vídeo", de: "3D & Video", ru: "3D и видео", fr: "3D et vidéo" },
-          src: "media/puwvga-3d-en.webp?v=3",
+          src: "media/puwvga-3d-en.webp?v=4",
         },
         {
           label: { vi: "Cài đặt", en: "Settings", ch: "设置", jp: "設定", kr: "설정", th: "ตั้งค่า", es: "Ajustes", pt: "Configurações", de: "Einstellungen", ru: "Настройки", fr: "Paramètres" },
-          src: "media/puwvga-settings-en.webp?v=4",
+          src: "media/puwvga-settings-en.webp?v=5",
         },
       ],
     },
@@ -1508,7 +1508,7 @@
     if (!item) return "";
     const src = item.src.replace("-en.", `-${currentLang}.`);
     if (!["es", "pt", "de", "ru", "fr"].includes(currentLang)) return src;
-    return `${src.split("?")[0]}?v=10`;
+    return `${src.split("?")[0]}?v=11`;
   }
 
   // Banner động: tệp MP4 nằm cạnh ảnh WebP khung đầu, cùng tên.
