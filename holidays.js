@@ -167,7 +167,7 @@
       ${Object.entries(FONTS).map(([lang, { file, wish, title }]) => `
       @font-face { font-family: "Holiday ${lang}"; src: url("assets/fonts/${file}.woff2") format("woff2"); font-display: block; }
       .holiday:lang(${lang}) { font-family: "Holiday ${lang}", var(--font-sans); --wish: ${wish}; --title: ${title}; }`).join("")}
-      .holiday { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(720px, 100vw - 64px); height: clamp(76px, 100dvh - 565px, 190px); --wish: 1; --title: 1; --fit: 1; --gold-a: #fff3cf; --gold-b: #e3b661; }
+      .holiday { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(720px, 100vw); height: clamp(124px, 100dvh - 565px, 185px); --wish: 1; --title: 1; --fit: 1; --gold-a: #fff3cf; --gold-b: #e3b661; }
       [data-theme="light"] .holiday { --gold-a: #b98422; --gold-b: #7d5410; }
       .holiday canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
       .holiday p { position: relative; margin: 0; }
@@ -180,7 +180,8 @@
       .holiday-title span { margin: -0.15em -0.25em; padding: 0.15em 0.25em; color: transparent; background: linear-gradient(180deg, var(--gold-a), var(--gold-b)); background-clip: text; -webkit-background-clip: text; }
       /* Chỉ lấy bóng của hình con giáp, tô một màu vàng */
       .holiday-title i { font-size: 0.62em; font-style: normal; color: transparent; text-shadow: 0 0 0 var(--gold-b); }
-      @media (max-width: 480px) { .holiday { min-height: 100px; } .holiday-wish::before, .holiday-wish::after { display: none; } }
+      @media (max-width: 480px) { .holiday { width: 100vw; height: clamp(132px, 21dvh, 170px); --fit: 0.9; } .home-center:has(.holiday) { gap: 10px; } .holiday-wish::before, .holiday-wish::after { display: none; } }
+      @media (max-height: 740px) and (max-width: 480px) { .holiday { height: clamp(118px, 19dvh, 150px); --fit: 0.85; } }
       @media (max-height: 720px) { .home-center { gap: 10px; } }
       @media (max-height: 720px) and (min-width: 481px) { .holiday { --fit: 0.74; } }
     `;
@@ -235,15 +236,25 @@
     let side = 0;
     let frame = 0;
 
-    // Nổ hai bên để không che chữ, màn hẹp thì nép sát mép.
+    // Nổ hai bên để không che chữ, giữ trong vùng an toàn để không bị cắt sát mép.
     function launch(start) {
       side = (side + 1) % 4;
       const hue = hues[Math.floor(Math.random() * hues.length)];
+      const narrow = width < 520;
+      const radius = narrow
+        ? Math.min(height * 0.34, width * 0.14) * between(0.82, 1.0)
+        : Math.min(height, width * 0.36) * between(0.32, 0.4);
+      const rawX = width * ((narrow ? [0.14, 0.86, 0.18, 0.82] : [0.14, 0.86, 0.27, 0.73])[side] + between(-0.04, 0.04));
+      const minX = radius + 10;
+      const maxX = Math.max(minX, width - radius - 10);
+      const rawY = height * between(0.38, 0.5);
+      const minY = radius + 8;
+      const maxY = Math.max(minY, height - radius * (1 + droop * 1.4) - 8);
       return {
         start,
-        x: width * ((width < 480 ? [0.1, 0.9, 0.1, 0.9] : [0.14, 0.86, 0.27, 0.73])[side] + between(-0.04, 0.04)),
-        y: height * between(0.38, 0.5),
-        radius: Math.min(height, width * 0.36) * between(0.32, 0.4),
+        x: Math.min(maxX, Math.max(minX, rawX)),
+        y: Math.min(maxY, Math.max(minY, rawY)),
+        radius,
         hue,
         sparks: Array.from({ length: SPARKS }, (_, i) => shape(i, SPARKS)),
       };
@@ -299,7 +310,9 @@
       for (const { x, size, speed, offset, spin } of petals) {
         const range = height + size * 4;
         const fallen = (offset + time * speed) % range;
-        const cx = x * width + Math.sin(time * 0.8 + offset) * 10;
+        const margin = size * 2.2 + 12;
+        const span = Math.max(0, width - margin * 2);
+        const cx = margin + x * span + Math.sin(time * 0.8 + offset) * 10;
         const cy = fallen - size * 2;
         ctx.globalAlpha = Math.min(1, fallen / 24, (range - fallen) / 24);
         ctx.fillStyle = `hsl(${hue} 90% ${light ? 58 : 74}%)`;
