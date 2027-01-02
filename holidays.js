@@ -64,6 +64,11 @@
     ja: { file: "yuji-syuku", wish: 1.1, title: 1 },
     ko: { file: "nanum-pen-script", wish: 1.7, title: 1.35 },
     th: { file: "charm", wish: 1.35, title: 1.1 },
+    es: { file: "great-vibes", wish: 1.55, title: 1.3 },
+    pt: { file: "great-vibes", wish: 1.55, title: 1.3 },
+    de: { file: "great-vibes", wish: 1.55, title: 1.3 },
+    ru: { file: "great-vibes", wish: 1.45, title: 1.25 },
+    fr: { file: "great-vibes", wish: 1.55, title: 1.3 },
   };
   // Can và chi xếp theo số dư của năm khi chia 10 và 12.
   const STEMS_VI = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"];
@@ -162,11 +167,13 @@
     const root = document.documentElement;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+    const uniqueFiles = [...new Set(Object.values(FONTS).map((f) => f.file))];
     const style = document.createElement("style");
     style.textContent = `
+      ${uniqueFiles.map((file) => `
+      @font-face { font-family: "Holiday ${file}"; src: url("assets/fonts/${file}.woff2") format("woff2"); font-display: block; }`).join("")}
       ${Object.entries(FONTS).map(([lang, { file, wish, title }]) => `
-      @font-face { font-family: "Holiday ${lang}"; src: url("assets/fonts/${file}.woff2") format("woff2"); font-display: block; }
-      .holiday:lang(${lang}) { font-family: "Holiday ${lang}", var(--font-sans); --wish: ${wish}; --title: ${title}; }`).join("")}
+      .holiday:lang(${lang}) { font-family: "Holiday ${file}", var(--font-sans); --wish: ${wish}; --title: ${title}; }`).join("")}
       .holiday { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(720px, 100vw); height: clamp(124px, 100dvh - 565px, 185px); --wish: 1; --title: 1; --fit: 1; --gold-a: #fff3cf; --gold-b: #e3b661; }
       [data-theme="light"] .holiday { --gold-a: #b98422; --gold-b: #7d5410; }
       .holiday canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -190,7 +197,7 @@
     // Khách đưa tay tới nút ngôn ngữ thì tải sẵn phông các tiếng, bấm đổi là có ngay chữ viết tay.
     const langBtn = document.getElementById("lang-btn");
     const loadFonts = () => {
-      for (const lang of Object.keys(FONTS)) document.fonts.load(`1em "Holiday ${lang}"`).catch(() => {});
+      for (const file of uniqueFiles) document.fonts.load(`1em "Holiday ${file}"`).catch(() => {});
     };
     for (const type of ["pointerenter", "focus"]) langBtn.addEventListener(type, loadFonts, { once: true });
 
