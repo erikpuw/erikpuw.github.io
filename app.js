@@ -1168,7 +1168,7 @@
     }, 2000);
   }
 
-  function applyLang(lang) {
+  function applyLang(lang, scrollDock = false) {
     currentLang = lang;
     dom.root.lang = LANGS[lang].tag;
     dom.langName.textContent = LANGS[lang].name;
@@ -1180,7 +1180,7 @@
     dom.themeToggle.setAttribute("aria-label", UI_TEXT[lang].themeLabel);
     dom.contactLabel.textContent = UI_TEXT[lang].contactLabel;
     dom.contactBtn.setAttribute("aria-label", UI_TEXT[lang].contactLabel);
-    renderApp(null, false);
+    renderApp(null, scrollDock);
   }
 
   const langItems = () => [...dom.langMenu.children];
@@ -1201,6 +1201,46 @@
       });
       dom.langMenu.appendChild(item);
     });
+  }
+
+  function setupLangScroll() {
+    const menu = dom.langMenu;
+    const track = document.querySelector(".lang-scroll");
+    const thumb = track.querySelector(".lang-scroll-thumb");
+    let dragOffset = null;
+
+    function update() {
+      const range = menu.scrollHeight - menu.clientHeight;
+      track.hidden = range <= 0;
+      if (range <= 0) return;
+      const height = Math.max(24, track.clientHeight * menu.clientHeight / menu.scrollHeight);
+      const travel = track.clientHeight - height;
+      thumb.style.height = `${height}px`;
+      thumb.style.transform = `translateY(${travel * menu.scrollTop / range}px)`;
+    }
+
+    menu.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(menu);
+    track.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      const rect = thumb.getBoundingClientRect();
+      dragOffset = event.clientY >= rect.top && event.clientY <= rect.bottom
+        ? event.clientY - rect.top : rect.height / 2;
+      track.setPointerCapture(event.pointerId);
+      move(event);
+      event.preventDefault();
+    });
+    function move(event) {
+      if (dragOffset === null) return;
+      const top = track.getBoundingClientRect().top;
+      const travel = track.clientHeight - thumb.offsetHeight;
+      if (travel > 0) {
+        menu.scrollTop = (event.clientY - top - dragOffset) / travel *
+          (menu.scrollHeight - menu.clientHeight);
+      }
+    }
+    track.addEventListener("pointermove", move);
+    track.addEventListener("lostpointercapture", () => { dragOffset = null; });
   }
 
   function openLangMenu() {
@@ -1466,7 +1506,9 @@
 
   function getMediaSrc(item) {
     if (!item) return "";
-    return item.src.replace("-en.", `-${currentLang}.`);
+    const src = item.src.replace("-en.", `-${currentLang}.`);
+    if (!["es", "pt", "de", "ru", "fr"].includes(currentLang)) return src;
+    return `${src.split("?")[0]}?v=4`;
   }
 
   // Banner động: tệp MP4 nằm cạnh ảnh WebP khung đầu, cùng tên.
@@ -2082,7 +2124,7 @@ void main() {
   });
   dom.langMenu.addEventListener("keydown", onLangMenuKey);
   document.addEventListener("pointerdown", (event) => {
-    if (!dom.langMenu.hidden && !event.target.closest("#lang-btn, #lang-menu")) closeLangMenu(false);
+    if (!dom.langMenu.hidden && !event.target.closest("#lang-btn, .lang-popup")) closeLangMenu(false);
   });
   dom.themeToggle.addEventListener("click", () => {
     dom.themeToggle.classList.add("can-morph");
@@ -2112,9 +2154,10 @@ void main() {
   activeIndex = initFromHash();
   showAddress();
   renderLangMenu();
+  setupLangScroll();
   renderDock();
   applyTheme(currentTheme);
-  applyLang(currentLang);
+  applyLang(currentLang, true);
   snapPills();
   document.addEventListener("visibilitychange", () => {
     const app = APPS[activeIndex];

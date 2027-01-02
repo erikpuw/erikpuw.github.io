@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="erikpuw, phần mềm cho Windows, cùng biểu tượng của bảy ứng dụng">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body>
   <div class="page-shell">
@@ -44,7 +44,10 @@
               <path d="m6 9 6 6 6-6"/>
             </svg>
           </button>
-          <div id="lang-menu" class="lang-menu" role="menu" hidden></div>
+          <div class="lang-popup">
+            <div id="lang-menu" class="lang-menu" role="menu" hidden></div>
+            <div class="lang-scroll" aria-hidden="true"><span class="lang-scroll-thumb"></span></div>
+          </div>
           <span class="ctrl-divider" aria-hidden="true"></span>
           <button type="button" id="theme-toggle" class="theme-btn" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện">
             <svg class="theme-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -199,7 +202,7 @@
   </div>
 
   <script src="banner-player.js?v=1"></script>
-  <script src="app.js?v=34"></script>
+  <script src="app.js?v=38"></script>
   <script src="snow.js?v=4"></script>
   <script src="holidays.js?v=5"></script>
 </body>
